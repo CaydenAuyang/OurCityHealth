@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 21.9, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 22.1, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -36,8 +36,8 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "Census and Statistics Department",
-  "links": ["https://www.censtatd.gov.hk/api/get.php?id=510-60001A&lang=en&full_series=1", "https://www.censtatd.gov.hk/en/data/stat_report/product/B1060003/att/B10600082010XXXXB0100.pdf", "https://www.censtatd.gov.hk/en/data/stat_report/product/B1060003/att/B10600082015XXXXB0100.pdf", "https://www.censtatd.gov.hk/en/data/stat_report/product/B1060003/att/B10600082020XXXXB0100.pdf"],
+  "publisher": "Census and Statistics Department, Hong Kong (table 510-60001A)",
+  "links": ["https://www.censtatd.gov.hk/api/get.php?id=510-60001A&lang=en&full_series=1"],
   "license": {
    "name": "DATA.GOV.HK Terms and Conditions of Use",
    "url": "https://data.gov.hk/en/terms-and-conditions",
@@ -45,20 +45,21 @@
    "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
    "checked": "2026-12-07"
   },
-  "license_note": "C&SD web table, published through DATA.GOV.HK like table 210-06101.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from the C&SD table the study read, with the study's own arithmetic.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": "Section table 510-60001A used in place of 510-60001; starts October 2004 because earlier weights were not found.",
   "attribution": "Source: the Government of the Hong Kong SAR (the publishing department) and DATA.GOV.HK"
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 84 of 84 months equal the study's values; 2 months added."}
  ],
  "breaks": [],
  "release_lag_months": 1.0,
- "history_years": 21.9,
+ "history_years": 22.1,
  "freshness": {
-  "last_period_end": "2026-09-30",
-  "expected_next_by": "2026-11-30",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -330,30 +331,32 @@
     {"period": "2026-06", "period_end": "2026-06-30", "value": 113.2079, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 113.6426, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 113.7426, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 114.3446, "provisional": false, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 114.3446, "provisional": false, "break": false},
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 114.4729, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 114.5729, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-09",
-     "value": 114.3446
+     "period": "2026-11",
+     "value": 114.5729
     },
     "year_ago": {
-     "period": "2025-09",
-     "value": 110.965
+     "period": "2025-11",
+     "value": 111.3997
     },
     "five_years_ago": {
-     "period": "2021-09",
-     "value": 102.4817
+     "period": "2021-11",
+     "value": 102.9884
     },
-    "change_1y": 3.3796,
-    "change_1y_pct": 3.045645,
-    "change_5y": 11.8629,
-    "change_5y_pct": 11.575628,
-    "rate_12m": 3.045645,
-    "rate_12m_year_ago": 0.722069,
+    "change_1y": 3.1732,
+    "change_1y_pct": 2.848482,
+    "change_5y": 11.5845,
+    "change_5y_pct": 11.248354,
+    "rate_12m": 2.848482,
+    "rate_12m_year_ago": 0.933501,
     "highest": {
-     "period": "2026-09",
-     "value": 114.3446
+     "period": "2026-11",
+     "value": 114.5729
     },
     "lowest": {
      "period": "2005-01",
@@ -363,7 +366,7 @@
      "period": "2004-10",
      "value": 70.833
     },
-    "n_values": 264
+    "n_values": 266
    }
   }
  ],
@@ -607,11 +610,13 @@
   {"month": "2026-06", "value": 1.789313, "break": false},
   {"month": "2026-07", "value": 2.089578, "break": false},
   {"month": "2026-08", "value": 1.872864, "break": false},
-  {"month": "2026-09", "value": 2.323576, "break": false}
+  {"month": "2026-09", "value": 2.323576, "break": false},
+  {"month": "2026-10", "value": 1.702011, "break": false},
+  {"month": "2026-11", "value": 1.91498, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": 2.323576,
+  "month": "2026-11",
+  "value": 1.91498,
   "break": false,
   "direction": "worse"
  },
@@ -636,7 +641,7 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "Census and Statistics Department",
+   "publisher": "Census and Statistics Department, Hong Kong (table 510-60002)",
    "links": ["https://www.censtatd.gov.hk/api/get.php?id=510-60002&lang=en&full_series=1"],
    "license": {
     "name": "DATA.GOV.HK Terms and Conditions of Use",
@@ -645,20 +650,21 @@
     "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
     "checked": "2026-12-07"
    },
-   "license_note": "C&SD web table, published through DATA.GOV.HK like table 210-06101.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from the C&SD table the study read.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": null,
    "attribution": "Source: the Government of the Hong Kong SAR (the publishing department) and DATA.GOV.HK"
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 237 of 237 months equal the study's values; 2 months added."}
   ],
   "breaks": [],
   "release_lag_months": 1.0,
-  "history_years": 19.7,
+  "history_years": 19.8,
   "freshness": {
-   "last_period_end": "2026-09-30",
-   "expected_next_by": "2026-11-30",
+   "last_period_end": "2026-11-30",
+   "expected_next_by": "2027-01-31",
    "as_of": "2026-12-07",
    "stale": false
   },
@@ -903,30 +909,32 @@
      {"period": "2026-06", "period_end": "2026-06-30", "value": 111.0, "provisional": false, "break": false},
      {"period": "2026-07", "period_end": "2026-07-31", "value": 111.3, "provisional": false, "break": false},
      {"period": "2026-08", "period_end": "2026-08-31", "value": 111.4, "provisional": false, "break": false},
-     {"period": "2026-09", "period_end": "2026-09-30", "value": 111.7, "provisional": false, "break": false}
+     {"period": "2026-09", "period_end": "2026-09-30", "value": 111.7, "provisional": false, "break": false},
+     {"period": "2026-10", "period_end": "2026-10-31", "value": 111.9, "provisional": false, "break": false},
+     {"period": "2026-11", "period_end": "2026-11-30", "value": 112.0, "provisional": false, "break": false}
     ],
     "facts": {
      "latest": {
-      "period": "2026-09",
-      "value": 111.7
+      "period": "2026-11",
+      "value": 112.0
      },
      "year_ago": {
-      "period": "2025-09",
-      "value": 109.4
+      "period": "2025-11",
+      "value": 109.7
      },
      "five_years_ago": {
-      "period": "2021-09",
-      "value": 103.6
+      "period": "2021-11",
+      "value": 103.8
      },
      "change_1y": 2.3,
-     "change_1y_pct": 2.102377,
-     "change_5y": 8.1,
-     "change_5y_pct": 7.818533,
-     "rate_12m": 2.102377,
-     "rate_12m_year_ago": 1.015697,
+     "change_1y_pct": 2.096627,
+     "change_5y": 8.2,
+     "change_5y_pct": 7.899807,
+     "rate_12m": 2.096627,
+     "rate_12m_year_ago": 1.012891,
      "highest": {
-      "period": "2026-09",
-      "value": 111.7
+      "period": "2026-11",
+      "value": 112.0
      },
      "lowest": {
       "period": "2007-01",
@@ -936,7 +944,7 @@
       "period": "2007-01",
       "value": 68.2
      },
-     "n_values": 237
+     "n_values": 239
     }
    }
   ],
@@ -1153,11 +1161,13 @@
    {"month": "2026-06", "value": 0.8154, "break": false},
    {"month": "2026-07", "value": 0.905501, "break": false},
    {"month": "2026-08", "value": 0.811234, "break": false},
-   {"month": "2026-09", "value": 1.086679, "break": false}
+   {"month": "2026-09", "value": 1.086679, "break": false},
+   {"month": "2026-10", "value": 0.992578, "break": false},
+   {"month": "2026-11", "value": 1.083736, "break": false}
   ],
   "latest_yearly_change": {
-   "month": "2026-09",
-   "value": 1.086679,
+   "month": "2026-11",
+   "value": 1.083736,
    "break": false,
    "direction": "worse"
   },
@@ -1165,7 +1175,7 @@
    "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-    {"id": "history", "passes": true, "measured": 19.7, "required": 5, "rule": "5 or more years of history."},
+    {"id": "history", "passes": true, "measured": 19.8, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
     {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -1175,7 +1185,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

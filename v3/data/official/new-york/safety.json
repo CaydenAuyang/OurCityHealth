@@ -36,8 +36,8 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "New York City Police Department",
-  "links": ["https://data.cityofnewyork.us/resource/qgea-i56i.json", "https://data.cityofnewyork.us/resource/5uac-w243.json"],
+  "publisher": "New York City Police Department, through NYC Open Data",
+  "links": ["https://data.cityofnewyork.us/d/qgea-i56i", "https://data.cityofnewyork.us/d/5uac-w243", "https://data.cityofnewyork.us/resource/qgea-i56i.json?%24select=date_trunc_ym%28rpt_dt%29+as+month%2Ccount%28%2A%29+as+n&%24where=law_cat_cd%3D%27FELONY%27&%24group=month&%24order=month&%24limit=50000", "https://data.cityofnewyork.us/resource/5uac-w243.json?%24select=date_trunc_ym%28rpt_dt%29+as+month%2Ccount%28%2A%29+as+n&%24where=law_cat_cd%3D%27FELONY%27&%24group=month&%24order=month&%24limit=50000"],
   "license": {
    "name": "NYC Open Data Law (NYC Administrative Code, chapter 5 of title 23)",
    "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577",
@@ -45,13 +45,14 @@
    "conditions": "None stated. Credit the agency.",
    "checked": "2026-12-07"
   },
-  "license_note": "NYPD data on NYC Open Data.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from NYC Open Data, the NYPD complaint files the study read.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 249 of 249 months equal the study's values."}
  ],
  "breaks": [],
  "release_lag_months": 3.0,
@@ -618,8 +619,8 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "New York City Police Department",
-   "links": ["https://data.cityofnewyork.us/resource/833y-fsy8.json", "https://data.cityofnewyork.us/resource/5ucz-vwe8.json"],
+   "publisher": "New York City Police Department, through NYC Open Data",
+   "links": ["https://data.cityofnewyork.us/d/5ucz-vwe8", "https://data.cityofnewyork.us/resource/5ucz-vwe8.json?%24select=date_trunc_ym%28occur_date%29+as+month%2Ccount%28distinct+incident_key%29+as+incidents&%24group=month&%24order=month&%24limit=50000"],
    "license": {
     "name": "NYC Open Data Law (NYC Administrative Code, chapter 5 of title 23)",
     "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577",
@@ -627,13 +628,14 @@
     "conditions": "None stated. Credit the agency.",
     "checked": "2026-12-07"
    },
-   "license_note": "NYPD data on NYC Open Data.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from NYC Open Data, the NYPD shooting file the study read.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": null,
    "attribution": null
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 21 of 21 months equal the study's values."}
   ],
   "breaks": [],
   "release_lag_months": 3.0,
@@ -1193,7 +1195,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

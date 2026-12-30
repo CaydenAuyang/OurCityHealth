@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 34.3, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 34.4, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -36,8 +36,8 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "Office for National Statistics",
-  "links": ["https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/ycni/lms"],
+  "publisher": "Office for National Statistics, Labour Force Survey (series YCNI)",
+  "links": ["https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/ycni/lms", "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/ycni/lms"],
   "license": {
    "name": "Open Government Licence v3.0",
    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
@@ -45,23 +45,24 @@
    "conditions": "Acknowledge the source.",
    "checked": "2026-12-07"
   },
-  "license_note": "ONS time series, published under OGL v3 unless stated otherwise.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from the ONS time series generator, which the study read.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 413 of 413 months equal the study's values; 1 month added."}
  ],
  "breaks": [
   {"start": "2019-01", "end": "2019-12", "kind": "method", "note": "Labour Force Survey reweighted"},
   {"start": "2023-01", "end": "2024-12", "kind": "method", "note": "Labour Force Survey response problems"}
  ],
  "release_lag_months": 2.0,
- "history_years": 34.3,
+ "history_years": 34.4,
  "freshness": {
-  "last_period_end": "2026-09-30",
-  "expected_next_by": "2026-12-31",
+  "last_period_end": "2026-10-31",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -482,27 +483,28 @@
     {"period": "2026-06", "period_end": "2026-06-30", "value": 6.5, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 6.8, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 6.6, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 6.4, "provisional": false, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 6.4, "provisional": false, "break": false},
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 6.2, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-09",
-     "value": 6.4
+     "period": "2026-10",
+     "value": 6.2
     },
     "year_ago": {
-     "period": "2025-09",
-     "value": 6.6
+     "period": "2025-10",
+     "value": 6.7
     },
     "five_years_ago": {
-     "period": "2021-09",
-     "value": 6.0
+     "period": "2021-10",
+     "value": 5.6
     },
-    "change_1y": -0.2,
-    "change_1y_pct": -3.030303,
-    "change_5y": 0.4,
-    "change_5y_pct": 6.666667,
-    "rate_12m": -3.030303,
-    "rate_12m_year_ago": 10.0,
+    "change_1y": -0.5,
+    "change_1y_pct": -7.462687,
+    "change_5y": 0.6,
+    "change_5y_pct": 10.714286,
+    "rate_12m": -7.462687,
+    "rate_12m_year_ago": 13.559322,
     "highest": {
      "period": "1993-12",
      "value": 14.3
@@ -515,7 +517,7 @@
      "period": "1992-05",
      "value": 12.3
     },
-    "n_values": 413
+    "n_values": 414
    }
   }
  ],
@@ -920,11 +922,12 @@
   {"month": "2026-06", "value": 0.4, "break": false},
   {"month": "2026-07", "value": 0.7, "break": false},
   {"month": "2026-08", "value": 0.4, "break": false},
-  {"month": "2026-09", "value": -0.2, "break": false}
+  {"month": "2026-09", "value": -0.2, "break": false},
+  {"month": "2026-10", "value": -0.5, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": -0.2,
+  "month": "2026-10",
+  "value": -0.5,
   "break": false,
   "direction": "better"
  },
@@ -949,8 +952,8 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "Office for National Statistics",
-   "links": ["https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/outofworkbenefits/timeseries/dpdk/unem"],
+   "publisher": "Office for National Statistics, claimant count (series DPDK)",
+   "links": ["https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/outofworkbenefits/timeseries/dpdk/unem", "https://www.ons.gov.uk/generator?format=csv&uri=/employmentandlabourmarket/peoplenotinwork/outofworkbenefits/timeseries/dpdk/unem"],
    "license": {
     "name": "Open Government Licence v3.0",
     "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
@@ -958,20 +961,21 @@
     "conditions": "Acknowledge the source.",
     "checked": "2026-12-07"
    },
-   "license_note": "ONS time series, published under OGL v3 unless stated otherwise.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from the ONS time series generator, which the study read.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": null,
    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 630 of 631 months equal the study's values; 1 month the publisher has since revised (2026-10); 1 month added."}
   ],
   "breaks": [],
   "release_lag_months": 1.0,
-  "history_years": 52.5,
+  "history_years": 52.6,
   "freshness": {
-   "last_period_end": "2026-10-31",
-   "expected_next_by": "2026-12-31",
+   "last_period_end": "2026-11-30",
+   "expected_next_by": "2027-01-31",
    "as_of": "2026-12-07",
    "stale": false
   },
@@ -1610,27 +1614,28 @@
      {"period": "2026-07", "period_end": "2026-07-31", "value": 341.6, "provisional": false, "break": false},
      {"period": "2026-08", "period_end": "2026-08-31", "value": 341.5, "provisional": false, "break": false},
      {"period": "2026-09", "period_end": "2026-09-30", "value": 343.5, "provisional": false, "break": false},
-     {"period": "2026-10", "period_end": "2026-10-31", "value": 349.6, "provisional": false, "break": false}
+     {"period": "2026-10", "period_end": "2026-10-31", "value": 341.8, "provisional": false, "break": false},
+     {"period": "2026-11", "period_end": "2026-11-30", "value": 343.5, "provisional": false, "break": false}
     ],
     "facts": {
      "latest": {
-      "period": "2026-10",
-      "value": 349.6
+      "period": "2026-11",
+      "value": 343.5
      },
      "year_ago": {
-      "period": "2025-10",
-      "value": 347.3
+      "period": "2025-11",
+      "value": 345.1
      },
      "five_years_ago": {
-      "period": "2021-10",
-      "value": 375.9
+      "period": "2021-11",
+      "value": 359.4
      },
-     "change_1y": 2.3,
-     "change_1y_pct": 0.662252,
-     "change_5y": -26.3,
-     "change_5y_pct": -6.996542,
-     "rate_12m": 0.662252,
-     "rate_12m_year_ago": -2.058658,
+     "change_1y": -1.6,
+     "change_1y_pct": -0.463634,
+     "change_5y": -15.9,
+     "change_5y_pct": -4.42404,
+     "rate_12m": -0.463634,
+     "rate_12m_year_ago": -2.624153,
      "highest": {
       "period": "2021-03",
       "value": 504.7
@@ -1643,7 +1648,7 @@
       "period": "1974-04",
       "value": 49.7
      },
-     "n_values": 631
+     "n_values": 632
     }
    }
   ],
@@ -2266,19 +2271,20 @@
    {"month": "2026-07", "value": -3.565645, "break": false},
    {"month": "2026-08", "value": -2.943086, "break": false},
    {"month": "2026-09", "value": -1.931731, "break": false},
-   {"month": "2026-10", "value": 0.660068, "break": false}
+   {"month": "2026-10", "value": -1.596319, "break": false},
+   {"month": "2026-11", "value": -0.464712, "break": false}
   ],
   "latest_yearly_change": {
-   "month": "2026-10",
-   "value": 0.660068,
+   "month": "2026-11",
+   "value": -0.464712,
    "break": false,
-   "direction": "worse"
+   "direction": "better"
   },
   "gate": {
    "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-    {"id": "history", "passes": true, "measured": 52.5, "required": 5, "rule": "5 or more years of history."},
+    {"id": "history", "passes": true, "measured": 52.6, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
     {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -2288,7 +2294,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

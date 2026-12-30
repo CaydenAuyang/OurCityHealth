@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 43.3, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 43.4, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -36,8 +36,8 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "New York City Department of Homeless Services",
-  "links": ["https://data.cityofnewyork.us/resource/dwrg-kzni.json", "https://data.cityofnewyork.us/resource/k46n-sa2m.json", "https://www.coalitionforthehomeless.org/wp-content/uploads/2026/11/NYCHomelessShelterPopulationWorksheet1983Present_202611.pdf"],
+  "publisher": "New York City Department of Homeless Services, through NYC Open Data",
+  "links": ["https://data.cityofnewyork.us/d/k46n-sa2m", "https://data.cityofnewyork.us/resource/k46n-sa2m.json?%24select=date_trunc_ym%28date_of_census%29+as+month%2Cavg%28total_individuals_in_shelter%29+as+avg_individuals%2Ccount%28distinct+date_of_census%29+as+n_days&%24group=month&%24order=month&%24limit=50000"],
   "license": {
    "name": "NYC Open Data Law (NYC Administrative Code, chapter 5 of title 23)",
    "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577",
@@ -45,13 +45,14 @@
    "conditions": "None stated. Credit the agency.",
    "checked": "2026-12-07"
   },
-  "license_note": "Department of Homeless Services data on NYC Open Data.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from NYC Open Data, the DHS Daily Report the study read.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 68 of 68 months equal the study's values; 1 month added."}
  ],
  "breaks": [
   {"start": "2011-10", "end": "2012-09", "kind": "method", "note": "Coalition worksheet: family figures are end-of-month counts through September 2011 and average daily counts after (found in the worksheet's own note)"},
@@ -59,10 +60,10 @@
   {"start": "2022-04", "end": "2024-12", "kind": "event", "note": "asylum-seeker arrivals raise the shelter count"}
  ],
  "release_lag_months": 1.0,
- "history_years": 43.3,
+ "history_years": 43.4,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2026-12-31",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -572,27 +573,28 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 82845.612903, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 83356.83871, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 83874.4, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 83955.322581, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 83955.322581, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 83450.1, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 83955.322581
+     "period": "2026-11",
+     "value": 83450.1
     },
     "year_ago": {
-     "period": "2025-10",
-     "value": 85757.83871
+     "period": "2025-11",
+     "value": 85383.833333
     },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 45923.0
+     "period": "2021-11",
+     "value": 45878.9
     },
-    "change_1y": -1802.516129,
-    "change_1y_pct": -2.101867,
-    "change_5y": 38032.322581,
-    "change_5y_pct": 82.817592,
-    "rate_12m": -2.101867,
-    "rate_12m_year_ago": -1.67757,
+    "change_1y": -1933.733333,
+    "change_1y_pct": -2.264753,
+    "change_5y": 37571.2,
+    "change_5y_pct": 81.892112,
+    "rate_12m": -2.264753,
+    "rate_12m_year_ago": -2.270971,
     "highest": {
      "period": "2023-11",
      "value": 89129.7
@@ -605,7 +607,7 @@
      "period": "1983-06",
      "value": 12830.0
     },
-    "n_values": 502
+    "n_values": 503
    }
   }
  ],
@@ -1087,11 +1089,12 @@
   {"month": "2026-07", "value": -3.23635, "break": false},
   {"month": "2026-08", "value": -2.550117, "break": false},
   {"month": "2026-09", "value": -2.169768, "break": false},
-  {"month": "2026-10", "value": -2.124271, "break": false}
+  {"month": "2026-10", "value": -2.124271, "break": false},
+  {"month": "2026-11", "value": -2.290793, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-10",
-  "value": -2.124271,
+  "month": "2026-11",
+  "value": -2.290793,
   "break": false,
   "direction": "better"
  },
@@ -1116,8 +1119,8 @@
    "scope": "wider"
   },
   "source": {
-   "publisher": "US Bureau of Labor Statistics",
-   "links": ["https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SEHA"],
+   "publisher": "US Bureau of Labor Statistics, Consumer Price Index, through FRED",
+   "links": ["https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SEHA", "https://fred.stlouisfed.org/series/CUURA101SEHA"],
    "license": {
     "name": "Public domain series, as distributed by FRED (Federal Reserve Bank of St. Louis)",
     "url": "https://fred.stlouisfed.org/legal/terms_of_use.html",
@@ -1125,22 +1128,23 @@
     "conditions": "Cite the original source and FRED. Applies only to series FRED marks as public domain.",
     "checked": "2026-12-07"
    },
-   "license_note": "BLS series retrieved from FRED.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from FRED's copy of the BLS CPI series, the address the study read.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": null,
    "attribution": "Source: US Bureau of Labor Statistics via FRED"
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 872 of 872 months equal the study's values; 1 month added."}
   ],
   "breaks": [
    {"start": "2018-01", "end": "2018-12", "kind": "method", "note": "BLS redrew CPI area boundaries in January 2018 (New York-Newark-Jersey City area). Flagged for the 12 months whose 12-month rate straddles the change; the yearly change in that rate straddles it through 2019-12."}
   ],
   "release_lag_months": 1.0,
-  "history_years": 111.8,
+  "history_years": 111.9,
   "freshness": {
-   "last_period_end": "2026-10-31",
-   "expected_next_by": "2026-12-31",
+   "last_period_end": "2026-11-30",
+   "expected_next_by": "2027-01-31",
    "as_of": "2026-12-07",
    "stale": false
   },
@@ -2020,27 +2024,31 @@
      {"period": "2026-07", "period_end": "2026-07-31", "value": 508.793, "provisional": false, "break": false},
      {"period": "2026-08", "period_end": "2026-08-31", "value": 509.228, "provisional": false, "break": false},
      {"period": "2026-09", "period_end": "2026-09-30", "value": 510.477, "provisional": false, "break": false},
-     {"period": "2026-10", "period_end": "2026-10-31", "value": 511.947, "provisional": false, "break": false}
+     {"period": "2026-10", "period_end": "2026-10-31", "value": 511.947, "provisional": false, "break": false},
+     {"period": "2026-11", "period_end": "2026-11-30", "value": 513.046, "provisional": false, "break": false}
     ],
     "facts": {
      "latest": {
-      "period": "2026-10",
-      "value": 511.947
+      "period": "2026-11",
+      "value": 513.046
      },
-     "year_ago": null,
+     "year_ago": {
+      "period": "2025-11",
+      "value": 493.131
+     },
      "five_years_ago": {
-      "period": "2021-10",
-      "value": 410.024
+      "period": "2021-11",
+      "value": 410.245
      },
-     "change_1y": null,
-     "change_1y_pct": null,
-     "change_5y": 101.923,
-     "change_5y_pct": 24.857813,
-     "rate_12m": null,
-     "rate_12m_year_ago": null,
+     "change_1y": 19.915,
+     "change_1y_pct": 4.038481,
+     "change_5y": 102.801,
+     "change_5y_pct": 25.058441,
+     "rate_12m": 4.038481,
+     "rate_12m_year_ago": 3.70636,
      "highest": {
-      "period": "2026-10",
-      "value": 511.947
+      "period": "2026-11",
+      "value": 513.046
      },
      "lowest": {
       "period": "1916-12",
@@ -2050,7 +2058,7 @@
       "period": "1914-12",
       "value": 18.9
      },
-     "n_values": 872
+     "n_values": 873
     }
    }
   ],
@@ -2842,19 +2850,20 @@
    {"month": "2026-06", "value": -0.802353, "break": false},
    {"month": "2026-07", "value": -0.42018, "break": false},
    {"month": "2026-08", "value": -0.660151, "break": false},
-   {"month": "2026-09", "value": -0.351599, "break": false}
+   {"month": "2026-09", "value": -0.351599, "break": false},
+   {"month": "2026-11", "value": 0.332121, "break": false}
   ],
   "latest_yearly_change": {
-   "month": "2026-09",
-   "value": -0.351599,
+   "month": "2026-11",
+   "value": 0.332121,
    "break": false,
-   "direction": "better"
+   "direction": "worse"
   },
   "gate": {
    "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-    {"id": "history", "passes": true, "measured": 111.8, "required": 5, "rule": "5 or more years of history."},
+    {"id": "history", "passes": true, "measured": 111.9, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
     {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -2864,7 +2873,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

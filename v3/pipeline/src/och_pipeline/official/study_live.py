@@ -34,6 +34,20 @@ Kinds:
   the Annual Total of complete years, checked against the months as the study did.
 - ``td_csv``: a Transport Department monthly digest CSV; ``fields`` are added per month, and a
   month whose indicator carries # is provisional.
+- ``rvd_csv``: the Rating and Valuation Department's DATA.GOV.HK CSV of a table the study read
+  as .xls (same publisher and figures); months are MM-YYYY, and a P remark is provisional.
+- ``ha_sop``: every archived version of the Hospital Authority's outpatient waiting time file
+  kept by DATA.GOV.HK (both addresses the file has had), rebuilt as the study did: the newest
+  version per 12-month window, and the mean over the cluster and specialty pairs that have a
+  number in every window. A new window that lacks a pair changes the pair set, and so every
+  value; the comparison then fails and the study's values stay.
+- ``govuk_prc``: the Home Office's police recorded crime open data table for police force areas
+  (the edition GOV.UK lists now); offences of the force named ``force`` summed per calendar
+  quarter, as the study did (financial quarter 1 is April to June).
+- ``epa_airdata``: EPA AirData yearly daily files (PM2.5 parameter 88101, or daily AQI by
+  county) for the years from ``from``; only the New York City counties' rows are stored, and
+  the study's averaging (monitor, site, county, city day, month; at least 75% of days) is
+  redone. EPA refreshes these files about twice a year.
 - ``lds_latest``: the newest file of a London Datastore dataset whose address matches
   ``match``, found through the Datastore's dataset record; ``reader`` sums it as the study did.
 """
@@ -788,6 +802,299 @@ def td_values(series_id: str, spec: dict) -> dict[str, dict]:
     return out
 
 
+# ------------------------------------------------------------------ Hong Kong RVD
+def rvd_values(series_id: str, spec: dict) -> dict[str, dict]:
+    key = f"{series_id}.csv"
+    if not snapshot.has(ID, key):
+        return {}
+    lines = snapshot.read(ID, key).decode("utf-8-sig").splitlines()
+    head = next(i for i, ln in enumerate(lines) if ln.startswith("Month,"))
+    out = {}
+    for r in csv.DictReader(lines[head:]):
+        m = re.fullmatch(r"(\d{2})-(\d{4})", (r.get("Month") or "").strip())
+        v = (r.get(spec["column"]) or "").strip()
+        if not m or not re.fullmatch(r"\d+(\.\d+)?", v):
+            continue
+        prov = "P" in (r.get(spec["column"] + " - Remarks") or "").upper()
+        out[f"{m.group(2)}-{m.group(1)}"] = {"value": _v(v), "provisional": prov}
+    return out
+
+
+# ------------------------------------------------------------------ Hospital Authority
+DGHK_LIST = "https://api.data.gov.hk/v1/historical-archive/list-file-versions?url={u}&start=20150101&end={end}"
+DGHK_GET = "https://api.data.gov.hk/v1/historical-archive/get-file?url={u}&time={ts}"
+
+
+def _ha_versions(series_id: str, spec: dict) -> list[tuple[str, str]]:
+    out = []
+    for tag in spec["addresses"]:
+        key = f"{series_id}.versions_{tag}.json"
+        if snapshot.has(ID, key):
+            out += [(tag, ts) for ts in json.loads(snapshot.read(ID, key)).get("timestamps", [])]
+    return out
+
+
+def ha_fetch(series_id: str, spec: dict) -> int:
+    import datetime as dt
+
+    from .context import Ctx
+
+    # The archive refuses an end date later than yesterday.
+    end = (dt.date.fromisoformat(Ctx.load().as_of[:10]) - dt.timedelta(days=1)).strftime("%Y%m%d")
+    fails = 0
+    for tag, address in spec["addresses"].items():
+        u = urllib.parse.quote(address, safe="")
+        fails += not snapshot.fetch(
+            ID, f"{series_id}.versions_{tag}.json", DGHK_LIST.format(u=u, end=end)
+        )
+
+    def reduce(body: bytes) -> bytes:
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(["from", "to", "cluster", "specialty", "value"])
+        for r in json.loads(body.decode("utf-8-sig")):
+            if str(r["Category"]).strip() == spec["category"]:
+                w.writerow(
+                    [r["date_id_from"], r["date_id_to"], r["cluster"], r["specialty"], r["Value"]]
+                )
+        return buf.getvalue().encode()
+
+    for tag, ts in _ha_versions(series_id, spec):
+        key = f"{series_id}.{tag}_{ts}.csv"
+        if snapshot.has(ID, key):
+            continue  # an archived version does not change
+        u = urllib.parse.quote(spec["addresses"][tag], safe="")
+        fails += not snapshot.fetch(ID, key, DGHK_GET.format(u=u, ts=ts), reduce=reduce)
+    return fails
+
+
+def ha_keys(series_id: str, spec: dict) -> list[str]:
+    return [f"{series_id}.versions_{t}.json" for t in spec["addresses"]] + [
+        f"{series_id}.{tag}_{ts}.csv" for tag, ts in _ha_versions(series_id, spec)
+    ]
+
+
+def ha_links(spec: dict) -> list[str]:
+    return ["https://data.gov.hk/en-data/dataset/hospital-hadata-sop-waiting-time"] + list(
+        spec["addresses"].values()
+    )
+
+
+def ha_values(series_id: str, spec: dict) -> dict[str, dict]:
+    wins: dict[str, tuple[str, str, dict]] = {}
+    for tag, ts in _ha_versions(series_id, spec):
+        key = f"{series_id}.{tag}_{ts}.csv"
+        if not snapshot.has(ID, key):
+            continue
+        rows = list(csv.DictReader(io.StringIO(snapshot.read(ID, key).decode())))
+        frm, to = {r["from"] for r in rows}, {r["to"] for r in rows}
+        if len(frm) != 1 or len(to) != 1:
+            continue  # a version with mixed windows (the study skipped these too)
+        vals = {}
+        for r in rows:
+            if r["cluster"].startswith("Overall"):
+                continue
+            m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*weeks?\s*", r["value"])
+            vals[(r["cluster"].strip(), r["specialty"].strip())] = float(m.group(1)) if m else None
+        t = to.pop()
+        if t not in wins or ts > wins[t][0]:
+            wins[t] = (ts, frm.pop(), vals)
+    if not wins:
+        return {}
+    pairs = set.intersection(
+        *({k for k, v in w[2].items() if v is not None} for w in wins.values())
+    )
+    out = {}
+    for to in sorted(wins):
+        _ts, frm, vals = wins[to]
+        y, m = int(to[:4]), int(to[4:6])
+        nmon = (y - int(frm[:4])) * 12 + (m - int(frm[4:6])) + 1
+        if m % 3 or nmon != 12 or not pairs:
+            continue
+        out[f"{y}-Q{m // 3}"] = {
+            "value": _v(sum(vals[k] for k in pairs) / len(pairs)),
+            "provisional": False,
+        }
+    return out
+
+
+# ------------------------------------------------------------------ Home Office
+GOVUK_PRC_PAGE = (
+    "https://www.gov.uk/api/content/government/statistical-data-sets/"
+    "police-recorded-crime-and-outcomes-open-data-tables"
+)
+
+
+def prc_quarters(body: bytes, force: str) -> dict[str, float]:
+    tot: dict[str, float] = {}
+    hdr = None
+    for sheet, row in ods_rows(body):
+        if not re.fullmatch(r"\d{4}[-_]\d{2}", sheet or ""):
+            continue
+        if row and row[0] == "Financial Year":
+            hdr = {h: i for i, h in enumerate(row)}
+            continue
+        if hdr is None or len(row) < 8 or force not in row[hdr["Force Name"]]:
+            continue
+        fy, fq = row[hdr["Financial Year"]], int(float(row[hdr["Financial Quarter"]]))
+        y0 = int(fy[:4])
+        period = f"{y0}-Q{fq + 1}" if fq <= 3 else f"{y0 + 1}-Q1"
+        tot[period] = tot.get(period, 0.0) + float(row[hdr["Number of Offences"]])
+    return tot
+
+
+def prc_fetch(series_id: str, spec: dict) -> int:
+    page = f"{series_id}.page.json"
+    if not snapshot.fetch(ID, page, GOVUK_PRC_PAGE):
+        return 1
+    found = sorted(set(re.findall(spec["match"], snapshot.read(ID, page).decode())))
+    if len(found) != 1:
+        return 1  # none, or more than one edition listed: nothing is guessed
+
+    def reduce(body: bytes) -> bytes:
+        rows = sorted(prc_quarters(body, spec["force"]).items())
+        if not rows:
+            raise ValueError(f"no rows for {spec['force']}")
+        return ("period,offences\n" + "".join(f"{p},{v!r}\n" for p, v in rows)).encode()
+
+    return int(not snapshot.fetch(ID, f"{series_id}.csv", found[0], reduce=reduce, timeout=300))
+
+
+def prc_keys(series_id: str, spec: dict) -> list[str]:
+    return [f"{series_id}.page.json", f"{series_id}.csv"]
+
+
+def prc_links(spec: dict) -> list[str]:
+    return [
+        "https://www.gov.uk/government/statistical-data-sets/"
+        "police-recorded-crime-and-outcomes-open-data-tables"
+    ]
+
+
+def prc_values(series_id: str, spec: dict) -> dict[str, dict]:
+    key = f"{series_id}.csv"
+    if not snapshot.has(ID, key):
+        return {}
+    rd = csv.DictReader(io.StringIO(snapshot.read(ID, key).decode()))
+    return {r["period"]: {"value": _v(r["offences"]), "provisional": False} for r in rd}
+
+
+# ------------------------------------------------------------------ EPA AirData
+EPA = "https://aqs.epa.gov/aqsweb/airdata/"
+
+
+def _epa_years(series_id: str, spec: dict) -> list[int]:
+    key = f"{series_id}.file_list.csv"
+    if not snapshot.has(ID, key):
+        return []
+    pat = re.escape(spec["file"]).replace(r"\{year\}", r"(\d{4})")
+    years = set()
+    for r in csv.DictReader(io.StringIO(snapshot.read(ID, key).decode())):
+        m = re.fullmatch(pat, r.get("Filename", ""))
+        if m and int(m.group(1)) >= int(spec["from"][:4]):
+            years.add(int(m.group(1)))
+    return sorted(years)
+
+
+def epa_fetch(series_id: str, spec: dict) -> int:
+    import zipfile
+
+    if not snapshot.fetch(ID, f"{series_id}.file_list.csv", EPA + "file_list.csv"):
+        return 1
+    state, counties = spec["state"], set(spec["counties"])
+
+    def reduce(body: bytes) -> bytes:
+        with zipfile.ZipFile(io.BytesIO(body)) as z, z.open(z.namelist()[0]) as fh:
+            rd = csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8", newline=""))
+            buf = io.StringIO()
+            w = csv.DictWriter(buf, fieldnames=spec["columns"], lineterminator="\n")
+            w.writeheader()
+            for r in rd:
+                if r["State Code"].zfill(2) == state and r["County Code"].zfill(3) in counties:
+                    w.writerow({c: r.get(c, "") for c in spec["columns"]})
+        return buf.getvalue().encode()
+
+    fails = 0
+    for y in _epa_years(series_id, spec):
+        url = EPA + spec["file"].format(year=y)
+        fails += not snapshot.fetch(ID, f"{series_id}.{y}.csv", url, reduce=reduce, timeout=600)
+    return fails
+
+
+def epa_keys(series_id: str, spec: dict) -> list[str]:
+    return [f"{series_id}.file_list.csv"] + [
+        f"{series_id}.{y}.csv" for y in _epa_years(series_id, spec)
+    ]
+
+
+def epa_links(spec: dict) -> list[str]:
+    return [EPA + "download_files.html", EPA + spec["file"].replace("{year}", "YYYY")]
+
+
+def _mean(xs) -> float:
+    xs = list(xs)
+    return sum(xs) / len(xs)
+
+
+def _epa_daily_pm25(rows: list[dict]) -> dict[str, float]:
+    by_key: dict[tuple, list[dict]] = {}
+    for r in rows:
+        k = (r["County Code"], r["Site Num"], r["POC"], r["Date Local"])
+        by_key.setdefault(k, []).append(r)
+    monitor: dict[tuple, float] = {}
+    for k, rs in by_key.items():
+        # the 24-hour form where a continuous monitor also has a 1-hour summary
+        best = min(int(r["Sample Duration"] == "1 HOUR") for r in rs)
+        rs = [r for r in rs if int(r["Sample Duration"] == "1 HOUR") == best]
+        # the reading that includes an exceptional event, where EPA lists both
+        if any((r["Event Type"] or "None") == "Included" for r in rs):
+            rs = [r for r in rs if (r["Event Type"] or "None") != "Excluded"]
+        monitor[k] = _mean(float(r["Arithmetic Mean"]) for r in rs)
+    site: dict[tuple, list[float]] = {}
+    for (c, s_, _poc, d), v in monitor.items():
+        site.setdefault((c, s_, d), []).append(v)
+    county: dict[tuple, list[float]] = {}
+    for (c, _s, d), vs in site.items():
+        county.setdefault((c, d), []).append(_mean(vs))
+    daily: dict[str, list[float]] = {}
+    for (_c, d), vs in county.items():
+        daily.setdefault(d, []).append(_mean(vs))
+    return {d: _mean(vs) for d, vs in daily.items()}
+
+
+def _epa_daily_aqi(rows: list[dict]) -> dict[str, float]:
+    daily: dict[str, list[float]] = {}
+    seen = set()
+    for r in rows:
+        k = (r["County Code"].zfill(3), r["Date"])
+        if k in seen:
+            raise ValueError(f"EPA AQI: county {k[0]} listed twice on {k[1]}")
+        seen.add(k)
+        daily.setdefault(r["Date"], []).append(float(r["AQI"]))
+    return {d: _mean(vs) for d, vs in daily.items()}
+
+
+def epa_values(series_id: str, spec: dict) -> dict[str, dict]:
+    years = _epa_years(series_id, spec)
+    rows = []
+    for y in years:
+        key = f"{series_id}.{y}.csv"
+        if snapshot.has(ID, key):
+            rows += list(csv.DictReader(io.StringIO(snapshot.read(ID, key).decode())))
+    if not rows:
+        return {}
+    daily = _epa_daily_pm25(rows) if spec["measure"] == "pm25" else _epa_daily_aqi(rows)
+    months: dict[str, list[float]] = {}
+    for d, v in daily.items():
+        months.setdefault(d[:7], []).append(v)
+    out = {}
+    for m, vs in months.items():
+        if len(vs) >= 0.75 * _days(m):
+            # EPA certifies a year's data the following spring: the newest year is provisional
+            out[m] = {"value": _v(_mean(vs)), "provisional": int(m[:4]) >= years[-1]}
+    return out
+
+
 # ------------------------------------------------------------------ FRED
 FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id="
 
@@ -871,6 +1178,30 @@ LDS_READERS = {"mps_borough": read_mps_borough}
 
 
 KINDS = {
+    "epa_airdata": {
+        "fetch": epa_fetch,
+        "keys": epa_keys,
+        "values": epa_values,
+        "links": epa_links,
+    },
+    "govuk_prc": {
+        "fetch": prc_fetch,
+        "keys": prc_keys,
+        "values": prc_values,
+        "links": prc_links,
+    },
+    "ha_sop": {
+        "fetch": ha_fetch,
+        "keys": ha_keys,
+        "values": ha_values,
+        "links": ha_links,
+    },
+    "rvd_csv": {
+        "fetch": td_fetch,
+        "keys": td_keys,
+        "values": rvd_values,
+        "links": td_links,
+    },
     "td_csv": {
         "fetch": td_fetch,
         "keys": td_keys,

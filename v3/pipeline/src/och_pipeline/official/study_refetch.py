@@ -216,11 +216,21 @@ def _end(template: dict, period: str) -> tuple[int, str]:
     if template["frequency"] == "M":
         end = month_index(period)
         return end, month_end_date(end)
+    if template["frequency"] == "Q":
+        end = month_index(f"{period[:4]}-{int(period[-1]) * 3:02d}")
+        return end, month_end_date(end)
     year_end = month_index(f"{period[:4]}-12")
     if template["category"] == "education":  # matched to the school year (study Appendix C)
         end = month_index(f"{period[:4]}-08")
         return end, month_end_date(end)
     return year_end, month_end_date(year_end)
+
+
+def _study_shown(series_id: str) -> bool:
+    """The study's own source for this series lets its values be republished."""
+    rec = config.load("official/study_licenses")["series"].get(series_id) or {}
+    lic, _ = licenses.block(rec.get("license"))
+    return licenses.allows_republishing(lic)
 
 
 def rows(series_id: str, study_rows: list[dict]) -> list[dict]:
@@ -229,9 +239,11 @@ def rows(series_id: str, study_rows: list[dict]) -> list[dict]:
     flags = {r["period"]: (r["break_flag"], r["break_note"]) for r in study_rows}
     start = cfg()["series"][series_id].get("from")
     live = {p: v for p, v in values(series_id).items() if not (start and p < start)}
-    # The study's own values where the open copy has none: before ``from``, and months a
-    # rolling file (the Met's last 24 months) no longer holds.
-    out = [r for r in study_rows if r["period"] not in live]
+    # The study's own values where the open copy has none (before ``from``, and months a
+    # rolling file such as the Met's last 24 months no longer holds), but only where the
+    # study's own source lets them be shown. Where the copy replaced a source whose terms do
+    # not (the Hong Kong police and HKEAA pages), the years the copy lacks stay out.
+    out = [r for r in study_rows if r["period"] not in live] if _study_shown(series_id) else []
     for period, v in live.items():
         end, end_date = _end(template, period)
         flag, note = flags.get(period, (0, ""))
@@ -247,7 +259,7 @@ def rows(series_id: str, study_rows: list[dict]) -> list[dict]:
                 "provisional": int(v["provisional"]),
             }
         )
-    return out
+    return sorted(out, key=lambda r: (r["component"], r["end"]))
 
 
 def comparison(series_id: str, study_rows: list[dict]) -> dict:

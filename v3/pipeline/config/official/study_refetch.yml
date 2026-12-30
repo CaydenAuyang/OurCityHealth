@@ -229,7 +229,7 @@ series:
     kind: ons_series
     uri: /economy/inflationandpriceindices/timeseries/d7g7/mm23
     license: ogl-v3
-    publisher: "Office for National Statistics, consumer price inflation (series D7G7)"
+    publisher: "Office for National Statistics, consumer price inflation"
     why: "the ONS time series generator, which the study read"
   london_safety_main:
     kind: lds_latest
@@ -281,28 +281,28 @@ series:
     ex_housing: {all: "", housing: S2, weight_percent: 40.25, base_from: "2019-10"}
     from: "2019-10"
     license: data-gov-hk
-    publisher: "Census and Statistics Department, Hong Kong (table 510-60001A)"
+    publisher: "Census and Statistics Department, Hong Kong"
     why: "the C&SD table the study read, with the study's own arithmetic"
   hk_cost_of_living_backup:
     kind: csd
     table: 510-60002
     filters: {freq: M, sv: UCC_CM_1920, svDesc: Index}
     license: data-gov-hk
-    publisher: "Census and Statistics Department, Hong Kong (table 510-60002)"
+    publisher: "Census and Statistics Department, Hong Kong"
     why: "the C&SD table the study read"
   hk_economy_main:
     kind: csd
     table: 210-06101
     filters: {freq: M3M, sv: SAUR, SEX: ""}
     license: data-gov-hk
-    publisher: "Census and Statistics Department, Hong Kong (table 210-06101)"
+    publisher: "Census and Statistics Department, Hong Kong"
     why: "the C&SD table the study read"
   hk_economy_backup:
     kind: csd
     table: 210-06101
     filters: {freq: M3M, sv: UDR, SEX: ""}
     license: data-gov-hk
-    publisher: "Census and Statistics Department, Hong Kong (table 210-06101)"
+    publisher: "Census and Statistics Department, Hong Kong"
     why: "the C&SD table the study read"
   hk_health_backup:
     kind: chp_notifiable
@@ -324,5 +324,55 @@ series:
     url: https://www.td.gov.hk/datagovhk_tis/mttd-csv/en/table71_eng.csv
     fields: [SOA_FATAL, SOA_SERIOUS]
     license: data-gov-hk
-    publisher: "Transport Department, Hong Kong (monthly traffic and transport digest, table 7.1)"
+    publisher: "Transport Department, Hong Kong (monthly traffic and transport digest)"
     why: "the Transport Department table the study read"
+  hk_housing_main:
+    kind: rvd_csv
+    # RVD lists this CSV beside his_data_3.xls on DATA.GOV.HK (property market statistics): the
+    # same monthly rental index, which the pipeline can read without an .xls library.
+    url: https://www.rvd.gov.hk/datagovhk/1.3M.csv
+    column: All Classes
+    license: data-gov-hk
+    publisher: "Rating and Valuation Department, Hong Kong, through DATA.GOV.HK"
+    why: "RVD's CSV copy of the rental index table the study read as .xls"
+  hk_health_main:
+    kind: ha_sop
+    addresses:
+      http: http://www.ha.org.hk/opendata/sop/sop-waiting-time-en.json
+      https: https://www.ha.org.hk/opendata/sop/sop-waiting-time-en.json
+    category: Stable Case - Median
+    license: data-gov-hk
+    publisher: "Hospital Authority, Hong Kong, through the DATA.GOV.HK archive"
+    why: "the archived versions of the Hospital Authority file that the study read"
+  london_safety_backup:
+    kind: govuk_prc
+    # The study's newest file (April 2012 on); its older two files are kept as the study's.
+    match: 'https://assets\.publishing\.service\.gov\.uk/media/[0-9a-f]+/prc-pfa-mar2013-onwards-tables-\d+\.ods'
+    force: Metropolitan
+    from: "2012-Q2"
+    license: ogl-v3
+    publisher: "Home Office, police recorded crime open data tables"
+    why: "the Home Office police force area table the study read, newest edition"
+  nyc_environment_main:
+    kind: epa_airdata
+    measure: pm25
+    file: daily_88101_{year}.zip
+    columns: [County Code, Site Num, POC, Sample Duration, Pollutant Standard, Date Local, Event Type, Arithmetic Mean, Units of Measure]
+    state: "36"
+    counties: ["005", "047", "061", "081", "085"]
+    # From 2025 on (each year's national file is 2 to 9 MB); earlier months are the study's.
+    from: "2025-01"
+    license: us-federal-public-domain
+    publisher: "US Environmental Protection Agency, AirData"
+    why: "the EPA AirData daily PM2.5 files the study read"
+  nyc_environment_backup:
+    kind: epa_airdata
+    measure: aqi
+    file: daily_aqi_by_county_{year}.zip
+    columns: [State Code, County Code, Date, AQI, Defining Parameter]
+    state: "36"
+    counties: ["005", "047", "061", "081", "085"]
+    from: "2025-01"
+    license: us-federal-public-domain
+    publisher: "US Environmental Protection Agency, AirData"
+    why: "the EPA AirData daily AQI by county files the study read"
