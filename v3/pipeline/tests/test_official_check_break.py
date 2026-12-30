@@ -281,6 +281,73 @@ def test_a_source_that_says_it_has_no_such_thing_is_still_a_mismatch(monkeypatch
     assert res["drawn"] == 3 and res["matched"] == 0
 
 
+def test_the_us_readers_read_the_real_answers_stored_for_the_build():
+    """The cloud session has no keys, so the rehearsal of 3 January could not ask the Census,
+    the BLS or the FBI, and this pass changed all three readers. Their real answers are stored
+    for the build in the same formats. Each reader is run here on those bytes, cut down to
+    what one check request returns, and has to give the number in the cell."""
+    from och_pipeline.official import snapshot
+    from och_pipeline.official.adapters import us
+
+    idx = snapshot.index("us")
+    stored = [k for k in sorted(idx) if snapshot.has("us", k)]
+    read = {"bls": 0, "bls_dash": 0, "rent": 0, "commute": 0, "uninsured": 0, "fbi": 0}
+
+    for key in [k for k in stored if k.startswith("bls_")][:4]:
+        doc = json.loads(snapshot.read("us", key))
+        for s in doc["Results"]["series"][:5]:
+            one = json.dumps({**doc, "Results": {"series": [s]}}).encode()
+            months = [d for d in s["data"] if d["period"][1:] in {f"{m:02d}" for m in range(1, 13)}]
+            for d in months[:6]:
+                got = us.extract("bls_single", one, {"period": f"{d['year']}-{d['period'][1:]}"})
+                if d["value"] in ("-", ""):  # a month the BLS did not publish
+                    assert got is None, (key, s["seriesID"], d)
+                    read["bls_dash"] += 1
+                else:
+                    assert got == float(d["value"]), (key, s["seriesID"], d)
+                    read["bls"] += 1
+
+    def census(head, row, names):  # what a request for `names` alone would have returned
+        cells = dict(zip(head, row, strict=True))
+        tail = [h for h in head if h in ("state", "place", "county")]
+        return json.dumps(
+            [[*names, *tail], [*(cells[n] for n in names), *(cells[t] for t in tail)]]
+        )
+
+    for key in [k for k in stored if k.startswith("acs_") and "_labels" not in k][::40]:
+        head, *rows = json.loads(snapshot.read("us", key))
+        for row in rows[:2]:
+            c = dict(zip(head, row, strict=True))
+            if c.get("B25064_001E") is not None:
+                body = census(head, row, ["B25064_001E"]).encode()
+                assert us.extract("acs_rent", body, {}) == float(c["B25064_001E"]), key
+                read["rent"] += 1
+            if "B08013_001E" in c and c["B08013_001E"] is not None and float(c["B08303_001E"]):
+                body = census(head, row, ["B08013_001E", "B08303_001E"]).encode()
+                want = round(float(c["B08013_001E"]) / float(c["B08303_001E"]), 2)
+                assert us.extract("acs_commute", body, {}) == want, key
+                read["commute"] += 1
+            parts = [h for h in head if h.startswith("B27001_") and h != "B27001_001E"]
+            if parts and all(c[h] is not None for h in [*parts, "B27001_001E"]):
+                body = census(head, row, [*parts, "B27001_001E"]).encode()
+                want = round(100 * sum(float(c[h]) for h in parts) / float(c["B27001_001E"]), 2)
+                assert us.extract("acs_uninsured", body, {}) == want, key
+                read["uninsured"] += 1
+
+    for key in [k for k in stored if k.startswith("fbi_violent_")][:6]:
+        body = snapshot.read("us", key)
+        actuals = json.loads(body)["offenses"]["actuals"]
+        name = next(n for n in actuals if n.endswith(" Offenses"))
+        for mm, count in list(actuals[name].items())[:6]:
+            target = {"agency": name.removesuffix(" Offenses"), "period": f"{mm[3:]}-{mm[:2]}"}
+            got = us.extract("fbi_violent", body, target)
+            assert got == (None if count is None else float(count)), (key, mm)
+            read["fbi"] += 1
+
+    # Every kind was read at least once, so the test cannot pass on an empty folder.
+    assert all(read[k] for k in ("bls", "rent", "commute", "uninsured", "fbi")), read
+
+
 def test_one_unreadable_answer_does_not_hide_a_mismatch_in_the_next(monkeypatch, tmp_path):
     """Unreadable answers are drawn again, and the values after them are still checked: a
     source that sends a page for some requests and a different number for the rest fails."""

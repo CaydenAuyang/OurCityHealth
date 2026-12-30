@@ -17,6 +17,7 @@ import io
 import json
 import math
 import os
+import re
 import zipfile
 from functools import cache
 
@@ -717,6 +718,9 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
     return out
 
 
+ACS_ESTIMATE = re.compile(r"[A-Z]\d{5}[A-Z]*_\d{3}E$")  # B25064_001E, not NAME or state
+
+
 def extract(kind: str, body: bytes, target: dict) -> float | None:
     # A cell that holds no number (a null, a dash, a blank) is the source answering without
     # the value, and so is a figure that cannot be worked out from the cells it gave: None,
@@ -726,7 +730,7 @@ def extract(kind: str, body: bytes, target: dict) -> float | None:
         head, row = json.loads(body)[:2]
         if not (isinstance(head, list) and isinstance(row, list)):
             raise NotTheFormat("not a Census table: its rows are not lists")
-        d = {h: number(x) for h, x in zip(head, row, strict=True) if str(h).endswith("E")}
+        d = {h: number(x) for h, x in zip(head, row, strict=True) if ACS_ESTIMATE.match(str(h))}
         want = {"acs_rent": ["B25064_001E"], "acs_commute": ["B08013_001E", "B08303_001E"]}
         for name in want.get(kind, ["B27001_001E"]):
             if name not in d:
