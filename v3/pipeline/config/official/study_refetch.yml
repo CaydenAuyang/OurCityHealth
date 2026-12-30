@@ -57,19 +57,19 @@ series:
     # CPI's old New York area code (A101); the BLS API answers "Series does not exist" to them
     # (Actions run 52694025094), so FRED stays the source. Publisher: BLS (public domain).
     fred_series: CUURA101SA0L2
-    license: bls-public-domain
+    license: fred-public-domain
     publisher: "US Bureau of Labor Statistics, Consumer Price Index, through FRED"
     why: "FRED's copy of the BLS CPI series, the address the study read"
   nyc_cost_of_living_backup:
     kind: fred
     fred_series: CUURA101SAF1
-    license: bls-public-domain
+    license: fred-public-domain
     publisher: "US Bureau of Labor Statistics, Consumer Price Index, through FRED"
     why: "FRED's copy of the BLS CPI series, the address the study read"
   nyc_housing_backup:
     kind: fred
     fred_series: CUURA101SEHA
-    license: bls-public-domain
+    license: fred-public-domain
     publisher: "US Bureau of Labor Statistics, Consumer Price Index, through FRED"
     why: "FRED's copy of the BLS CPI series, the address the study read"
   nyc_economy_backup:
@@ -77,7 +77,7 @@ series:
     fred_series: SMS36935610000000001
     # BLS revises each month's first estimate in the next two releases.
     revises_months: 2
-    license: bls-public-domain
+    license: fred-public-domain
     publisher: "US Bureau of Labor Statistics, Current Employment Statistics, through FRED"
     why: "FRED's copy of the BLS employment series, the address the study read"
   nyc_housing_main:
@@ -271,3 +271,58 @@ series:
     license: ogl-v3
     publisher: "Ministry of Housing, Communities and Local Government, statutory homelessness live tables"
     why: "the MHCLG detailed local authority workbooks the study read, newest edition of each quarter"
+  hk_cost_of_living_main:
+    kind: csd
+    table: 510-60001A
+    filters: {freq: M, sv: CC_CM_1920, svDesc: Index}
+    groups: ["", "S2"]
+    # The study's construction from October 2019, when the 2019/20 weights apply (its note:
+    # the 2019/20 Housing weight is used for every month since). Earlier months are the study's.
+    ex_housing: {all: "", housing: S2, weight_percent: 40.25, base_from: "2019-10"}
+    from: "2019-10"
+    license: data-gov-hk
+    publisher: "Census and Statistics Department, Hong Kong (table 510-60001A)"
+    why: "the C&SD table the study read, with the study's own arithmetic"
+  hk_cost_of_living_backup:
+    kind: csd
+    table: 510-60002
+    filters: {freq: M, sv: UCC_CM_1920, svDesc: Index}
+    license: data-gov-hk
+    publisher: "Census and Statistics Department, Hong Kong (table 510-60002)"
+    why: "the C&SD table the study read"
+  hk_economy_main:
+    kind: csd
+    table: 210-06101
+    filters: {freq: M3M, sv: SAUR, SEX: ""}
+    license: data-gov-hk
+    publisher: "Census and Statistics Department, Hong Kong (table 210-06101)"
+    why: "the C&SD table the study read"
+  hk_economy_backup:
+    kind: csd
+    table: 210-06101
+    filters: {freq: M3M, sv: UDR, SEX: ""}
+    license: data-gov-hk
+    publisher: "Census and Statistics Department, Hong Kong (table 210-06101)"
+    why: "the C&SD table the study read"
+  hk_health_backup:
+    kind: chp_notifiable
+    # The study's yearly pages, from 2025 on (earlier years are the study's). CHP revises the
+    # current year's provisional counts as late notifications arrive (by up to 1.4% over the
+    # study's newest four months, checked 2026-12-30); the study marked 2026 provisional.
+    from: "2025-01"
+    license: data-gov-hk
+    publisher: "Centre for Health Protection, Department of Health, Hong Kong"
+    why: "the CHP pages of notifiable infectious diseases by month that the study read"
+  hk_environment_backup:
+    kind: hko_vhot
+    first_year: 1990
+    license: hko-non-commercial
+    publisher: "Hong Kong Observatory"
+    why: "the HKO table of very hot days that the study read"
+  hk_transport_main:
+    kind: td_csv
+    url: https://www.td.gov.hk/datagovhk_tis/mttd-csv/en/table71_eng.csv
+    fields: [SOA_FATAL, SOA_SERIOUS]
+    license: data-gov-hk
+    publisher: "Transport Department, Hong Kong (monthly traffic and transport digest, table 7.1)"
+    why: "the Transport Department table the study read"

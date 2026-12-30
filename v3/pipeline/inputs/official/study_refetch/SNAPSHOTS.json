@@ -17,6 +17,95 @@
   "sha256": "3036b40d3b4c5046c30e0f351543f2bb2b2520e47e6e130d5e3e1f7afea0e71b",
   "bytes": 97774
  },
+ "hk_cost_of_living_backup.csv": {
+  "url": "https://www.censtatd.gov.hk/api/get.php?id=510-60002&lang=en&full_series=1",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:29:05Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "44a03a71396d0ec08c4094492ae4728c6cd0da228b61360793e9cce3b53dafe1",
+  "download_bytes": 628231,
+  "sha256": "33f5062392c3ccc4f174a0687c99e2e7dc3d3f57aa355c2b62007ddd54847a1f",
+  "bytes": 3168
+ },
+ "hk_cost_of_living_main.csv": {
+  "url": "https://www.censtatd.gov.hk/api/get.php?id=510-60001A&lang=en&full_series=1",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:29:02Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "d663d05d368a4aa03c57691bb8ebbb5d7cdf1f64aa7453bced4d1f87efddf80a",
+  "download_bytes": 22062258,
+  "sha256": "d06f9684a2353d35094c0fa27b4a3dc7529a92ee4861b3e65ba0f12aee631a2c",
+  "bytes": 15482
+ },
+ "hk_economy_backup.csv": {
+  "url": "https://www.censtatd.gov.hk/api/get.php?id=210-06101&lang=en&full_series=1",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:29:06Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "7106410d6f793b4309cbc9739420c7501397017014a49b7b7be8704a2f40982d",
+  "download_bytes": 3388030,
+  "sha256": "c05bca22fb73a5925603f80adee8e252dac7d9ac556f23efe115652d64a6d08e",
+  "bytes": 5156
+ },
+ "hk_economy_main.csv": {
+  "url": "https://www.censtatd.gov.hk/api/get.php?id=210-06101&lang=en&full_series=1",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:29:05Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "7106410d6f793b4309cbc9739420c7501397017014a49b7b7be8704a2f40982d",
+  "download_bytes": 3388030,
+  "sha256": "46039d54e49e945f92e3acdc6557498bd0094f61b013c208a0844d8ad64392ad",
+  "bytes": 5194
+ },
+ "hk_environment_backup.json": {
+  "url": "https://www.hko.gov.hk/cis/statistic/vhotday_statistic_e_html.json",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:31:13Z",
+  "status": 200,
+  "error": null,
+  "sha256": "498352250cb774967ed8bca0ced5905b5c4f6d16b8482f6256883c97d1c89278",
+  "bytes": 151229
+ },
+ "hk_health_backup.2025.html": {
+  "url": "https://www.chp.gov.hk/en/statistics/data/10/26/43/7090.html",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:30:39Z",
+  "status": 200,
+  "error": null,
+  "sha256": "955f1ecd2e0ccb97e9cd6e0e408aaa8684c7fbf68d65c630c8215ae8d5d4a79f",
+  "bytes": 115124
+ },
+ "hk_health_backup.2026.html": {
+  "url": "https://www.chp.gov.hk/en/statistics/data/10/26/43/7120.html",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:30:38Z",
+  "status": 200,
+  "error": null,
+  "sha256": "f8ad44c6cfe2e544261a9a94454cdda6c12c00090b2b89ee35ec74277de80d3d",
+  "bytes": 114948
+ },
+ "hk_health_backup.index.html": {
+  "url": "https://www.chp.gov.hk/en/static/24012.html",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:30:38Z",
+  "status": 200,
+  "error": null,
+  "sha256": "c5f4d0ab2e5805e171617c0ad55374c88534cf5e4f9623e51096a3da6d9f1a67",
+  "bytes": 24148
+ },
+ "hk_transport_main.csv": {
+  "url": "https://www.td.gov.hk/datagovhk_tis/mttd-csv/en/table71_eng.csv",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:31:38Z",
+  "status": 200,
+  "error": null,
+  "sha256": "6f1237b5bdf8c96549e7bb1d72cc4d3fa0ec514999a070aa091024ccd2ca6592",
+  "bytes": 9429
+ },
  "hkeaa-hkdesstat-result-table3-2017.catalogue.json": {
   "url": "https://data.gov.hk/en-data/api/3/action/package_show?id=hkeaa-hkdesstat-result-table3-2017",
   "post": null,

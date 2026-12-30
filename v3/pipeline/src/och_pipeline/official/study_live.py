@@ -25,6 +25,15 @@ Kinds:
   keeps the BLS CPI's old area code (A101) in its ids; the BLS API no longer answers to them.
 - ``govuk_ta``: MHCLG's detailed local authority homelessness workbooks, one per quarter, listed
   on the GOV.UK live tables page (a revised edition preferred); the London row of table TA1.
+- ``csd``: a Hong Kong Census and Statistics Department table through its open API; only the
+  records matching ``filters`` are stored (a table can be 20 MB). ``ex_housing`` rebuilds the
+  study's Composite CPI excluding the Housing section from the all-items and Housing indices.
+- ``chp_notifiable``: the Centre for Health Protection's yearly pages of notifiable infectious
+  disease counts by month, found from its index page; the Total row.
+- ``hko_vhot``: the Hong Kong Observatory's table of very hot days (JSON with an HTML table);
+  the Annual Total of complete years, checked against the months as the study did.
+- ``td_csv``: a Transport Department monthly digest CSV; ``fields`` are added per month, and a
+  month whose indicator carries # is provisional.
 - ``lds_latest``: the newest file of a London Datastore dataset whose address matches
   ``match``, found through the Datastore's dataset record; ``reader`` sums it as the study did.
 """
@@ -551,6 +560,234 @@ def govuk_ta_values(series_id: str, spec: dict) -> dict[str, dict]:
     return out
 
 
+# ------------------------------------------------------------------ Hong Kong C&SD
+CSD = "https://www.censtatd.gov.hk/api/get.php?id={table}&lang=en&full_series=1"
+
+
+def _csd_match(r: dict, filters: dict) -> bool:
+    return all(str(r.get(k, "")) == str(v) for k, v in filters.items())
+
+
+def csd_fetch(series_id: str, spec: dict) -> int:
+    groups = spec.get("groups")
+
+    def reduce(body: bytes) -> bytes:
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(["group", "period", "figure"])
+        for r in json.loads(body)["dataSet"]:
+            if not _csd_match(r, spec["filters"]) or r.get("figure") in ("", None):
+                continue
+            g = str(r.get("GROUP", ""))
+            if groups is not None and g not in groups:
+                continue
+            w.writerow([g, r["period"], r["figure"]])
+        return buf.getvalue().encode()
+
+    url = CSD.format(table=spec["table"])
+    return int(not snapshot.fetch(ID, f"{series_id}.csv", url, reduce=reduce, timeout=300))
+
+
+def csd_keys(series_id: str, spec: dict) -> list[str]:
+    return [f"{series_id}.csv"]
+
+
+def csd_links(spec: dict) -> list[str]:
+    return [CSD.format(table=spec["table"])]
+
+
+def csd_values(series_id: str, spec: dict) -> dict[str, dict]:
+    key = f"{series_id}.csv"
+    if not snapshot.has(ID, key):
+        return {}
+    series: dict[str, dict[str, float]] = {}
+    for r in csv.DictReader(io.StringIO(snapshot.read(ID, key).decode())):
+        p = r["period"]
+        series.setdefault(r["group"], {})[f"{p[:4]}-{p[4:6]}"] = float(r["figure"])
+    if "ex_housing" not in spec:
+        (only,) = series.values()
+        return {m: {"value": _v(v), "provisional": False} for m, v in only.items()}
+    # The study's chained index is, from the 2019/20 weights' first month on, E(k) scaled to
+    # average 100 over its base year: E = (100 A/mean A - w 100 H/mean H) / (1 - w).
+    x = spec["ex_housing"]
+    a, h, w = series[x["all"]], series[x["housing"]], float(x["weight_percent"]) / 100
+    base = [m for m in sorted(a) if m >= x["base_from"]][:12]
+    if len(base) < 12 or any(m not in h for m in base):
+        return {}
+    ma = sum(a[m] for m in base) / 12
+    mh = sum(h[m] for m in base) / 12
+
+    def e(m: str) -> float:
+        return (100 * a[m] / ma - w * 100 * h[m] / mh) / (1 - w)
+
+    scale = 100 / (sum(e(m) for m in base) / 12)
+    return {
+        m: {"value": round(e(m) * scale, 4), "provisional": False}
+        for m in sorted(a)
+        if m >= x["base_from"] and m in h
+    }
+
+
+# ------------------------------------------------------------------ HTML tables
+def html_rows(body: bytes) -> list[list[str]]:
+    """The text of every table row's cells, with the standard library's HTML parser."""
+    from html.parser import HTMLParser
+
+    class Rows(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.rows: list[list[str]] = []
+            self.row: list[str] | None = None
+            self.cell: list[str] | None = None
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "tr":
+                self.row = []
+            elif tag in ("td", "th") and self.row is not None:
+                self.cell = []
+
+        def handle_endtag(self, tag):
+            if tag in ("td", "th") and self.cell is not None and self.row is not None:
+                self.row.append(" ".join("".join(self.cell).split()))
+                self.cell = None
+            elif tag == "tr" and self.row is not None:
+                self.rows.append(self.row)
+                self.row = None
+
+        def handle_data(self, data):
+            if self.cell is not None:
+                self.cell.append(data)
+
+    p = Rows()
+    p.feed(body.decode("utf-8", errors="replace"))
+    return p.rows
+
+
+# ------------------------------------------------------------------ Hong Kong CHP
+CHP = "https://www.chp.gov.hk"
+CHP_INDEX = CHP + "/en/static/24012.html"
+UA = {"User-Agent": "Mozilla/5.0 (research data fetch)"}
+
+
+def _chp_years(series_id: str) -> dict[int, str]:
+    key = f"{series_id}.index.html"
+    if not snapshot.has(ID, key):
+        return {}
+    pat = r'href="(/en/statistics/data/10/26/43/\d+\.html)"[^>]*>\s*((?:19|20)\d\d)\s*<'
+    out: dict[int, str] = {}
+    for u, y in re.findall(pat, snapshot.read(ID, key).decode("utf-8", "replace")):
+        out.setdefault(
+            int(y), u
+        )  # the index's own year list comes first; later links are other pages
+    return out
+
+
+def chp_fetch(series_id: str, spec: dict) -> int:
+    if not snapshot.fetch(ID, f"{series_id}.index.html", CHP_INDEX, headers=UA):
+        return 1
+    years = {y: u for y, u in _chp_years(series_id).items() if y >= int(spec["from"][:4])}
+    return sum(
+        not snapshot.fetch(ID, f"{series_id}.{y}.html", CHP + u, headers=UA)
+        for y, u in years.items()
+    )
+
+
+def chp_keys(series_id: str, spec: dict) -> list[str]:
+    years = [y for y in _chp_years(series_id) if y >= int(spec["from"][:4])]
+    return [f"{series_id}.index.html"] + [f"{series_id}.{y}.html" for y in sorted(years)]
+
+
+def chp_links(spec: dict) -> list[str]:
+    return [CHP_INDEX]
+
+
+def chp_values(series_id: str, spec: dict) -> dict[str, dict]:
+    """The Total row of each year's page; the newest year's page is provisional."""
+    years = sorted(y for y in _chp_years(series_id) if y >= int(spec["from"][:4]))
+    out = {}
+    for y in years:
+        key = f"{series_id}.{y}.html"
+        if not snapshot.has(ID, key):
+            continue
+        body = snapshot.read(ID, key)
+        prov = y == years[-1] and b"provisional" in body.lower()
+        total = next((r for r in html_rows(body) if r and r[0].strip().lower() == "total"), None)
+        if total is None or len(total) < 13:
+            raise ValueError(f"CHP {y}: no Total row")
+        for m in range(1, 13):
+            v = total[m].replace(",", "").strip()
+            if re.fullmatch(r"\d+(\.\d+)?", v):
+                out[f"{y}-{m:02d}"] = {"value": _v(v), "provisional": prov}
+    return out
+
+
+# ------------------------------------------------------------------ Hong Kong Observatory
+HKO_VHOT = "https://www.hko.gov.hk/cis/statistic/vhotday_statistic_e_html.json"
+
+
+def hko_fetch(series_id: str, spec: dict) -> int:
+    return int(not snapshot.fetch(ID, f"{series_id}.json", HKO_VHOT, headers=UA))
+
+
+def hko_keys(series_id: str, spec: dict) -> list[str]:
+    return [f"{series_id}.json"]
+
+
+def hko_links(spec: dict) -> list[str]:
+    return ["https://www.hko.gov.hk/en/cis/statistic/vhotday_statistic.htm", HKO_VHOT]
+
+
+def hko_values(series_id: str, spec: dict) -> dict[str, dict]:
+    key = f"{series_id}.json"
+    if not snapshot.has(ID, key):
+        return {}
+    doc = json.loads(snapshot.read(ID, key).decode("utf-8-sig"))
+    table = doc["ext_temp_statistic_html"]["html_table1"][0]
+    out = {}
+    for c in html_rows(table.encode()):
+        if (
+            len(c) < 14
+            or not re.fullmatch(r"(18|19|20)\d\d", c[0])
+            or int(c[0]) < spec["first_year"]
+        ):
+            continue
+        if not re.fullmatch(r"\d+", c[13]):
+            continue  # the current year, until HKO prints its total
+        months = [0 if v == "-" else int(v) if re.fullmatch(r"\d+", v) else None for v in c[1:13]]
+        if None in months or sum(months) != int(c[13]):
+            raise ValueError(f"HKO very hot days {c[0]}: the months do not add up to the total")
+        out[c[0]] = {"value": _v(c[13]), "provisional": False}
+    return out
+
+
+# ------------------------------------------------------------------ Hong Kong TD
+def td_fetch(series_id: str, spec: dict) -> int:
+    return int(not snapshot.fetch(ID, f"{series_id}.csv", spec["url"], headers=UA))
+
+
+def td_keys(series_id: str, spec: dict) -> list[str]:
+    return [f"{series_id}.csv"]
+
+
+def td_links(spec: dict) -> list[str]:
+    return [spec["url"]]
+
+
+def td_values(series_id: str, spec: dict) -> dict[str, dict]:
+    key = f"{series_id}.csv"
+    if not snapshot.has(ID, key):
+        return {}
+    out = {}
+    for r in csv.DictReader(io.StringIO(snapshot.read(ID, key).decode("utf-8-sig"))):
+        ym = (r.get("YR_MTH") or "").strip()
+        vals = [(r.get(f) or "").strip() for f in spec["fields"]]
+        if not re.fullmatch(r"\d{6}", ym) or not all(re.fullmatch(r"\d+", v) for v in vals):
+            continue
+        prov = any("#" in (r.get(f + "_INDI") or "") for f in spec["fields"])
+        out[f"{ym[:4]}-{ym[4:]}"] = {"value": _v(sum(int(v) for v in vals)), "provisional": prov}
+    return out
+
+
 # ------------------------------------------------------------------ FRED
 FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id="
 
@@ -634,6 +871,30 @@ LDS_READERS = {"mps_borough": read_mps_borough}
 
 
 KINDS = {
+    "td_csv": {
+        "fetch": td_fetch,
+        "keys": td_keys,
+        "values": td_values,
+        "links": td_links,
+    },
+    "hko_vhot": {
+        "fetch": hko_fetch,
+        "keys": hko_keys,
+        "values": hko_values,
+        "links": hko_links,
+    },
+    "chp_notifiable": {
+        "fetch": chp_fetch,
+        "keys": chp_keys,
+        "values": chp_values,
+        "links": chp_links,
+    },
+    "csd": {
+        "fetch": csd_fetch,
+        "keys": csd_keys,
+        "values": csd_values,
+        "links": csd_links,
+    },
     "govuk_ta": {
         "fetch": govuk_ta_fetch,
         "keys": govuk_ta_keys,

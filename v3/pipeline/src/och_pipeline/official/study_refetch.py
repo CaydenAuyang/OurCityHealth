@@ -256,7 +256,8 @@ def comparison(series_id: str, study_rows: list[dict]) -> dict:
     Periods before ``from`` are the study's own and are not compared. A publisher that revises
     its newest figures (provisional death counts, amended crash reports) names how many of the
     study's newest periods it may still revise in ``revises_months``: a change there is a
-    revision (``revised``), not a difference. A publisher that amends old records one by one
+    revision (``revised``), not a difference. So is a change to a period the study marked
+    provisional. A publisher that amends old records one by one
     (police crash reports) names the largest share a settled value may move in ``tolerance``;
     a change within it is also a revision. Any other change is ``different``, and the copy is
     not used."""
@@ -270,6 +271,12 @@ def comparison(series_id: str, study_rows: list[dict]) -> dict:
         if spec.get("revises_months")
         else set()
     )
+    # A period the study itself marked provisional is still the publisher's to revise.
+    recent |= {
+        r["period"]
+        for r in study_rows
+        if int(r.get("provisional") or 0) and not (start and r["period"] < start)
+    }
     tol = float(spec.get("tolerance", 0))
     changed = [p for p in both if abs(new[p]["value"] - old[p]) > 1e-9]
     revised = [
