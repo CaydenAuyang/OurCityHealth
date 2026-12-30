@@ -36,7 +36,7 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "US Environmental Protection Agency",
+  "publisher": "US Environmental Protection Agency, AirData",
   "links": ["https://aqs.epa.gov/aqsweb/airdata/download_files.html", "https://aqs.epa.gov/aqsweb/airdata/daily_88101_YYYY.zip"],
   "license": {
    "name": "Public domain (work of the US federal government, 17 U.S.C. section 105)",
@@ -45,13 +45,14 @@
    "conditions": "Credit the agency.",
    "checked": "2026-12-07"
   },
-  "license_note": "EPA AirData files.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from the EPA AirData daily PM2.5 files the study read.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 17 of 17 months equal the study's values."}
  ],
  "breaks": [
   {"start": "2023-06", "end": "2023-06", "kind": "event", "note": "June 2023 Canadian wildfire smoke; a real spike"},
@@ -757,7 +758,7 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "US Environmental Protection Agency",
+   "publisher": "US Environmental Protection Agency, AirData",
    "links": ["https://aqs.epa.gov/aqsweb/airdata/download_files.html", "https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_YYYY.zip"],
    "license": {
     "name": "Public domain (work of the US federal government, 17 U.S.C. section 105)",
@@ -766,13 +767,14 @@
     "conditions": "Credit the agency.",
     "checked": "2026-12-07"
    },
-   "license_note": "EPA AirData files.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from the EPA AirData daily AQI by county files the study read.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": "Built from 1999, not 1989, so the whole series sits inside the years with PM2.5 monitoring.",
    "attribution": null
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 17 of 17 months equal the study's values."}
   ],
   "breaks": [
    {"start": "2023-06", "end": "2023-06", "kind": "event", "note": "June 2023 Canadian wildfire smoke; a real spike"},
@@ -1496,7 +1498,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 33.7, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 33.8, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -36,8 +36,8 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "Rating and Valuation Department",
-  "links": ["https://www.rvd.gov.hk/doc/en/statistics/his_data_3.xls"],
+  "publisher": "Rating and Valuation Department, Hong Kong, through DATA.GOV.HK",
+  "links": ["https://www.rvd.gov.hk/datagovhk/1.3M.csv"],
   "license": {
    "name": "DATA.GOV.HK Terms and Conditions of Use",
    "url": "https://data.gov.hk/en/terms-and-conditions",
@@ -45,20 +45,21 @@
    "conditions": "Identify the source and attribute the Government, the publishing department and DATA.GOV.HK.",
    "checked": "2026-12-07"
   },
-  "license_note": "The Rating and Valuation Department's rental indices are listed on DATA.GOV.HK (property market statistics).",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from RVD's CSV copy of the rental index table the study read as .xls.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Source: the Government of the Hong Kong SAR (the publishing department) and DATA.GOV.HK"
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 402 of 405 months equal the study's values; 3 months the publisher has since revised (2026-07, 2026-08, 2026-09); 2 months added."}
  ],
  "breaks": [],
  "release_lag_months": 1.5,
- "history_years": 33.7,
+ "history_years": 33.8,
  "freshness": {
-  "last_period_end": "2026-09-30",
-  "expected_next_by": "2026-12-31",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-02-28",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -469,32 +470,34 @@
     {"period": "2026-04", "period_end": "2026-04-30", "value": 202.4, "provisional": false, "break": false},
     {"period": "2026-05", "period_end": "2026-05-31", "value": 203.9, "provisional": false, "break": false},
     {"period": "2026-06", "period_end": "2026-06-30", "value": 205.8, "provisional": false, "break": false},
-    {"period": "2026-07", "period_end": "2026-07-31", "value": 207.4, "provisional": true, "break": false},
-    {"period": "2026-08", "period_end": "2026-08-31", "value": 211.2, "provisional": true, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 212.2, "provisional": true, "break": false}
+    {"period": "2026-07", "period_end": "2026-07-31", "value": 207.6, "provisional": false, "break": false},
+    {"period": "2026-08", "period_end": "2026-08-31", "value": 211.1, "provisional": false, "break": false},
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 211.8, "provisional": true, "break": false},
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 213.6, "provisional": true, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 213.8, "provisional": true, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-09",
-     "value": 212.2
+     "period": "2026-11",
+     "value": 213.8
     },
     "year_ago": {
-     "period": "2025-09",
-     "value": 199.9
+     "period": "2025-11",
+     "value": 200.4
     },
     "five_years_ago": {
-     "period": "2021-09",
-     "value": 184.4
+     "period": "2021-11",
+     "value": 182.9
     },
-    "change_1y": 12.3,
-    "change_1y_pct": 6.153077,
-    "change_5y": 27.8,
-    "change_5y_pct": 15.075922,
-    "rate_12m": 6.153077,
-    "rate_12m_year_ago": 2.355351,
+    "change_1y": 13.4,
+    "change_1y_pct": 6.686627,
+    "change_5y": 30.9,
+    "change_5y_pct": 16.894478,
+    "rate_12m": 6.686627,
+    "rate_12m_year_ago": 4.42939,
     "highest": {
-     "period": "2026-09",
-     "value": 212.2
+     "period": "2026-11",
+     "value": 213.8
     },
     "lowest": {
      "period": "2003-09",
@@ -504,7 +507,7 @@
      "period": "1993-01",
      "value": 92.4
     },
-    "n_values": 405
+    "n_values": 407
    }
   }
  ],
@@ -887,13 +890,15 @@
   {"month": "2026-04", "value": 0.638385, "break": false},
   {"month": "2026-05", "value": 2.784324, "break": false},
   {"month": "2026-06", "value": 3.287365, "break": false},
-  {"month": "2026-07", "value": 3.208271, "break": false},
-  {"month": "2026-08", "value": 3.296685, "break": false},
-  {"month": "2026-09", "value": 3.797726, "break": false}
+  {"month": "2026-07", "value": 3.309588, "break": false},
+  {"month": "2026-08", "value": 3.246635, "break": false},
+  {"month": "2026-09", "value": 3.597626, "break": false},
+  {"month": "2026-10", "value": 3.117049, "break": false},
+  {"month": "2026-11", "value": 2.257236, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": 3.797726,
+  "month": "2026-11",
+  "value": 2.257236,
   "break": false,
   "direction": "worse"
  },
@@ -1096,7 +1101,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

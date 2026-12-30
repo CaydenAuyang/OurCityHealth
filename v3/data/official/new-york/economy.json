@@ -46,20 +46,20 @@
    "checked": "2026-12-07"
   },
   "license_note": "Fetched again from the original publisher of the LAUS estimate the study took from data.ny.gov.",
-  "retrieved_between": ["2026-12-07", "2026-12-07"],
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Source: US Bureau of Labor Statistics"
  },
  "revisions": [
   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
-  {"retrieved_between": ["2026-12-07", "2026-12-07"], "note": "Refetched from an open copy. 608 of 608 months equal the study's values; 1 month added."}
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 608 of 608 months equal the study's values; 2 months added."}
  ],
  "breaks": [],
  "release_lag_months": 1.0,
  "history_years": 50.8,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2026-12-31",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -676,24 +676,28 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 5.0, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 4.8, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 4.8, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 4.7, "provisional": true, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 4.7, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 4.7, "provisional": true, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
+     "period": "2026-11",
      "value": 4.7
     },
-    "year_ago": null,
-    "five_years_ago": {
-     "period": "2021-10",
-     "value": 8.4
+    "year_ago": {
+     "period": "2025-11",
+     "value": 5.7
     },
-    "change_1y": null,
-    "change_1y_pct": null,
-    "change_5y": -3.7,
-    "change_5y_pct": -44.047619,
-    "rate_12m": null,
-    "rate_12m_year_ago": null,
+    "five_years_ago": {
+     "period": "2021-11",
+     "value": 8.0
+    },
+    "change_1y": -1.0,
+    "change_1y_pct": -17.54386,
+    "change_5y": -3.3,
+    "change_5y_pct": -41.25,
+    "rate_12m": -17.54386,
+    "rate_12m_year_ago": 14.0,
     "highest": {
      "period": "2020-05",
      "value": 21.5
@@ -706,7 +710,7 @@
      "period": "1976-01",
      "value": 11.2
     },
-    "n_values": 609
+    "n_values": 610
    }
   }
  ],
@@ -1306,11 +1310,12 @@
   {"month": "2026-06", "value": 0.1, "break": false},
   {"month": "2026-07", "value": -0.4, "break": false},
   {"month": "2026-08", "value": -0.7, "break": false},
-  {"month": "2026-09", "value": -0.9, "break": false}
+  {"month": "2026-09", "value": -0.9, "break": false},
+  {"month": "2026-11", "value": -1.0, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": -0.9,
+  "month": "2026-11",
+  "value": -1.0,
   "break": false,
   "direction": "better"
  },
@@ -1335,7 +1340,7 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "US Bureau of Labor Statistics",
+   "publisher": "US Bureau of Labor Statistics, Current Employment Statistics, through FRED",
    "links": ["https://fred.stlouisfed.org/graph/fredgraph.csv?id=SMS36935610000000001", "https://fred.stlouisfed.org/series/SMS36935610000000001"],
    "license": {
     "name": "Public domain series, as distributed by FRED (Federal Reserve Bank of St. Louis)",
@@ -1344,20 +1349,21 @@
     "conditions": "Cite the original source and FRED. Applies only to series FRED marks as public domain.",
     "checked": "2026-12-07"
    },
-   "license_note": "BLS series retrieved from FRED.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from FRED's copy of the BLS employment series, the address the study read.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": "FRED copy of the BLS state and area series starts in 1990; the methodology lists 1950.",
    "attribution": "Source: US Bureau of Labor Statistics via FRED"
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 440 of 441 months equal the study's values; 1 month the publisher has since revised (2026-09); 2 months added."}
   ],
   "breaks": [],
   "release_lag_months": 1.0,
-  "history_years": 36.7,
+  "history_years": 36.8,
   "freshness": {
-   "last_period_end": "2026-09-30",
-   "expected_next_by": "2026-11-30",
+   "last_period_end": "2026-11-30",
+   "expected_next_by": "2027-01-31",
    "as_of": "2026-12-07",
    "stale": false
   },
@@ -1806,27 +1812,29 @@
      {"period": "2026-06", "period_end": "2026-06-30", "value": 4853.5, "provisional": false, "break": false},
      {"period": "2026-07", "period_end": "2026-07-31", "value": 4868.3, "provisional": false, "break": false},
      {"period": "2026-08", "period_end": "2026-08-31", "value": 4853.0, "provisional": false, "break": false},
-     {"period": "2026-09", "period_end": "2026-09-30", "value": 4823.6, "provisional": true, "break": false}
+     {"period": "2026-09", "period_end": "2026-09-30", "value": 4843.4, "provisional": false, "break": false},
+     {"period": "2026-10", "period_end": "2026-10-31", "value": 4841.1, "provisional": false, "break": false},
+     {"period": "2026-11", "period_end": "2026-11-30", "value": 4834.3, "provisional": false, "break": false}
     ],
     "facts": {
      "latest": {
-      "period": "2026-09",
-      "value": 4823.6
+      "period": "2026-11",
+      "value": 4834.3
      },
      "year_ago": {
-      "period": "2025-09",
-      "value": 4806.2
+      "period": "2025-11",
+      "value": 4805.7
      },
      "five_years_ago": {
-      "period": "2021-09",
-      "value": 4307.3
+      "period": "2021-11",
+      "value": 4412.7
      },
-     "change_1y": 17.4,
-     "change_1y_pct": 0.362032,
-     "change_5y": 516.3,
-     "change_5y_pct": 11.986627,
-     "rate_12m": 0.362032,
-     "rate_12m_year_ago": -0.222135,
+     "change_1y": 28.6,
+     "change_1y_pct": 0.595127,
+     "change_5y": 421.6,
+     "change_5y_pct": 9.554241,
+     "rate_12m": 0.595127,
+     "rate_12m_year_ago": -0.562809,
      "highest": {
       "period": "2025-03",
       "value": 4872.9
@@ -1839,7 +1847,7 @@
       "period": "1990-01",
       "value": 3615.9
      },
-     "n_values": 441
+     "n_values": 443
     }
    }
   ],
@@ -2272,11 +2280,13 @@
    {"month": "2026-06", "value": -1.316968, "break": false},
    {"month": "2026-07", "value": -1.464985, "break": false},
    {"month": "2026-08", "value": -0.989841, "break": false},
-   {"month": "2026-09", "value": -0.361379, "break": false}
+   {"month": "2026-09", "value": -0.77102, "break": false},
+   {"month": "2026-10", "value": -0.994372, "break": false},
+   {"month": "2026-11", "value": -0.593363, "break": false}
   ],
   "latest_yearly_change": {
-   "month": "2026-09",
-   "value": -0.361379,
+   "month": "2026-11",
+   "value": -0.593363,
    "break": false,
    "direction": "better"
   },
@@ -2284,7 +2294,7 @@
    "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-    {"id": "history", "passes": true, "measured": 36.7, "required": 5, "rule": "5 or more years of history."},
+    {"id": "history", "passes": true, "measured": 36.8, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
     {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -2294,7 +2304,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
   "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

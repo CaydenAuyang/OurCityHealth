@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 16.5, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 16.6, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -36,8 +36,8 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "Metropolitan Police Service",
-  "links": ["https://data.london.gov.uk/dataset/mps-recorded-crime-geographic-breakdown-exy3m", "https://data.london.gov.uk/download/exy3m/3kv/MPS%20Borough%20Level%20Crime%20(Historical).csv", "https://data.london.gov.uk/download/exy3m/bkb/MPS%20Borough%20Level%20Crime%20(Historical).csv", "https://data.london.gov.uk/download/exy3m/3xb/MPS%20Borough%20Level%20Crime%20(most%20recent%2024%20months).csv"],
+  "publisher": "Metropolitan Police Service, through the London Datastore",
+  "links": ["https://data.london.gov.uk/dataset/mps-recorded-crime-geographic-breakdown-exy3m"],
   "license": {
    "name": "Open Government Licence v2.0",
    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/",
@@ -45,13 +45,14 @@
    "conditions": "Acknowledge the source.",
    "checked": "2026-12-07"
   },
-  "license_note": "Metropolitan Police Service data on the London Datastore, which names OGL v2.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from the London Datastore, the Met's borough-level crime file the study read.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Contains public sector information licensed under the Open Government Licence v2.0."
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 0 of 23 months equal the study's values; 23 months the publisher has since revised (2024-12, 2025-01, 2025-02, 2025-03, 2025-04, 2025-05); 1 month added; 1 month the open copy lacks are left out."}
  ],
  "breaks": [
   {"start": "2013-02", "end": "2014-01", "kind": "method", "note": "fraud offences moved from police forces to Action Fraud; the source note says March 2013 and the counts fall in February 2013 (found tonight; not in the methodology's breaks table)"},
@@ -59,10 +60,10 @@
   {"start": "2024-02", "end": "2025-01", "kind": "method", "note": "Metropolitan Police recording system changed (CONNECT)"}
  ],
  "release_lag_months": 1.0,
- "history_years": 16.5,
+ "history_years": 16.6,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2026-12-31",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -247,52 +248,53 @@
     {"period": "2024-09", "period_end": "2024-09-30", "value": 76422.0, "provisional": false, "break": true},
     {"period": "2024-10", "period_end": "2024-10-31", "value": 82697.0, "provisional": false, "break": true},
     {"period": "2024-11", "period_end": "2024-11-30", "value": 81592.0, "provisional": false, "break": true},
-    {"period": "2024-12", "period_end": "2024-12-31", "value": 77366.0, "provisional": false, "break": true},
-    {"period": "2025-01", "period_end": "2025-01-31", "value": 74704.0, "provisional": false, "break": true},
-    {"period": "2025-02", "period_end": "2025-02-28", "value": 69326.0, "provisional": false, "break": false},
-    {"period": "2025-03", "period_end": "2025-03-31", "value": 76995.0, "provisional": false, "break": false},
-    {"period": "2025-04", "period_end": "2025-04-30", "value": 74967.0, "provisional": false, "break": false},
-    {"period": "2025-05", "period_end": "2025-05-31", "value": 79350.0, "provisional": false, "break": false},
-    {"period": "2025-06", "period_end": "2025-06-30", "value": 78687.0, "provisional": false, "break": false},
-    {"period": "2025-07", "period_end": "2025-07-31", "value": 82876.0, "provisional": false, "break": false},
-    {"period": "2025-08", "period_end": "2025-08-31", "value": 77970.0, "provisional": false, "break": false},
-    {"period": "2025-09", "period_end": "2025-09-30", "value": 74582.0, "provisional": false, "break": false},
-    {"period": "2025-10", "period_end": "2025-10-31", "value": 77907.0, "provisional": false, "break": false},
-    {"period": "2025-11", "period_end": "2025-11-30", "value": 76564.0, "provisional": false, "break": false},
-    {"period": "2025-12", "period_end": "2025-12-31", "value": 73936.0, "provisional": false, "break": false},
-    {"period": "2026-01", "period_end": "2026-01-31", "value": 71755.0, "provisional": false, "break": false},
-    {"period": "2026-02", "period_end": "2026-02-28", "value": 67491.0, "provisional": false, "break": false},
-    {"period": "2026-03", "period_end": "2026-03-31", "value": 75100.0, "provisional": false, "break": false},
-    {"period": "2026-04", "period_end": "2026-04-30", "value": 73960.0, "provisional": false, "break": false},
-    {"period": "2026-05", "period_end": "2026-05-31", "value": 78591.0, "provisional": false, "break": false},
-    {"period": "2026-06", "period_end": "2026-06-30", "value": 79779.0, "provisional": false, "break": false},
-    {"period": "2026-07", "period_end": "2026-07-31", "value": 83465.0, "provisional": false, "break": false},
-    {"period": "2026-08", "period_end": "2026-08-31", "value": 78421.0, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 76062.0, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 77044.0, "provisional": false, "break": false}
+    {"period": "2024-12", "period_end": "2024-12-31", "value": 77379.0, "provisional": false, "break": true},
+    {"period": "2025-01", "period_end": "2025-01-31", "value": 74711.0, "provisional": false, "break": true},
+    {"period": "2025-02", "period_end": "2025-02-28", "value": 69339.0, "provisional": false, "break": false},
+    {"period": "2025-03", "period_end": "2025-03-31", "value": 77016.0, "provisional": false, "break": false},
+    {"period": "2025-04", "period_end": "2025-04-30", "value": 74982.0, "provisional": false, "break": false},
+    {"period": "2025-05", "period_end": "2025-05-31", "value": 79370.0, "provisional": false, "break": false},
+    {"period": "2025-06", "period_end": "2025-06-30", "value": 78701.0, "provisional": false, "break": false},
+    {"period": "2025-07", "period_end": "2025-07-31", "value": 82890.0, "provisional": false, "break": false},
+    {"period": "2025-08", "period_end": "2025-08-31", "value": 77992.0, "provisional": false, "break": false},
+    {"period": "2025-09", "period_end": "2025-09-30", "value": 74614.0, "provisional": false, "break": false},
+    {"period": "2025-10", "period_end": "2025-10-31", "value": 77933.0, "provisional": false, "break": false},
+    {"period": "2025-11", "period_end": "2025-11-30", "value": 76608.0, "provisional": false, "break": false},
+    {"period": "2025-12", "period_end": "2025-12-31", "value": 73975.0, "provisional": false, "break": false},
+    {"period": "2026-01", "period_end": "2026-01-31", "value": 71808.0, "provisional": false, "break": false},
+    {"period": "2026-02", "period_end": "2026-02-28", "value": 67521.0, "provisional": false, "break": false},
+    {"period": "2026-03", "period_end": "2026-03-31", "value": 75118.0, "provisional": false, "break": false},
+    {"period": "2026-04", "period_end": "2026-04-30", "value": 73968.0, "provisional": false, "break": false},
+    {"period": "2026-05", "period_end": "2026-05-31", "value": 78621.0, "provisional": false, "break": false},
+    {"period": "2026-06", "period_end": "2026-06-30", "value": 79817.0, "provisional": false, "break": false},
+    {"period": "2026-07", "period_end": "2026-07-31", "value": 83467.0, "provisional": false, "break": false},
+    {"period": "2026-08", "period_end": "2026-08-31", "value": 78458.0, "provisional": false, "break": false},
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 76015.0, "provisional": false, "break": false},
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 77676.0, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 73846.0, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 77044.0
+     "period": "2026-11",
+     "value": 73846.0
     },
     "year_ago": {
-     "period": "2025-10",
-     "value": 77907.0
+     "period": "2025-11",
+     "value": 76608.0
     },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 76104.0
+     "period": "2021-11",
+     "value": 74323.0
     },
-    "change_1y": -863.0,
-    "change_1y_pct": -1.107731,
-    "change_5y": 940.0,
-    "change_5y_pct": 1.235152,
-    "rate_12m": -1.107731,
-    "rate_12m_year_ago": -5.792229,
+    "change_1y": -2762.0,
+    "change_1y_pct": -3.605368,
+    "change_5y": -477.0,
+    "change_5y_pct": -0.641793,
+    "rate_12m": -3.605368,
+    "rate_12m_year_ago": -6.108442,
     "highest": {
      "period": "2026-07",
-     "value": 83465.0
+     "value": 83467.0
     },
     "lowest": {
      "period": "2020-04",
@@ -302,7 +304,7 @@
      "period": "2010-04",
      "value": 68011.0
     },
-    "n_values": 199
+    "n_values": 200
    }
   }
  ],
@@ -471,33 +473,34 @@
   {"month": "2024-09", "value": -1.775513, "break": true},
   {"month": "2024-10", "value": 0.198511, "break": true},
   {"month": "2024-11", "value": 2.205735, "break": true},
-  {"month": "2024-12", "value": -0.712242, "break": true},
-  {"month": "2025-01", "value": -1.239872, "break": true},
-  {"month": "2025-02", "value": -7.98807, "break": false},
-  {"month": "2025-03", "value": 1.783457, "break": false},
-  {"month": "2025-04", "value": 0.956984, "break": false},
-  {"month": "2025-05", "value": 0.552247, "break": false},
-  {"month": "2025-06", "value": 0.059748, "break": false},
-  {"month": "2025-07", "value": 3.025671, "break": false},
-  {"month": "2025-08", "value": -1.089338, "break": false},
-  {"month": "2025-09", "value": -2.437142, "break": false},
-  {"month": "2025-10", "value": -5.966752, "break": false},
-  {"month": "2025-11", "value": -6.360423, "break": false},
-  {"month": "2025-12", "value": -4.534755, "break": false},
-  {"month": "2026-01", "value": -4.02761, "break": false},
-  {"month": "2026-02", "value": -2.682576, "break": false},
-  {"month": "2026-03", "value": -2.491993, "break": false},
-  {"month": "2026-04", "value": -1.352361, "break": false},
-  {"month": "2026-05", "value": -0.961126, "break": false},
-  {"month": "2026-06", "value": 1.378235, "break": false},
-  {"month": "2026-07", "value": 0.708187, "break": false},
-  {"month": "2026-08", "value": 0.576761, "break": false},
-  {"month": "2026-09", "value": 1.964961, "break": false},
-  {"month": "2026-10", "value": -1.113912, "break": false}
+  {"month": "2024-12", "value": -0.69544, "break": true},
+  {"month": "2025-01", "value": -1.230502, "break": true},
+  {"month": "2025-02", "value": -7.969319, "break": false},
+  {"month": "2025-03", "value": 1.810727, "break": false},
+  {"month": "2025-04", "value": 0.97699, "break": false},
+  {"month": "2025-05", "value": 0.577448, "break": false},
+  {"month": "2025-06", "value": 0.077539, "break": false},
+  {"month": "2025-07", "value": 3.042563, "break": false},
+  {"month": "2025-08", "value": -1.061126, "break": false},
+  {"month": "2025-09", "value": -2.394246, "break": false},
+  {"month": "2025-10", "value": -5.933384, "break": false},
+  {"month": "2025-11", "value": -6.302971, "break": false},
+  {"month": "2025-12", "value": -4.498823, "break": false},
+  {"month": "2026-01", "value": -3.963145, "break": false},
+  {"month": "2026-02", "value": -2.656886, "break": false},
+  {"month": "2026-03", "value": -2.495298, "break": false},
+  {"month": "2026-04", "value": -1.361552, "break": false},
+  {"month": "2026-05", "value": -0.948162, "break": false},
+  {"month": "2026-06", "value": 1.408065, "break": false},
+  {"month": "2026-07", "value": 0.693692, "break": false},
+  {"month": "2026-08", "value": 0.595719, "break": false},
+  {"month": "2026-09", "value": 1.860253, "break": false},
+  {"month": "2026-10", "value": -0.330315, "break": false},
+  {"month": "2026-11", "value": -3.671967, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-10",
-  "value": -1.113912,
+  "month": "2026-11",
+  "value": -3.671967,
   "break": false,
   "direction": "better"
  },
@@ -522,8 +525,8 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "Home Office",
-   "links": ["https://www.gov.uk/government/statistical-data-sets/police-recorded-crime-and-outcomes-open-data-tables", "https://assets.publishing.service.gov.uk/media/6ad234c767af5c09d047971d/prc-pfa-mar2013-onwards-tables-221026.ods", "https://assets.publishing.service.gov.uk/media/680799ed8c1316be7978e6cd/prc-pfa-mar2008-mar2012-tabs.ods", "https://assets.publishing.service.gov.uk/media/68079a4f3bdfd1243078e6d2/prc-pfa-0203-to-0607-tabs.ods"],
+   "publisher": "Home Office, police recorded crime open data tables",
+   "links": ["https://www.gov.uk/government/statistical-data-sets/police-recorded-crime-and-outcomes-open-data-tables"],
    "license": {
     "name": "Open Government Licence v3.0",
     "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
@@ -531,13 +534,14 @@
     "conditions": "Acknowledge the source.",
     "checked": "2026-12-07"
    },
-   "license_note": "Home Office statistics on GOV.UK, published under OGL v3 unless stated otherwise.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from the Home Office police force area table the study read, newest edition.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": null,
    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 57 of 57 years equal the study's values."}
   ],
   "breaks": [
    {"start": "2013-02", "end": "2014-01", "kind": "method", "note": "fraud offences moved from police forces to Action Fraud; the source note says March 2013 and the counts fall in February 2013 (found tonight; not in the methodology's breaks table)"},
@@ -805,7 +809,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

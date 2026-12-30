@@ -29,13 +29,13 @@
    "us": "f2821a8082e1af3480d8e30a9750e7c0162724dfc02ce2151251e44edfb972c7",
    "uk": "ec4a1f01f5fdbc95cbe21863b195b5618431975808fe95ddf8bfb4e77f9f6132",
    "eurostat": "5b2d9aa889279d9ceec2b9434e8d31835ce84e7e49dd242c5c9a5b5d9f83dc8d",
-   "study_refetch": "79fa0e30ed3e510de3424057370688aaac9ea7d6e3b9f8fdccc2ea0c7d3abd75"
+   "study_refetch": "53a0c7e2f687d4fd0e9acb4b7dd88e4ba605889cb1fed05b4e87cbddc4fe3222"
   }
  },
  "files": {
   "alignment.json": {
-   "sha256": "b57f777140f2ff7b8109ee192c26a9b3f052368141e6f73bc1344759d7a96497",
-   "bytes": 768764
+   "sha256": "dc5bc9d6c01ba128ebe70b0eea064e8a3fca35040e8e505bb2897d9e1a710db7",
+   "bytes": 768774
   },
   "baseline.json": {
    "sha256": "9d6df702a29f5f98f676871db58aa23563eb6aa0a17a43fc39452eb421b952af",
@@ -194,8 +194,8 @@
    "bytes": 2216
   },
   "gaps/hong-kong.json": {
-   "sha256": "1ca60ebb4ca7d867a8297f5fcf5c396255683cb77ecf6ee13bd647cf8452fa91",
-   "bytes": 15218
+   "sha256": "ceb460731aa367450f2864f9618d50b6cbc06041a5469441eeea9a935fbdc0d8",
+   "bytes": 15220
   },
   "gaps/houston.json": {
    "sha256": "924ec78f686eda564f30b6305a168f7502a27e59931f334d2fe5b0d5ba1ed516",
@@ -254,8 +254,8 @@
    "bytes": 6897
   },
   "gaps/london.json": {
-   "sha256": "14aed7aad88a04b67de748d8ca6b38fcf6b0179f2c92c039aef79164db573742",
-   "bytes": 11012
+   "sha256": "b60f15df4c1ca541b86e961ffa6f0c6c2525698d6c90b659b4acac1263f13c59",
+   "bytes": 10696
   },
   "gaps/los-angeles.json": {
    "sha256": "f8b9f0eaa3f8907b73c4bcd701b67eb3ae0d55a72364928a5794fd654e429f82",
@@ -306,8 +306,8 @@
    "bytes": 6893
   },
   "gaps/new-york.json": {
-   "sha256": "a5b565620e5cb9938c21f4322de2efcec3054e280a299403d411cb805354149d",
-   "bytes": 10250
+   "sha256": "80bd2067b64fefb5c02f0432fe2e67c89750dade02b779a9aab6640d5608207d",
+   "bytes": 10252
   },
   "gaps/oklahoma-city.json": {
    "sha256": "95b7eba9c765e4f7211492d43d75af696238a370fb552fa9508bc6e8f60e76f0",
@@ -1302,15 +1302,15 @@
    "bytes": 5771
   },
   "official/hong-kong/cost_of_living.json": {
-   "sha256": "ba962b607b9404eb5b8f69b3adc212af16df9c162a91bd4057e72eefd9323f1c",
-   "bytes": 91312
+   "sha256": "5068d760ae4dd8c8fb8b54e243a70449f0c792db5d88486c6191e778f2941cd1",
+   "bytes": 92197
   },
   "official/hong-kong/economy.json": {
-   "sha256": "6bb7caa1f11b0f5667c33a095872b8499cdf93d59d3847f3f26930fcdec74b6a",
-   "bytes": 148188
+   "sha256": "61ddadfa8f3fb8c45462e8af064ad3bf9948fb0db8839aa6cf496de3305ef4aa",
+   "bytes": 148973
   },
   "official/hong-kong/education.json": {
-   "sha256": "250e0bdd5ff20a3d0f630d6287584409844dc8d196dab8ac8a5dd8a850a25bbe",
+   "sha256": "91b1282fad01d7c064192027866ab29d75b40deaa772fdeb31cad239dea6c084",
    "bytes": 14571
   },
   "official/hong-kong/environment.json": {
@@ -1318,20 +1318,20 @@
    "bytes": 104385
   },
   "official/hong-kong/health.json": {
-   "sha256": "36fee30598605a09c835cf14c02d4d4e5e4d4d56c4e9e92155a7925e29d82dad",
-   "bytes": 74949
+   "sha256": "dd92125d603a4f2b763329477fe9dfdee5f424dd957f668213a08d497e82b1ef",
+   "bytes": 75821
   },
   "official/hong-kong/housing.json": {
-   "sha256": "92b7b419071158e22b79fa90803df0c97e1594c3c71d306a80504c615c31966e",
-   "bytes": 82948
+   "sha256": "b246d37b7be1d234e373be6b8d238444fc84db2dca6cf583d2704d4dd742b24d",
+   "bytes": 83649
   },
   "official/hong-kong/safety.json": {
-   "sha256": "c145f42634973e97ed1634faa28d9394eec69178cdafcb8df98b5646fc78e0ab",
+   "sha256": "36eb567062f589e073769bd8dc13f9377679ffabbadb4df7a3cccace3ad0c257",
    "bytes": 12977
   },
   "official/hong-kong/transport.json": {
-   "sha256": "75403a1d0bb3a5adf3a25b0aa7c018dafbbcbf9792d1f5fac2f2f2765a5f56c9",
-   "bytes": 38303
+   "sha256": "665fa5049fb8427047200f65af1e12de083ae6bbe094ef79766492be7d533333",
+   "bytes": 39052
   },
   "official/houston/cost_of_living.json": {
    "sha256": "d7b6e0f8fd49eb88f912b8bd5dbcc19e1135e9ad4768e974660b0a04af0678d1",
@@ -1602,12 +1602,12 @@
    "bytes": 6504
   },
   "official/london/cost_of_living.json": {
-   "sha256": "0d0aefb37337f044aab843b3a3a0532018a7d09c12eff9b70ecdfc1ff55ccdee",
-   "bytes": 76371
+   "sha256": "bc4ef085d625fb88e9f91dbf95616229d482beb3caa8a4e57f85a23c2e7878b7",
+   "bytes": 77097
   },
   "official/london/economy.json": {
-   "sha256": "35583c946eb5524f0727ce2602e23e2dc037970b2b210126bfa7d738b268f15a",
-   "bytes": 181154
+   "sha256": "8a8e5505e8cd53f4240b7ab022ccb42c35da3c180787c47df68fae6d6c6166c3",
+   "bytes": 182315
   },
   "official/london/education.json": {
    "sha256": "b2d8e59c87bac67924e592168348549a6c74a27e5e121b5376d8949d90323522",
@@ -1622,12 +1622,12 @@
    "bytes": 5348
   },
   "official/london/housing.json": {
-   "sha256": "27131a8f9d105253599b53fc1c780e9162414cc25bd3d0012cac0b2ec6f09fe5",
-   "bytes": 67779
+   "sha256": "59b8aeabc4ee80618fc8eb6201e5d0e9aa2ffc044c190505c48b119701201711",
+   "bytes": 68471
   },
   "official/london/safety.json": {
-   "sha256": "56667937493027a7f5139be3bd0b710f59308cdd1a7ae109bdef0f5073b34ad0",
-   "bytes": 59727
+   "sha256": "fdc1e99b492c4f4f00ce7bde9977e5d423e041237adbbc36a6d796f3f8ead43c",
+   "bytes": 59951
   },
   "official/london/transport.json": {
    "sha256": "7caf12ddda76cb76d026263242bdb70dcb100b195b37234987b42b6c17986c46",
@@ -1858,36 +1858,36 @@
    "bytes": 7293
   },
   "official/new-york/cost_of_living.json": {
-   "sha256": "798654e98593846a2a8c963737af8bd37131b0d35cb673669f91a89485696592",
-   "bytes": 291627
+   "sha256": "f1a31769c7361757cafaf4f1021ce2cc364b1c512c92a3700bd4db8f124661f5",
+   "bytes": 292856
   },
   "official/new-york/economy.json": {
-   "sha256": "0daa6ec26aa5d2d6c83818eddeac537df996e96a79b8bee7075dc2dc1bd14f51",
-   "bytes": 180727
+   "sha256": "b8b8151f8b1ac451296afbd27c3aa72b5156b0a49f2d40b84ad6b97e71d31b47",
+   "bytes": 181617
   },
   "official/new-york/education.json": {
    "sha256": "826b24a0524ab049c1ac6957338081c17125e7459727ad89f31d54691cadb969",
    "bytes": 15113
   },
   "official/new-york/environment.json": {
-   "sha256": "d66c8421ddc1812962070cdad503eb886a70c20f58a3770c5db0ebf66a4e0d79",
-   "bytes": 119525
+   "sha256": "45dda4af26df47872bbcb074f77d97328b130aa3dbdb7c0227a718ed0beffbf1",
+   "bytes": 120096
   },
   "official/new-york/health.json": {
-   "sha256": "7fd99806171d2d695028dc8bb614793cc9d8a574fca4a7bcdb2ecdd5d39f1216",
-   "bytes": 44038
+   "sha256": "8d3ef5fd9def9168207ab5374ea9c37f7283004d6b2b7a988398a31819791557",
+   "bytes": 45502
   },
   "official/new-york/housing.json": {
-   "sha256": "f72ca14352c8965cba96279e1b6e8605da9c1288cc570d4c043e8bd22f1b96b9",
-   "bytes": 237330
+   "sha256": "5c35bfa6069f78ed743742159b7ce5d03b0c89c27a1ee16cbbc4f5753a4cfb54",
+   "bytes": 238445
   },
   "official/new-york/safety.json": {
-   "sha256": "1826eeaacdb58c04ef58e015e3a18cbdf9393a87c76975ba2f6cd8674e1b526e",
-   "bytes": 91225
+   "sha256": "3a4135017aa0c1f05d15d816b8fee9152949e42836b1e05f2641e9254ea624c9",
+   "bytes": 92324
   },
   "official/new-york/transport.json": {
-   "sha256": "d48841b1a94768f40c8c650692b82c6edc74e8e23f350e465bf0e3af3282508e",
-   "bytes": 71828
+   "sha256": "f2ffb95bd55defbc0f635086b54977ed130cfd82eb1dabcee24e4e217cb4dec1",
+   "bytes": 73190
   },
   "official/nurnberg/economy.json": {
    "sha256": "02cdeab7cd616b07f4bb017bc4c6d19b6521e7d89dd48507e2b8c9248011063c",
@@ -2954,7 +2954,7 @@
    "bytes": 110272
   },
   "status.json": {
-   "sha256": "42f798070513798449cffaad645a190ffefc76d246f4eb0e280c753fcdf917c6",
+   "sha256": "3e5682a645ba553aeda4f9a9d36ef7ac852b08105e915fd9586717ae4496ab0e",
    "bytes": 191089
   },
   "validation/hong-kong.json": {

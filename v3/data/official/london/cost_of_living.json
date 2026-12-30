@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 37.7, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 37.8, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -36,8 +36,8 @@
   "scope": "wider"
  },
  "source": {
-  "publisher": "Office for National Statistics",
-  "links": ["https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7g7/mm23"],
+  "publisher": "Office for National Statistics, consumer price inflation",
+  "links": ["https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23", "https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7g7/mm23"],
   "license": {
    "name": "Open Government Licence v3.0",
    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
@@ -45,20 +45,21 @@
    "conditions": "Acknowledge the source.",
    "checked": "2026-12-07"
   },
-  "license_note": "ONS time series, published under OGL v3 unless stated otherwise.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from the ONS time series generator, which the study read.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 453 of 453 months equal the study's values; 2 months added."}
  ],
  "breaks": [],
  "release_lag_months": 1.0,
- "history_years": 37.7,
+ "history_years": 37.8,
  "freshness": {
-  "last_period_end": "2026-09-30",
-  "expected_next_by": "2026-11-30",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -519,27 +520,29 @@
     {"period": "2026-06", "period_end": "2026-06-30", "value": 2.6, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 2.9, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 3.1, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 3.5, "provisional": false, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 3.5, "provisional": false, "break": false},
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 3.6, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 3.6, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-09",
-     "value": 3.5
+     "period": "2026-11",
+     "value": 3.6
     },
     "year_ago": {
-     "period": "2025-09",
-     "value": 3.8
+     "period": "2025-11",
+     "value": 3.2
     },
     "five_years_ago": {
-     "period": "2021-09",
-     "value": 3.1
+     "period": "2021-11",
+     "value": 5.1
     },
-    "change_1y": -0.3,
-    "change_1y_pct": -7.894737,
-    "change_5y": 0.4,
-    "change_5y_pct": 12.903226,
-    "rate_12m": -7.894737,
-    "rate_12m_year_ago": 123.529412,
+    "change_1y": 0.4,
+    "change_1y_pct": 12.5,
+    "change_5y": -1.5,
+    "change_5y_pct": -29.411765,
+    "rate_12m": 12.5,
+    "rate_12m_year_ago": 23.076923,
     "highest": {
      "period": "2022-10",
      "value": 11.1
@@ -552,7 +555,7 @@
      "period": "1989-01",
      "value": 4.9
     },
-    "n_values": 453
+    "n_values": 455
    }
   }
  ],
@@ -997,18 +1000,20 @@
   {"month": "2026-06", "value": -1.0, "break": false},
   {"month": "2026-07", "value": -0.9, "break": false},
   {"month": "2026-08", "value": -0.7, "break": false},
-  {"month": "2026-09", "value": -0.3, "break": false}
+  {"month": "2026-09", "value": -0.3, "break": false},
+  {"month": "2026-10", "value": 0.0, "break": false},
+  {"month": "2026-11", "value": 0.4, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": -0.3,
+  "month": "2026-11",
+  "value": 0.4,
   "break": false,
-  "direction": "better"
+  "direction": "worse"
  },
  "backup": null,
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 50.8, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 50.9, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -36,8 +36,8 @@
   "scope": "wider"
  },
  "source": {
-  "publisher": "US Bureau of Labor Statistics",
-  "links": ["https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SA0L2"],
+  "publisher": "US Bureau of Labor Statistics, Consumer Price Index, through FRED",
+  "links": ["https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SA0L2", "https://fred.stlouisfed.org/series/CUURA101SA0L2"],
   "license": {
    "name": "Public domain series, as distributed by FRED (Federal Reserve Bank of St. Louis)",
    "url": "https://fred.stlouisfed.org/legal/terms_of_use.html",
@@ -45,22 +45,23 @@
    "conditions": "Cite the original source and FRED. Applies only to series FRED marks as public domain.",
    "checked": "2026-12-07"
   },
-  "license_note": "BLS series retrieved from FRED.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from FRED's copy of the BLS CPI series, the address the study read.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Source: US Bureau of Labor Statistics via FRED"
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 594 of 594 months equal the study's values; 1 month added."}
  ],
  "breaks": [
   {"start": "2018-01", "end": "2018-12", "kind": "method", "note": "BLS redrew CPI area boundaries in January 2018 (New York-Newark-Jersey City area). Flagged for the 12 months whose 12-month rate straddles the change; the yearly change in that rate straddles it through 2019-12."}
  ],
  "release_lag_months": 1.0,
- "history_years": 50.8,
+ "history_years": 50.9,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2026-12-31",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -662,24 +663,28 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 307.629, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 307.227, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 308.889, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 311.146, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 311.146, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 310.078, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 311.146
+     "period": "2026-11",
+     "value": 310.078
     },
-    "year_ago": null,
+    "year_ago": {
+     "period": "2025-11",
+     "value": 295.519
+    },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 256.352
+     "period": "2021-11",
+     "value": 257.363
     },
-    "change_1y": null,
-    "change_1y_pct": null,
-    "change_5y": 54.794,
-    "change_5y_pct": 21.374516,
-    "rate_12m": null,
-    "rate_12m_year_ago": null,
+    "change_1y": 14.559,
+    "change_1y_pct": 4.926587,
+    "change_5y": 52.715,
+    "change_5y_pct": 20.482742,
+    "rate_12m": 4.926587,
+    "rate_12m_year_ago": 2.688493,
     "highest": {
      "period": "2026-10",
      "value": 311.146
@@ -692,7 +697,7 @@
      "period": "1975-12",
      "value": 59.9
     },
-    "n_values": 594
+    "n_values": 595
    }
   }
  ],
@@ -1265,11 +1270,12 @@
   {"month": "2026-06", "value": 1.228743, "break": false},
   {"month": "2026-07", "value": 1.769712, "break": false},
   {"month": "2026-08", "value": 1.688453, "break": false},
-  {"month": "2026-09", "value": 1.976053, "break": false}
+  {"month": "2026-09", "value": 1.976053, "break": false},
+  {"month": "2026-11", "value": 2.238093, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": 1.976053,
+  "month": "2026-11",
+  "value": 2.238093,
   "break": false,
   "direction": "worse"
  },
@@ -1294,8 +1300,8 @@
    "scope": "wider"
   },
   "source": {
-   "publisher": "US Bureau of Labor Statistics",
-   "links": ["https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SAF1"],
+   "publisher": "US Bureau of Labor Statistics, Consumer Price Index, through FRED",
+   "links": ["https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SAF1", "https://fred.stlouisfed.org/series/CUURA101SAF1"],
    "license": {
     "name": "Public domain series, as distributed by FRED (Federal Reserve Bank of St. Louis)",
     "url": "https://fred.stlouisfed.org/legal/terms_of_use.html",
@@ -1303,22 +1309,23 @@
     "conditions": "Cite the original source and FRED. Applies only to series FRED marks as public domain.",
     "checked": "2026-12-07"
    },
-   "license_note": "BLS series retrieved from FRED.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from FRED's copy of the BLS CPI series, the address the study read.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": null,
    "attribution": "Source: US Bureau of Labor Statistics via FRED"
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 1099 of 1099 months equal the study's values; 1 month added."}
   ],
   "breaks": [
    {"start": "2018-01", "end": "2018-12", "kind": "method", "note": "BLS redrew CPI area boundaries in January 2018 (New York-Newark-Jersey City area). Flagged for the 12 months whose 12-month rate straddles the change; the yearly change in that rate straddles it through 2019-12."}
   ],
   "release_lag_months": 1.0,
-  "history_years": 111.8,
+  "history_years": 111.9,
   "freshness": {
-   "last_period_end": "2026-10-31",
-   "expected_next_by": "2026-12-31",
+   "last_period_end": "2026-11-30",
+   "expected_next_by": "2027-01-31",
    "as_of": "2026-12-07",
    "stale": false
   },
@@ -2425,27 +2432,31 @@
      {"period": "2026-07", "period_end": "2026-07-31", "value": 362.221, "provisional": false, "break": false},
      {"period": "2026-08", "period_end": "2026-08-31", "value": 362.487, "provisional": false, "break": false},
      {"period": "2026-09", "period_end": "2026-09-30", "value": 362.903, "provisional": false, "break": false},
-     {"period": "2026-10", "period_end": "2026-10-31", "value": 365.29, "provisional": false, "break": false}
+     {"period": "2026-10", "period_end": "2026-10-31", "value": 365.29, "provisional": false, "break": false},
+     {"period": "2026-11", "period_end": "2026-11-30", "value": 367.42, "provisional": false, "break": false}
     ],
     "facts": {
      "latest": {
-      "period": "2026-10",
-      "value": 365.29
+      "period": "2026-11",
+      "value": 367.42
      },
-     "year_ago": null,
+     "year_ago": {
+      "period": "2025-11",
+      "value": 355.302
+     },
      "five_years_ago": {
-      "period": "2021-10",
-      "value": 299.049
+      "period": "2021-11",
+      "value": 301.334
      },
-     "change_1y": null,
-     "change_1y_pct": null,
-     "change_5y": 66.241,
-     "change_5y_pct": 22.150551,
-     "rate_12m": null,
-     "rate_12m_year_ago": null,
+     "change_1y": 12.118,
+     "change_1y_pct": 3.41062,
+     "change_5y": 66.086,
+     "change_5y_pct": 21.931146,
+     "rate_12m": 3.41062,
+     "rate_12m_year_ago": 3.779019,
      "highest": {
-      "period": "2026-10",
-      "value": 365.29
+      "period": "2026-11",
+      "value": 367.42
      },
      "lowest": {
       "period": "1914-12",
@@ -2455,7 +2466,7 @@
       "period": "1914-12",
       "value": 10.0
      },
-     "n_values": 1099
+     "n_values": 1100
     }
    }
   ],
@@ -3515,11 +3526,12 @@
    {"month": "2026-06", "value": 1.35804, "break": false},
    {"month": "2026-07", "value": -0.031002, "break": false},
    {"month": "2026-08", "value": -0.348549, "break": false},
-   {"month": "2026-09", "value": -0.834902, "break": false}
+   {"month": "2026-09", "value": -0.834902, "break": false},
+   {"month": "2026-11", "value": -0.368399, "break": false}
   ],
   "latest_yearly_change": {
-   "month": "2026-09",
-   "value": -0.834902,
+   "month": "2026-11",
+   "value": -0.368399,
    "break": false,
    "direction": "better"
   },
@@ -3527,7 +3539,7 @@
    "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-    {"id": "history", "passes": true, "measured": 111.8, "required": 5, "rule": "5 or more years of history."},
+    {"id": "history", "passes": true, "measured": 111.9, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
     {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -3537,7 +3549,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

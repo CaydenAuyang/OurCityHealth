@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 21.7, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 21.8, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -36,8 +36,8 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "Office for National Statistics",
-  "links": ["https://www.ons.gov.uk/file?uri=/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics/21october2026/priceindexofprivaterentsukmonthlypricestatistics.xlsx", "https://www.ons.gov.uk/file?uri=/economy/inflationandpriceindices/datasets/indexofprivatehousingrentalpricesreferencetables/current/iphrpreferencetablejanuary2024accessible1.xlsx"],
+  "publisher": "Office for National Statistics, Price Index of Private Rents",
+  "links": ["https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics"],
   "license": {
    "name": "Open Government Licence v3.0",
    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
@@ -45,22 +45,23 @@
    "conditions": "Acknowledge the source.",
    "checked": "2026-12-07"
   },
-  "license_note": "ONS dataset, published under OGL v3 unless stated otherwise.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from the newest edition of the ONS Price Index of Private Rents workbook, which the study read.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": null,
   "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 141 of 141 months equal the study's values; 2 months added."}
  ],
  "breaks": [
   {"start": "2015-01", "end": "2016-12", "kind": "method", "note": "older rent index (IPHRP) joined to the current one (PIPR) at January 2015; 24 months are flagged because the 12-month rent increase through December 2015 mixes the two indices and its yearly change runs through December 2016"}
  ],
  "release_lag_months": 1.0,
- "history_years": 21.7,
+ "history_years": 21.8,
  "freshness": {
-  "last_period_end": "2026-09-30",
-  "expected_next_by": "2026-11-30",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -329,30 +330,32 @@
     {"period": "2026-06", "period_end": "2026-06-30", "value": 125.789028, "provisional": false, "break": false},
     {"period": "2026-07", "period_end": "2026-07-31", "value": 126.581542, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 127.395646, "provisional": false, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 127.755617, "provisional": false, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 127.755617, "provisional": false, "break": false},
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 128.391046, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 128.462217, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-09",
-     "value": 127.755617
+     "period": "2026-11",
+     "value": 128.462217
     },
     "year_ago": {
-     "period": "2025-09",
-     "value": 123.483547
+     "period": "2025-11",
+     "value": 124.085326
     },
     "five_years_ago": {
-     "period": "2021-09",
-     "value": 93.349136
+     "period": "2021-11",
+     "value": 93.768394
     },
-    "change_1y": 4.27207,
-    "change_1y_pct": 3.459627,
-    "change_5y": 34.406481,
-    "change_5y_pct": 36.857846,
-    "rate_12m": 3.459627,
-    "rate_12m_year_ago": 5.267437,
+    "change_1y": 4.376891,
+    "change_1y_pct": 3.527324,
+    "change_5y": 34.693823,
+    "change_5y_pct": 36.999485,
+    "rate_12m": 3.527324,
+    "rate_12m_year_ago": 2.804704,
     "highest": {
-     "period": "2026-09",
-     "value": 127.755617
+     "period": "2026-11",
+     "value": 128.462217
     },
     "lowest": {
      "period": "2005-02",
@@ -362,7 +365,7 @@
      "period": "2005-01",
      "value": 65.1770457797022
     },
-    "n_values": 261
+    "n_values": 263
    }
   }
  ],
@@ -603,13 +606,15 @@
   {"month": "2026-06", "value": -5.025449, "break": false},
   {"month": "2026-07", "value": -3.310257, "break": false},
   {"month": "2026-08", "value": -2.219495, "break": false},
-  {"month": "2026-09", "value": -1.80781, "break": false}
+  {"month": "2026-09", "value": -1.80781, "break": false},
+  {"month": "2026-10", "value": -0.496241, "break": false},
+  {"month": "2026-11", "value": 0.72262, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-09",
-  "value": -1.80781,
+  "month": "2026-11",
+  "value": 0.72262,
   "break": false,
-  "direction": "better"
+  "direction": "worse"
  },
  "backup": {
   "indicator": {
@@ -632,8 +637,8 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "Ministry of Housing, Communities and Local Government",
-   "links": ["https://www.gov.uk/government/statistical-data-sets/live-tables-on-homelessness", "https://assets.publishing.service.gov.uk/media/5d00bd40e5274a3d4b416479/Temporary_accommodation2018Q1.xlsx", "https://assets.publishing.service.gov.uk/media/6a82eee63bd75b81e2329a7b/Statutory_Homelessness_England_Time_Series_202603.ods"],
+   "publisher": "Ministry of Housing, Communities and Local Government, statutory homelessness live tables",
+   "links": ["https://www.gov.uk/government/statistical-data-sets/live-tables-on-homelessness"],
    "license": {
     "name": "Open Government Licence v3.0",
     "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
@@ -641,22 +646,23 @@
     "conditions": "Acknowledge the source.",
     "checked": "2026-12-07"
    },
-   "license_note": "MHCLG live tables on GOV.UK, published under OGL v3 unless stated otherwise.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from the MHCLG detailed local authority workbooks the study read, newest edition of each quarter.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": null,
    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 4 of 5 years equal the study's values; 1 year the publisher has since revised (2026-Q1); 1 year added."}
   ],
   "breaks": [
    {"start": "2018-04", "end": "2020-06", "kind": "method", "note": "council returns (P1E) replaced by case-level records (H-CLIC) from April 2018; found in the source tonight, not in the methodology's breaks table"}
   ],
   "release_lag_months": 5.0,
-  "history_years": 22.0,
+  "history_years": 22.2,
   "freshness": {
-   "last_period_end": "2026-03-31",
-   "expected_next_by": "2026-11-30",
+   "last_period_end": "2026-06-30",
+   "expected_next_by": "2027-02-28",
    "as_of": "2026-12-07",
    "stale": false
   },
@@ -748,30 +754,31 @@
      {"period": "2025-Q2", "period_end": "2025-06-30", "value": 74680.0, "provisional": false, "break": false},
      {"period": "2025-Q3", "period_end": "2025-09-30", "value": 75770.0, "provisional": false, "break": false},
      {"period": "2025-Q4", "period_end": "2025-12-31", "value": 75550.0, "provisional": false, "break": false},
-     {"period": "2026-Q1", "period_end": "2026-03-31", "value": 76020.0, "provisional": true, "break": false}
+     {"period": "2026-Q1", "period_end": "2026-03-31", "value": 75960.0, "provisional": false, "break": false},
+     {"period": "2026-Q2", "period_end": "2026-06-30", "value": 76280.0, "provisional": false, "break": false}
     ],
     "facts": {
      "latest": {
-      "period": "2026-Q1",
-      "value": 76020.0
+      "period": "2026-Q2",
+      "value": 76280.0
      },
      "year_ago": {
-      "period": "2025-Q1",
-      "value": 73090.0
+      "period": "2025-Q2",
+      "value": 74680.0
      },
      "five_years_ago": {
-      "period": "2021-Q1",
-      "value": 59830.0
+      "period": "2021-Q2",
+      "value": 60140.0
      },
-     "change_1y": 2930.0,
-     "change_1y_pct": 4.008756,
-     "change_5y": 16190.0,
-     "change_5y_pct": 27.060003,
-     "rate_12m": 4.008756,
-     "rate_12m_year_ago": 12.101227,
+     "change_1y": 1600.0,
+     "change_1y_pct": 2.142475,
+     "change_5y": 16140.0,
+     "change_5y_pct": 26.837379,
+     "rate_12m": 2.142475,
+     "rate_12m_year_ago": 8.326081,
      "highest": {
-      "period": "2026-Q1",
-      "value": 76020.0
+      "period": "2026-Q2",
+      "value": 76280.0
      },
      "lowest": {
       "period": "2011-Q2",
@@ -781,7 +788,7 @@
       "period": "2004-Q1",
       "value": 58820.0
      },
-     "n_values": 84
+     "n_values": 85
     }
    }
   ],
@@ -861,11 +868,12 @@
    {"month": "2025-06", "value": 7.997576, "break": false},
    {"month": "2025-09", "value": 7.350917, "break": false},
    {"month": "2025-12", "value": 4.632464, "break": false},
-   {"month": "2026-03", "value": 3.930491, "break": false}
+   {"month": "2026-03", "value": 3.851533, "break": false},
+   {"month": "2026-06", "value": 2.119846, "break": false}
   ],
   "latest_yearly_change": {
-   "month": "2026-03",
-   "value": 3.930491,
+   "month": "2026-06",
+   "value": 2.119846,
    "break": false,
    "direction": "worse"
   },
@@ -873,7 +881,7 @@
    "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-    {"id": "history", "passes": true, "measured": 22.0, "required": 5, "rule": "5 or more years of history."},
+    {"id": "history", "passes": true, "measured": 22.2, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
     {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -883,7 +891,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }
