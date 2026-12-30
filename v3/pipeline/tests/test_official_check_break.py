@@ -70,9 +70,9 @@ def _zip(files: dict[str, str]) -> bytes:
     return buf.getvalue()
 
 
-def _check(monkeypatch, tmp_path, adapter: str, target: dict, body: bytes, values: int = 3):
+def _check(monkeypatch, tmp_path, adapter, target, body, values: int = 3, status: int = 200):
     """Run the real check for one adapter over `values` stored values, every request answered
-    200 with `body`."""
+    with `body` (200 unless `status` says otherwise)."""
     data = tmp_path / "data"
     (data / "official").mkdir(parents=True, exist_ok=True)
     (data / "official" / "x.json").write_text(json.dumps({"v": [1.0] * values}))
@@ -91,10 +91,23 @@ def _check(monkeypatch, tmp_path, adapter: str, target: dict, body: bytes, value
     monkeypatch.setattr(
         check.http,
         "get",
-        lambda url, data=None, headers=None: ohttp.Response(url, 200, "text/html", body, 0.0),
+        lambda url, data=None, headers=None: ohttp.Response(
+            url, status, "text/html", body, 0.0, None if status == 200 else f"HTTP {status}"
+        ),
     )
     return check.run_one(adapter, values, 1)
 
+
+# What three sources sent on 2026-12-30, each asked once for something it would not give.
+BLS_REFUSED = (
+    b'{"status":"REQUEST_NOT_PROCESSED","responseTime":0,"message":["Request could not be '
+    b"serviced, as the daily threshold for total number of requests allocated to the user with "
+    b'registration key  has been reached."],"Results":{}}'
+)
+WORLDBANK_NO_ROWS = (
+    b'[{"page":0,"pages":0,"per_page":0,"total":0,"sourceid":null,"lastupdated":null},null]'
+)
+EUROSTAT_NO_ROWS = b'{"version":"2.0","class":"dataset","value":{},"size":[1,1,1,0]}'
 
 # -- an answer that is not in the source's format is no answer ------------------------------------
 NOT_THE_FORMAT = [
@@ -122,6 +135,7 @@ NOT_THE_FORMAT = [
         b'{"status": "REQUEST_SUCCEEDED", "Results": {"series": [{"seriesID": "X"}]}}',
         "a BLS series without its data",
     ),
+    ("us", BLS, BLS_REFUSED, "the BLS saying its daily limit is reached"),
     ("eurostat", EUROSTAT, b"[1, 2]", "a list where Eurostat's object should be"),
     ("eurostat", EUROSTAT, b'{"value": [1, 2]}', "Eurostat values as a list"),
     ("worldbank", WORLDBANK, b'[{"page": 1}, {"oops": 1}]', "a World Bank answer of another shape"),
@@ -198,6 +212,8 @@ WITHOUT_THE_VALUE = [
     ),
     ("us", FBI, _fbi("n/a"), "FBI, words where the count should be"),
     ("us", EPA, _zip({"a.csv": "CBSA Code,Median AQI\n10740,\n"}), "EPA, the cell blank"),
+    ("worldbank", WORLDBANK, WORLDBANK_NO_ROWS, "World Bank, no rows for the year"),
+    ("eurostat", EUROSTAT, EUROSTAT_NO_ROWS, "Eurostat, no rows for the year"),
     ("eurostat", EUROSTAT, b'{"value": {"0": null}}', "Eurostat, a null"),
     ("eurostat", EUROSTAT, b'{"value": {"0": ":"}}', "Eurostat, its mark for not available"),
     ("worldbank", WORLDBANK, b'[{"page": 1}, [{"value": ""}]]', "World Bank, the value blank"),
@@ -242,6 +258,27 @@ def test_a_value_the_source_still_gives_matches_as_before(monkeypatch, tmp_path)
     for adapter, target, body in cases:
         res = _check(monkeypatch, tmp_path, adapter, target, body)
         assert (res["drawn"], res["matched"], res["unreachable"]) == (3, 3, []), (adapter, target)
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_a_request_the_source_refuses_is_no_answer(monkeypatch, tmp_path, status):
+    """A request refused for want of a key, or by a wall in front of the source, says nothing
+    about the value. As built it was a mismatch: with one free key missing or lapsed, the
+    refresh said "values no longer match the publishers"."""
+    body = b'{"error": {"code": "API_KEY_MISSING", "message": "An API key was not provided."}}'
+    res = _check(monkeypatch, tmp_path, "us", FBI, body, status=status)
+    assert res["drawn"] == 0 and res["values"] == []
+    assert [u["error"] for u in res["unreachable"]] == [f"HTTP {status}"] * 3
+    assert res["by_source"]["fbi"]["unreachable"]
+
+
+@pytest.mark.parametrize("status", [204, 400, 404])
+def test_a_source_that_says_it_has_no_such_thing_is_still_a_mismatch(monkeypatch, tmp_path, status):
+    """The other side: no content, no such file and no such variable are the source's answer,
+    and the site shows a figure for it."""
+    res = _check(monkeypatch, tmp_path, "us", RENT, b"", status=status)
+    assert res["unreachable"] == []
+    assert res["drawn"] == 3 and res["matched"] == 0
 
 
 def test_one_unreadable_answer_does_not_hide_a_mismatch_in_the_next(monkeypatch, tmp_path):
