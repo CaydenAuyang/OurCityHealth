@@ -11,6 +11,9 @@ range's last month. Two of them and the request is not asked again until the pla
 
 With OCH_PULLS_MIN_ONLY=1 (the monthly job) a job is done at pulls_min, not pulls_target.
 
+A job the plan marks `asked: false` is never due (plan.py: a set's own request that no page
+reads). A plan written before that mark existed asks for every job.
+
 Standard library only, and nothing newer than Python 3.9 (macOS's own python3), so it runs
 with whatever python3 the Mac has.
 """
@@ -72,6 +75,8 @@ gap = float(plan["min_hours_between_pulls"])
 target = plan["pulls_min"] if os.environ.get("OCH_PULLS_MIN_ONLY") == "1" else plan["pulls_target"]
 due = []
 for job in plan["jobs"]:
+    if job.get("asked") is False:
+        continue
     done = sorted(pulls.get(job["id"], []))
     if no_data.get(job["id"], 0) >= 2:
         continue

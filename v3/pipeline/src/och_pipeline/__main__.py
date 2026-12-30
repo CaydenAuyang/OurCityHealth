@@ -27,6 +27,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     s.add_argument("--through", help="roll: the last month the new range covers, YYYY-MM")
     s.add_argument("--against", help="compare: a folder holding another staged/search/")
+    s.add_argument(
+        "--lost",
+        action="store_true",
+        help="compare: print only the cities whose search is no longer shown, and nothing "
+        "when there is none",
+    )
     o = sub.add_parser(
         "official",
         help="official statistics: probe, fetch, check, coverage, keys, names, stale, jumps",
@@ -55,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "search":
         from .search import cli
 
-        return cli.run(args.action, through=args.through, against=args.against)
+        return cli.run(args.action, through=args.through, against=args.against, lost=args.lost)
 
     if args.cmd == "official":
         from .official import cli

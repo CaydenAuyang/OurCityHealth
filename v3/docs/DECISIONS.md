@@ -547,6 +547,8 @@ Cayden's plan of December 2026, tasks 1 to 3: search refreshes itself every mont
 
 **Open, for Cayden** (the report and both recommendations are in the pull request): whether the job should pull every request or only the ones a page uses, whether he wants an issue when a staging hides a city, and whether Hong Kong and New York join the monthly plan before February.
 
+Answered 2026-12-30: all three, as recommended. See "The monthly job pulls only what a page reads" and "A city the month's downloads hide is said in an issue", below.
+
 ### 2026-12-20: The monthly search job after its break and security pass
 
 A thread that built none of the job tried the twelve failures in Cayden's plan against it (the Mac asleep for a week, two runs at once, a Google block, the network dropping mid-push, a conflict on the pulls branch, a time zone change, Ego Lite not running, gh signed out, a full disk, a half-written download, the install run twice, an uninstall after a failed run) and then asked what the job can push, merge, read and write. Each fault has a test that failed on the job as built (`tests/test_trends_monthly_break.py`). What changed in how the job behaves, and why:
@@ -576,6 +578,43 @@ A thread that built none of the job tried the twelve failures in Cayden's plan a
 - A download that is complete but does not read as its request stops the build with an issue until a person removes it.
 - Whether Google's figures differ with the browser's time zone was not checked. The request carries no zone.
 - Nothing here ran on a Mac: launchd, macOS's `date`, `find`, `ps` and `sed`, the real Space step and Ego Lite were stand-ins or GNU tools.
+
+### 2026-12-30: The monthly job pulls only what a page reads
+
+Cayden, 2026-12-30, on the three recommendations in the report of 20 December (pull request 94): take all three. This entry and the next are the first two. The third, Hong Kong and New York in the monthly plan, is a change of its own and follows.
+
+**The rule.** `index_requests_for: paired` in `config/search/pulls.yml`. The plan still holds every request, and each now says whether it is asked for (`asked`). The two shared requests of an area always are, because a city's shares come from them. A set's own request is asked for only where a page reads its index, and one place does: the alignment figures, where the set stands beside a published official figure for its city and issue and the index is the second form the gap rule needs. News against search reads the search share alone. The plan reads `published` in `v3/data/official/`, as its ranking has since 9 December, and the job writes the plan again on every run, so a set joins when its official figure is published and leaves when it no longer is. Two cities of one metro share a request, and it is asked for when either has the figure.
+
+**What that is today.** 458 of the 1,327 requests: the 238 shared ones and 220 one-set requests in 41 cities (Hong Kong 6, New York 7). At two downloads each that is at most 916 downloads a month, from 2,654, or 23 rounds of 40 from 67.
+
+**Why.** Under the start-month rule every staged download of an area counts, and a download can only move a start month earlier, which can hide a city and cannot bring one back. In 21 of the 121 cities the start month comes from a one-set download alone, in 19 of them from a single download (the recount of 15 December). The 869 requests no page reads were two thirds of a month's downloads and gave the site nothing but that chance. Fewer downloads also end the month sooner: the job merges into `main` at most once a day while downloads keep arriving, and each merge is a deploy.
+
+**What it does not do.** It does not stop start months moving. The shared requests and the 220 are still pulled, and one stray early reading in any of them counts as before. Only a change to the start-month rule would stop that, and the rule is Cayden's and is not touched. No threshold and no gate changes. No download is removed: the ones already made stay in the raw folder and are read as before, for the start month too.
+
+**A set that is not asked for.** It keeps its place in the plan, its id and its downloads. Its index stays that of the last range its own request was pulled for (November 2026 for the 869 today) and has no value for the months after, which the contract has allowed since 1.8. No page shows that index. If its official figure is published later, the next run of the job asks for it, and the index catches up once two downloads of the new range are in.
+
+**How it is held.**
+
+- `due_jobs.py` never lists a request marked `asked: false`, with or without `OCH_PULLS_MIN_ONLY`. A plan file written before this change has no mark and asks for every request, as it did.
+- `search progress` and `search status` count the requests asked for and say how many are not (`not_asked`), and `progress` names the setting. The job's "every request is settled" and its dry run go by the same count, so nothing waits for a request that is never made.
+- A value of `index_requests_for` the plan does not know, or none, stops the plan and names the setting. It is not read as `all`: that would be 1,738 downloads a month nobody asked for, made without a word. The job then stops before its round and says in an issue that it cannot read the plan.
+- A test holds the meaning to the data: every search pair `alignment.json` publishes is a set whose request the plan asks for, and the plan asks for no one-set request without a published official figure.
+- The setting reaches the Mac through the data branch and no other way, like every line of `pulls.yml` but the range and the staging point.
+
+**What changed in the data.** `inputs/search/plan.json` alone: each job gains `asked` and the plan gains `index_requests_for`. No staged file and no file under `v3/data/` differs.
+
+### 2026-12-30: A city the month's downloads hide is said in an issue
+
+The second recommendation of the same report (Cayden, 2026-12-30). As built on 20 December the job named a city that lost its search in its pull request and merged, so the first anyone saw of it could be the site.
+
+- **What it says.** Once the job has built and its pull request is open, it compares the staged files with the data branch's (`search compare --against FOLDER --lost`) and opens an issue labeled `refresh`, "Monthly refresh: the search downloads for <month> hide a city". It names each city whose search was shown before and is not now, and the pull request. A city that lost some of its term sets and still shows search is in the pull request's list and not in the issue.
+- **It holds nothing.** Hiding is the start-month rule and the gates working as written, so the pull request merges as before, and the issue says so: nothing needs doing, close it once it is read. Holding the merge would keep every other city's new month back for a city the rule hides either way.
+- **Once a city, once a month.** The job keeps the cities it has said in its state folder (`hidden-<month>`), and writes one there only after GitHub took the issue. A city already said is not said again that month, however many hourly runs find it hidden before the merge. A second city hidden later in the month is said the same day, as a comment on the month's issue while it is open; the job's limit of one issue a day for a title does not hold it back, because the job's own record already keeps a city from being said twice. If GitHub does not take the issue, the next run that can says it.
+- **A comparison that cannot be made is not "no city".** If the data branch's staged files cannot be read, or the comparison fails, the job opens "the search job cannot tell whether the downloads for <month> hide a city", with what the build and the comparison printed. The pull request already said the comparison could not be made; the issue is new. The merge is not held for this either.
+- **`search compare --lost`** prints only those cities, in the words of the full report, and prints nothing when there is none. `search compare` now refuses a folder with no staged file in it: an empty folder used to read as "every city is staged for the first time", and with `--lost` it would have read as "no city lost its search".
+- With `gh` signed out the job cannot open this issue either. The pull request still names the city, and the job's log says so.
+
+Not changed: what hides a city, and the pull request, which lists every start month that moved and every city that gains or loses search or term sets, as before.
 
 ## News (Thread 5)
 

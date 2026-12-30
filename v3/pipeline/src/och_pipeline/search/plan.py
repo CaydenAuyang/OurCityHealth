@@ -4,6 +4,11 @@ Two cities that share a metro and a language (Dallas and Fort Worth) share a job
 written to inputs/search/plan.json and read by the browser step on Cayden's Mac
 (v3/pipeline/tools/trends/). A job id changes when its terms change, so pulls made with old terms
 are never averaged with new ones.
+
+Every job is in the plan, and each says whether it is asked for (``asked``). A shared request
+always is. A set's own request is when a page reads its index, which is where the set has a
+published official figure to stand beside (``index_requests_for`` in pulls.yml). A job that is
+not asked for keeps its id and its downloads; it is only never due.
 """
 
 from __future__ import annotations
@@ -61,6 +66,21 @@ def study_index_sets() -> dict[str, tuple[str, str, dict[str, str]]]:
 
 
 DATA_DIR = config.SEARCH_DIR.parents[2] / "data"
+
+INDEX_REQUESTS_FOR = ("paired", "all")
+
+
+def index_requests_for() -> str:
+    """Which one-set requests the plan asks for: ``paired`` (only a set with a published
+    official figure to stand beside) or ``all``. Anything else in pulls.yml is a fault, not
+    a quiet ``all``: that would be hundreds of downloads a month that no page reads."""
+    value = config.pulls().get("index_requests_for")
+    if value not in INDEX_REQUESTS_FOR:
+        raise ValueError(
+            f"index_requests_for in config/search/pulls.yml must be one of "
+            f"{', '.join(INDEX_REQUESTS_FOR)}, not {value!r}"
+        )
+    return value
 
 
 def official_pairs() -> set[tuple[str, str]]:
@@ -125,11 +145,16 @@ def build_plan() -> dict:
         return max(population.get(c, 0) for c in job["cities"])
 
     ranked = sorted(jobs.values(), key=lambda j: (not pairs(j), -size(j), j["id"]))
+    asked_for = index_requests_for()
     for i, job in enumerate(ranked, 1):
         job["priority"] = i
+        # A shared request is always asked for: a city's shares come from it. A set's own
+        # request is asked for when a page reads its index, or when the plan asks for all.
+        job["asked"] = job["phase"] == "share" or asked_for == "all" or pairs(job)
     return {
         "date_range": p["date_range"],
         "hl": p["hl"],
+        "index_requests_for": asked_for,
         "pulls_target": p["pulls_target"],
         "pulls_min": p["pulls_min"],
         "min_hours_between_pulls": p["min_hours_between_pulls"],
