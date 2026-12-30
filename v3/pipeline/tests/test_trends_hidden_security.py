@@ -96,6 +96,56 @@ def test_a_plan_pushed_to_the_search_branch_is_written_again_before_any_request(
     assert job.issue_titles() == []
 
 
+OFFICIAL = "v3/data/official/tokyo/economy.json"
+
+
+def test_which_official_figures_are_published_is_not_the_search_branchs_to_say(job):
+    """A set's own request is asked for where its city and issue have a published official
+    figure, and the plan reads that from `v3/data/official/`. `v3/data/` is the job's to
+    change, so as built GitHub's copy of the month's branch had a say as well: a file pushed
+    there that says `published` was taken in, and the plan the Mac wrote next asked Google
+    for that set. With a file for each set that is the 869 requests a month `all` would add,
+    by another way than the setting. The job's own build writes these files as the data
+    branch has them, from the same inputs, so a change to them is not the job's and is not
+    taken in."""
+    job.open_pr()
+
+    def publish_more(other):
+        (other / OFFICIAL).parent.mkdir(parents=True)
+        (other / OFFICIAL).write_text('{"city": "tokyo", "issue": "economy", "published": true}\n')
+
+    _push_to_the_search_branch(job, publish_more)
+    job.checks(job.at_origin(job.branch), "pass")
+    downloads = (job.ctl / "counter").read_text()
+    job.due(3)
+    job.round(2, 0)
+    job.run()
+    assert not (job.wt / OFFICIAL).exists(), "the Mac took the file in"
+    assert (job.ctl / "counter").read_text() == downloads, "a round ran under it"
+    assert not job.gh()["merged"]
+    assert job.issue_titles() == [NOT_DATA]
+    assert "v3/data/official/" in job.gh()["issues"][0]["body"]
+
+
+def test_official_figures_that_change_on_the_data_branch_are_taken_in_as_before(job):
+    """The other side of the test above. The Actions refresh changes the official figures on
+    the data branch every month; the job merges the data branch in and goes on, and its pull
+    request merges."""
+    job.open_pr()
+    (job.seed / OFFICIAL).parent.mkdir(parents=True)
+    (job.seed / OFFICIAL).write_text('{"city": "tokyo", "issue": "economy", "published": true}\n')
+    job.git("add", "-A", cwd=job.seed)
+    job.git("commit", "-qm", "official figures of the month", cwd=job.seed)
+    job.git("push", "-q", str(job.origin), "v3", cwd=job.seed)
+    job.run()
+    assert (job.wt / OFFICIAL).exists()
+    assert job.issue_titles() == []
+    job.checks(job.at_origin(job.branch), "pass")
+    job.run()
+    assert job.gh()["merged"], job.log()
+    assert job.issue_titles() == []
+
+
 def test_the_job_adds_its_words_only_to_an_issue_of_its_own_label(job):
     """Anyone can open an issue with the job's title; only somebody with write access can
     label it `refresh`. The job asks GitHub for open issues with that label and no others, so
