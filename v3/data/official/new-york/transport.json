@@ -9,7 +9,7 @@
   "passes": true,
   "checks": [
    {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-   {"id": "history", "passes": true, "measured": 17.3, "required": 5, "rule": "5 or more years of history."},
+   {"id": "history", "passes": true, "measured": 17.4, "required": 5, "rule": "5 or more years of history."},
    {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
    {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
    {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -36,8 +36,8 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "Metropolitan Transportation Authority",
-  "links": ["https://data.ny.gov/resource/cy9b-i9w9.json", "https://data.ny.gov/resource/f6rf-2a3t.json"],
+  "publisher": "Metropolitan Transportation Authority, through data.ny.gov",
+  "links": ["https://data.ny.gov/d/f6rf-2a3t", "https://data.ny.gov/resource/f6rf-2a3t.json?%24select=month%2Cday_type%2Csum%28num_on_time_trips%29+as+on_time_trips%2Csum%28num_sched_trips%29+as+sched_trips&%24group=month%2Cday_type&%24order=month%2Cday_type&%24limit=50000"],
   "license": {
    "name": "Open NY Terms of Use (data.ny.gov)",
    "url": "https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52/about_data",
@@ -45,22 +45,23 @@
    "conditions": "Use the data lawfully. The terms ask for no attribution, no re-posting of the license and no approval before re-use; the license is non-exclusive and revocable. (Read on Cayden's Mac 2026-12-07, PDF last modified 2013-03-08.)",
    "checked": "2026-12-07"
   },
-  "license_note": "MTA data on data.ny.gov, under the Open NY terms. MTA's own feed terms (mta.info/developers) cover its feeds, not data.ny.gov.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from data.ny.gov, the MTA subway terminal on-time file the study read.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": "The file the methodology links starts in 2015; months from June 2009 to December 2014 come from the MTA Key Performance Indicators 2008-2021 file. No open file has months before June 2009.",
   "attribution": "Source: New York State, data.ny.gov"
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 26 of 26 months equal the study's values; 1 month added."}
  ],
  "breaks": [
   {"start": "2015-01", "end": "2015-12", "kind": "method", "note": "subway performance files joined at January 2015 (archive KPI file before, line-level file after); in the 36 overlapping months the two differ by 0.016 points on average and 0.048 at most, so the join does not move the level"}
  ],
  "release_lag_months": 1.0,
- "history_years": 17.3,
+ "history_years": 17.4,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2026-12-31",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-01-31",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -275,27 +276,28 @@
     {"period": "2026-07", "period_end": "2026-07-31", "value": 81.868018, "provisional": false, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 81.409145, "provisional": false, "break": false},
     {"period": "2026-09", "period_end": "2026-09-30", "value": 82.31583, "provisional": false, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 80.474049, "provisional": false, "break": false}
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 80.474049, "provisional": false, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 82.963874, "provisional": false, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 80.474049
+     "period": "2026-11",
+     "value": 82.963874
     },
     "year_ago": {
-     "period": "2025-10",
-     "value": 83.451358
+     "period": "2025-11",
+     "value": 84.356636
     },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 83.25522
+     "period": "2021-11",
+     "value": 83.214937
     },
-    "change_1y": -2.977309,
-    "change_1y_pct": -3.567718,
-    "change_5y": -2.781171,
-    "change_5y_pct": -3.340536,
-    "rate_12m": -3.567718,
-    "rate_12m_year_ago": 0.897431,
+    "change_1y": -1.392762,
+    "change_1y_pct": -1.65104,
+    "change_5y": -0.251063,
+    "change_5y_pct": -0.301704,
+    "rate_12m": -1.65104,
+    "rate_12m_year_ago": 1.815293,
     "highest": {
      "period": "2020-05",
      "value": 95.123017
@@ -308,7 +310,7 @@
      "period": "2009-06",
      "value": 86.2
     },
-    "n_values": 207
+    "n_values": 208
    }
   }
  ],
@@ -505,11 +507,12 @@
   {"month": "2026-07", "value": 0.157055, "break": false},
   {"month": "2026-08", "value": 3.724665, "break": false},
   {"month": "2026-09", "value": 2.713827, "break": false},
-  {"month": "2026-10", "value": 2.977309, "break": false}
+  {"month": "2026-10", "value": 2.977309, "break": false},
+  {"month": "2026-11", "value": 1.392762, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-10",
-  "value": 2.977309,
+  "month": "2026-11",
+  "value": 1.392762,
   "break": false,
   "direction": "worse"
  },
@@ -534,8 +537,8 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "New York City Police Department",
-   "links": ["https://data.cityofnewyork.us/resource/h9gi-nx95.json"],
+   "publisher": "New York City Police Department, through NYC Open Data",
+   "links": ["https://data.cityofnewyork.us/d/h9gi-nx95", "https://data.cityofnewyork.us/resource/h9gi-nx95.json?%24select=date_trunc_ym%28crash_date%29+as+month%2Csum%28number_of_persons_injured%29+as+injured%2Csum%28number_of_persons_killed%29+as+killed&%24group=month&%24order=month&%24limit=50000"],
    "license": {
     "name": "NYC Open Data Law (NYC Administrative Code, chapter 5 of title 23)",
     "url": "https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-204577",
@@ -543,22 +546,23 @@
     "conditions": "None stated. Credit the agency.",
     "checked": "2026-12-07"
    },
-   "license_note": "Motor vehicle collisions on NYC Open Data.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from NYC Open Data, the motor vehicle collisions file the study read.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": null,
    "attribution": null
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 166 of 172 months equal the study's values; 6 months the publisher has since revised (2023-12, 2025-02, 2025-08, 2026-02, 2026-09, 2026-10); 1 month added."}
   ],
   "breaks": [
    {"start": "2016-03", "end": "2017-02", "kind": "method", "note": "NYPD crash recording system changed in March 2016"}
   ],
   "release_lag_months": 1.0,
-  "history_years": 14.2,
+  "history_years": 14.3,
   "freshness": {
-   "last_period_end": "2026-10-31",
-   "expected_next_by": "2026-12-31",
+   "last_period_end": "2026-11-30",
+   "expected_next_by": "2027-01-31",
    "as_of": "2026-12-07",
    "stale": false
   },
@@ -704,7 +708,7 @@
      {"period": "2023-09", "period_end": "2023-09-30", "value": 4792.0, "provisional": false, "break": false},
      {"period": "2023-10", "period_end": "2023-10-31", "value": 5101.0, "provisional": false, "break": false},
      {"period": "2023-11", "period_end": "2023-11-30", "value": 4513.0, "provisional": false, "break": false},
-     {"period": "2023-12", "period_end": "2023-12-31", "value": 4530.0, "provisional": false, "break": false},
+     {"period": "2023-12", "period_end": "2023-12-31", "value": 4534.0, "provisional": false, "break": false},
      {"period": "2024-01", "period_end": "2024-01-31", "value": 4112.0, "provisional": false, "break": false},
      {"period": "2024-02", "period_end": "2024-02-29", "value": 4000.0, "provisional": false, "break": false},
      {"period": "2024-03", "period_end": "2024-03-31", "value": 4391.0, "provisional": false, "break": false},
@@ -718,47 +722,48 @@
      {"period": "2024-11", "period_end": "2024-11-30", "value": 4366.0, "provisional": false, "break": false},
      {"period": "2024-12", "period_end": "2024-12-31", "value": 4406.0, "provisional": false, "break": false},
      {"period": "2025-01", "period_end": "2025-01-31", "value": 3572.0, "provisional": false, "break": false},
-     {"period": "2025-02", "period_end": "2025-02-28", "value": 3105.0, "provisional": false, "break": false},
+     {"period": "2025-02", "period_end": "2025-02-28", "value": 3104.0, "provisional": false, "break": false},
      {"period": "2025-03", "period_end": "2025-03-31", "value": 4025.0, "provisional": false, "break": false},
      {"period": "2025-04", "period_end": "2025-04-30", "value": 3952.0, "provisional": false, "break": false},
      {"period": "2025-05", "period_end": "2025-05-31", "value": 4383.0, "provisional": false, "break": false},
      {"period": "2025-06", "period_end": "2025-06-30", "value": 4421.0, "provisional": false, "break": false},
      {"period": "2025-07", "period_end": "2025-07-31", "value": 4615.0, "provisional": false, "break": false},
-     {"period": "2025-08", "period_end": "2025-08-31", "value": 4375.0, "provisional": false, "break": false},
+     {"period": "2025-08", "period_end": "2025-08-31", "value": 4373.0, "provisional": false, "break": false},
      {"period": "2025-09", "period_end": "2025-09-30", "value": 4724.0, "provisional": false, "break": false},
      {"period": "2025-10", "period_end": "2025-10-31", "value": 4554.0, "provisional": false, "break": false},
      {"period": "2025-11", "period_end": "2025-11-30", "value": 4080.0, "provisional": false, "break": false},
      {"period": "2025-12", "period_end": "2025-12-31", "value": 4064.0, "provisional": false, "break": false},
      {"period": "2026-01", "period_end": "2026-01-31", "value": 3587.0, "provisional": false, "break": false},
-     {"period": "2026-02", "period_end": "2026-02-28", "value": 3074.0, "provisional": false, "break": false},
+     {"period": "2026-02", "period_end": "2026-02-28", "value": 3075.0, "provisional": false, "break": false},
      {"period": "2026-03", "period_end": "2026-03-31", "value": 3852.0, "provisional": false, "break": false},
      {"period": "2026-04", "period_end": "2026-04-30", "value": 3982.0, "provisional": false, "break": false},
      {"period": "2026-05", "period_end": "2026-05-31", "value": 4737.0, "provisional": false, "break": false},
      {"period": "2026-06", "period_end": "2026-06-30", "value": 4758.0, "provisional": false, "break": false},
      {"period": "2026-07", "period_end": "2026-07-31", "value": 4510.0, "provisional": false, "break": false},
      {"period": "2026-08", "period_end": "2026-08-31", "value": 4456.0, "provisional": false, "break": false},
-     {"period": "2026-09", "period_end": "2026-09-30", "value": 4404.0, "provisional": true, "break": false},
-     {"period": "2026-10", "period_end": "2026-10-31", "value": 4894.0, "provisional": true, "break": false}
+     {"period": "2026-09", "period_end": "2026-09-30", "value": 4412.0, "provisional": false, "break": false},
+     {"period": "2026-10", "period_end": "2026-10-31", "value": 4913.0, "provisional": true, "break": false},
+     {"period": "2026-11", "period_end": "2026-11-30", "value": 4385.0, "provisional": true, "break": false}
     ],
     "facts": {
      "latest": {
-      "period": "2026-10",
-      "value": 4894.0
+      "period": "2026-11",
+      "value": 4385.0
      },
      "year_ago": {
-      "period": "2025-10",
-      "value": 4554.0
+      "period": "2025-11",
+      "value": 4080.0
      },
      "five_years_ago": {
-      "period": "2021-10",
-      "value": 5063.0
+      "period": "2021-11",
+      "value": 4530.0
      },
-     "change_1y": 340.0,
-     "change_1y_pct": 7.465964,
-     "change_5y": -169.0,
-     "change_5y_pct": -3.337942,
-     "rate_12m": 7.465964,
-     "rate_12m_year_ago": -5.164515,
+     "change_1y": 305.0,
+     "change_1y_pct": 7.47549,
+     "change_5y": -145.0,
+     "change_5y_pct": -3.200883,
+     "rate_12m": 7.47549,
+     "rate_12m_year_ago": -6.550618,
      "highest": {
       "period": "2019-06",
       "value": 5949.0
@@ -771,7 +776,7 @@
       "period": "2012-07",
       "value": 4877.0
      },
-     "n_values": 172
+     "n_values": 173
     }
    }
   ],
@@ -901,7 +906,7 @@
    {"month": "2023-09", "value": 4.503055, "break": false},
    {"month": "2023-10", "value": 11.18947, "break": false},
    {"month": "2023-11", "value": 6.357879, "break": false},
-   {"month": "2023-12", "value": 5.09448, "break": false},
+   {"month": "2023-12", "value": 5.182741, "break": false},
    {"month": "2024-01", "value": 9.322092, "break": false},
    {"month": "2024-02", "value": 11.906511, "break": false},
    {"month": "2024-03", "value": 1.468253, "break": false},
@@ -913,33 +918,34 @@
    {"month": "2024-09", "value": -0.481122, "break": false},
    {"month": "2024-10", "value": -6.04041, "break": false},
    {"month": "2024-11", "value": -3.311486, "break": false},
-   {"month": "2024-12", "value": -2.775469, "break": false},
+   {"month": "2024-12", "value": -2.86373, "break": false},
    {"month": "2025-01", "value": -14.078387, "break": false},
-   {"month": "2025-02", "value": -25.328065, "break": false},
+   {"month": "2025-02", "value": -25.360276, "break": false},
    {"month": "2025-03", "value": -8.703208, "break": false},
    {"month": "2025-04", "value": -2.424816, "break": false},
    {"month": "2025-05", "value": -12.890056, "break": false},
    {"month": "2025-06", "value": -8.910148, "break": false},
    {"month": "2025-07", "value": -1.35588, "break": false},
-   {"month": "2025-08", "value": -11.455243, "break": false},
+   {"month": "2025-08", "value": -11.500967, "break": false},
    {"month": "2025-09", "value": -0.948074, "break": false},
    {"month": "2025-10", "value": -5.302653, "break": false},
    {"month": "2025-11", "value": -6.775027, "break": false},
    {"month": "2025-12", "value": -8.079954, "break": false},
    {"month": "2026-01", "value": 0.419054, "break": false},
-   {"month": "2026-02", "value": -1.003407, "break": false},
+   {"month": "2026-02", "value": -0.93867, "break": false},
    {"month": "2026-03", "value": -4.393242, "break": false},
    {"month": "2026-04", "value": 0.756243, "break": false},
    {"month": "2026-05", "value": 7.76706, "break": false},
    {"month": "2026-06", "value": 7.34615, "break": false},
    {"month": "2026-07", "value": -2.301471, "break": false},
-   {"month": "2026-08", "value": 1.834498, "break": false},
-   {"month": "2026-09", "value": -7.014268, "break": false},
-   {"month": "2026-10", "value": 7.2004, "break": false}
+   {"month": "2026-08", "value": 1.880223, "break": false},
+   {"month": "2026-09", "value": -6.83278, "break": false},
+   {"month": "2026-10", "value": 7.587879, "break": false},
+   {"month": "2026-11", "value": 7.209264, "break": false}
   ],
   "latest_yearly_change": {
-   "month": "2026-10",
-   "value": 7.2004,
+   "month": "2026-11",
+   "value": 7.209264,
    "break": false,
    "direction": "worse"
   },
@@ -947,7 +953,7 @@
    "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-    {"id": "history", "passes": true, "measured": 14.2, "required": 5, "rule": "5 or more years of history."},
+    {"id": "history", "passes": true, "measured": 14.3, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
     {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -957,7 +963,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

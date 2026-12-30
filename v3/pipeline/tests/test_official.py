@@ -186,20 +186,138 @@ def test_baseline_cities_carry_a_population_for_the_globe():
     assert "GeoNames" in doc["population_source"]
 
 
-def test_refetched_study_series_equal_the_study_where_both_have_a_value():
+def test_refetched_study_series_are_used_only_where_they_match_the_study():
+    """An open copy replaces the study's values only where it holds the same values over the
+    periods both have (publisher revisions apart). The monthly refresh changes the snapshots,
+    so this checks the rule on whatever is stored, not one month's counts."""
     from och_pipeline.official import study_refetch
     from och_pipeline.study import load
 
-    got = {}
     for sid in study_refetch.cfg()["series"]:
-        c = study_refetch.comparison(sid, load.series_rows(sid))
-        assert c["compared"] and not c["different"], sid
-        got[sid] = (c["compared"], len(c["only_in_refetch"]), len(c["only_in_study"]))
-    assert got == {
-        "nyc_economy_main": (608, 1, 0),  # BLS adds October 2026
-        "hk_safety_main": (12, 0, 13),  # DATA.GOV.HK has 2013 to 2024
-        "hk_safety_backup": (12, 0, 13),
-        "hk_education_main": (9, 0, 5),  # DATA.GOV.HK has 2017 to 2025
+        rows = load.series_rows(sid)
+        c = study_refetch.comparison(sid, rows)
+        assert study_refetch.active(sid) == bool(c["settled"] and not c["different"]), sid
+        if not study_refetch.active(sid):
+            continue
+        out = {r["period"]: r for r in study_refetch.rows(sid, rows)}
+        live = study_refetch.values(sid)
+        start = study_refetch.cfg()["series"][sid].get("from") or ""
+        for period, v in live.items():
+            if period >= start:
+                assert out[period]["value"] == v["value"], (sid, period)
+        # the study's own periods stay where the copy has none, unless the study's source
+        # does not let them be shown (then only the copy's periods are)
+        if study_refetch._study_shown(sid):
+            assert set(out) >= {r["period"] for r in rows}, sid
+        else:
+            assert set(out) == {p for p in live if p >= start}, sid
+
+
+def _with_copy(monkeypatch, spec, live):
+    from och_pipeline.official import study_refetch
+
+    monkeypatch.setattr(study_refetch, "cfg", lambda: {"series": {"x": spec}})
+    monkeypatch.setattr(
+        study_refetch,
+        "values",
+        lambda sid: {p: {"value": v, "provisional": False} for p, v in live},
+    )
+    return study_refetch
+
+
+def _study(values, provisional=()):
+    return [
+        {"period": p, "value": v, "provisional": int(p in provisional), "component": ""}
+        for p, v in values
+    ]
+
+
+def test_a_changed_settled_value_means_a_different_measure(monkeypatch):
+    S = _with_copy(monkeypatch, {"kind": "fred"}, [("2026-01", 1.0), ("2026-02", 2.5)])
+    c = S.comparison("x", _study([("2026-01", 1.0), ("2026-02", 2.0)]))
+    assert c["different"] == ["2026-02"] and not S.matches("x", _study([("2026-01", 1.0)] * 0))
+    assert not S.matches("x", _study([("2026-01", 1.0), ("2026-02", 2.0)]))
+
+
+def test_revisions_are_allowed_only_where_the_publisher_revises(monkeypatch):
+    study = _study([("2026-01", 1.0), ("2026-02", 2.0), ("2026-03", 3.0)])
+    live = [("2026-01", 1.0), ("2026-02", 2.0), ("2026-03", 3.3), ("2026-04", 4.0)]
+    S = _with_copy(monkeypatch, {"kind": "fred", "revises_months": 1}, live)
+    c = S.comparison("x", study)
+    assert (c["revised"], c["different"], c["only_in_refetch"]) == (["2026-03"], [], ["2026-04"])
+    # an older month changing is still a difference
+    live[1] = ("2026-02", 2.2)
+    assert S.comparison("x", study)["different"] == ["2026-02"]
+    # a month the study marked provisional may change
+    study = _study([("2026-01", 1.0), ("2026-02", 2.0), ("2026-03", 3.0)], provisional={"2026-02"})
+    assert S.comparison("x", study)["different"] == []
+
+
+def test_tolerance_allows_small_amendments_only(monkeypatch):
+    study = _study([("2026-01", 1000.0), ("2026-02", 1000.0)])
+    S = _with_copy(
+        monkeypatch,
+        {"kind": "fred", "tolerance": 0.005},
+        [("2026-01", 1004.0), ("2026-02", 1006.0)],
+    )
+    c = S.comparison("x", study)
+    assert (c["revised"], c["different"]) == (["2026-01"], ["2026-02"])
+
+
+def test_periods_before_from_are_the_studys_and_not_compared(monkeypatch):
+    study = _study([("2024-01", 9.0), ("2025-01", 1.0)])
+    S = _with_copy(
+        monkeypatch, {"kind": "fred", "from": "2025-01"}, [("2024-01", 5.0), ("2025-01", 1.0)]
+    )
+    c = S.comparison("x", study)
+    assert (c["compared"], c["different"], c["only_in_study"]) == (1, [], [])
+
+
+def test_chp_index_takes_the_first_link_for_each_year(monkeypatch):
+    """The index lists each year's page first; later links with a year as text are other
+    diseases' pages (the study's downloader kept the first)."""
+    from och_pipeline.official import study_live
+
+    html = (
+        b'<a href="/en/statistics/data/10/26/43/7120.html">2026</a>'
+        b'<a href="/en/statistics/data/10/26/43/7123.html">2026</a>'
+    )
+    monkeypatch.setattr(study_live.snapshot, "has", lambda a, k: True)
+    monkeypatch.setattr(study_live.snapshot, "read", lambda a, k: html)
+    assert study_live._chp_years("x") == {2026: "/en/statistics/data/10/26/43/7120.html"}
+    assert study_live.html_rows(b"<tr><td>Total</td><td>1,2</td></tr>") == [["Total", "1,2"]]
+
+
+def test_mhclg_quarter_files_prefer_the_revised_edition():
+    from och_pipeline.official import study_live
+
+    a = "https://assets.publishing.service.gov.uk/media/"
+    body = (
+        f'<a href="{a}1/old.ods">Detailed local authority level tables: January to March 2026</a>'
+        f'<a href="{a}2/rev.ods">Detailed local authority level tables: January to March 2026'
+        f' (revised)</a><a href="{a}3/acc.ods">Detailed local authority level tables: April to June'
+        f" 2026 - Accessible</a>"
+    )
+    page = json.dumps({"details": {"body": body}}).encode()
+    assert study_live.ta_quarter_files(page) == {"2026-Q1": f"{a}2/rev.ods"}
+
+
+def test_fred_answer_with_other_columns_is_refused(monkeypatch):
+    from och_pipeline.official import study_live
+
+    monkeypatch.setattr(study_live.snapshot, "has", lambda a, k: True)
+    monkeypatch.setattr(
+        study_live.snapshot, "read", lambda a, k: b"observation_date,OTHER\n2026-01-01,1\n"
+    )
+    with pytest.raises(ValueError):
+        study_live.fred_values("x", {"fred_series": "CUURA101SA0L2"})
+    monkeypatch.setattr(
+        study_live.snapshot,
+        "read",
+        lambda a, k: b"observation_date,S\n2026-01-01,1.5\n2026-02-01,.\n2026-03-01,\n",
+    )
+    assert study_live.fred_values("x", {"fred_series": "S"}) == {
+        "2026-01": {"value": 1.5, "provisional": False}
     }
 
 

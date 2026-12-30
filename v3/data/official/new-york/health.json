@@ -36,8 +36,8 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "US Centers for Disease Control and Prevention",
-  "links": ["https://data.cdc.gov/resource/r8kw-7aab.json"],
+  "publisher": "US Centers for Disease Control and Prevention, National Center for Health Statistics",
+  "links": ["https://data.cdc.gov/d/r8kw-7aab", "https://data.cdc.gov/resource/r8kw-7aab.json?%24where=state%3D%27New+York+City%27+AND+%60group%60%3D%27By+Month%27&%24order=start_date&%24limit=50000"],
   "license": {
    "name": "Public domain (work of the US federal government, 17 U.S.C. section 105)",
    "url": "https://www.copyright.gov/title17/92chap1.html#105",
@@ -45,20 +45,21 @@
    "conditions": "Credit the agency.",
    "checked": "2026-12-07"
   },
-  "license_note": "CDC data on data.cdc.gov.",
-  "retrieved_between": ["2026-11-17", "2026-11-18"],
+  "license_note": "Fetched again from data.cdc.gov, the NCHS provisional death counts the study read.",
+  "retrieved_between": ["2026-12-30", "2026-12-30"],
   "fallback_used": "CDC WONDER needs a data-use agreement form, which this run may not accept. The open CDC file that lists New York City by month starts in January 2020 and counts deaths by place of occurrence, not residence.",
   "attribution": null
  },
  "revisions": [
-  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+  {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+  {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 78 of 82 months equal the study's values; 4 months the publisher has since revised (2026-06, 2026-07, 2026-09, 2026-10); 1 month added."}
  ],
  "breaks": [],
  "release_lag_months": 2.0,
  "history_years": 6.8,
  "freshness": {
-  "last_period_end": "2026-10-31",
-  "expected_next_by": "2027-01-31",
+  "last_period_end": "2026-11-30",
+  "expected_next_by": "2027-02-28",
   "as_of": "2026-12-07",
   "stale": false
  },
@@ -143,32 +144,33 @@
     {"period": "2026-02", "period_end": "2026-02-28", "value": 4711.0, "provisional": false, "break": false},
     {"period": "2026-03", "period_end": "2026-03-31", "value": 4660.0, "provisional": false, "break": false},
     {"period": "2026-04", "period_end": "2026-04-30", "value": 4381.0, "provisional": false, "break": false},
-    {"period": "2026-05", "period_end": "2026-05-31", "value": 4562.0, "provisional": true, "break": false},
-    {"period": "2026-06", "period_end": "2026-06-30", "value": 4238.0, "provisional": true, "break": false},
-    {"period": "2026-07", "period_end": "2026-07-31", "value": 4378.0, "provisional": true, "break": false},
+    {"period": "2026-05", "period_end": "2026-05-31", "value": 4562.0, "provisional": false, "break": false},
+    {"period": "2026-06", "period_end": "2026-06-30", "value": 4237.0, "provisional": true, "break": false},
+    {"period": "2026-07", "period_end": "2026-07-31", "value": 4381.0, "provisional": true, "break": false},
     {"period": "2026-08", "period_end": "2026-08-31", "value": 4282.0, "provisional": true, "break": false},
-    {"period": "2026-09", "period_end": "2026-09-30", "value": 4234.0, "provisional": true, "break": false},
-    {"period": "2026-10", "period_end": "2026-10-31", "value": 4565.0, "provisional": true, "break": false}
+    {"period": "2026-09", "period_end": "2026-09-30", "value": 4236.0, "provisional": true, "break": false},
+    {"period": "2026-10", "period_end": "2026-10-31", "value": 4715.0, "provisional": true, "break": false},
+    {"period": "2026-11", "period_end": "2026-11-30", "value": 4622.0, "provisional": true, "break": false}
    ],
    "facts": {
     "latest": {
-     "period": "2026-10",
-     "value": 4565.0
+     "period": "2026-11",
+     "value": 4622.0
     },
     "year_ago": {
-     "period": "2025-10",
-     "value": 4385.0
+     "period": "2025-11",
+     "value": 4493.0
     },
     "five_years_ago": {
-     "period": "2021-10",
-     "value": 4907.0
+     "period": "2021-11",
+     "value": 4937.0
     },
-    "change_1y": 180.0,
-    "change_1y_pct": 4.104903,
-    "change_5y": -342.0,
-    "change_5y_pct": -6.969635,
-    "rate_12m": 4.104903,
-    "rate_12m_year_ago": -5.148172,
+    "change_1y": 129.0,
+    "change_1y_pct": 2.871133,
+    "change_5y": -315.0,
+    "change_5y_pct": -6.380393,
+    "rate_12m": 2.871133,
+    "rate_12m_year_ago": 0.469589,
     "highest": {
      "period": "2020-04",
      "value": 24015.0
@@ -181,7 +183,7 @@
      "period": "2020-01",
      "value": 5104.0
     },
-    "n_values": 82
+    "n_values": 83
    }
   }
  ],
@@ -251,15 +253,16 @@
   {"month": "2026-03", "value": -1.912917, "break": false},
   {"month": "2026-04", "value": -1.472781, "break": false},
   {"month": "2026-05", "value": 4.850524, "break": false},
-  {"month": "2026-06", "value": -2.585447, "break": false},
-  {"month": "2026-07", "value": 1.54221, "break": false},
+  {"month": "2026-06", "value": -2.609046, "break": false},
+  {"month": "2026-07", "value": 1.610711, "break": false},
   {"month": "2026-08", "value": -1.988505, "break": false},
-  {"month": "2026-09", "value": 1.283593, "break": false},
-  {"month": "2026-10", "value": 4.022889, "break": false}
+  {"month": "2026-09", "value": 1.330818, "break": false},
+  {"month": "2026-10", "value": 7.255929, "break": false},
+  {"month": "2026-11", "value": 2.830688, "break": false}
  ],
  "latest_yearly_change": {
-  "month": "2026-10",
-  "value": 4.022889,
+  "month": "2026-11",
+  "value": 2.830688,
   "break": false,
   "direction": "worse"
  },
@@ -284,8 +287,8 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "US Centers for Disease Control and Prevention",
-   "links": ["https://data.cdc.gov/resource/xkb8-kh2a.json"],
+   "publisher": "US Centers for Disease Control and Prevention, National Center for Health Statistics",
+   "links": ["https://data.cdc.gov/d/xkb8-kh2a", "https://data.cdc.gov/resource/xkb8-kh2a.json?%24where=state%3D%27YC%27+AND+indicator%3D%27Number+of+Drug+Overdose+Deaths%27&%24order=year%2Cmonth&%24limit=50000"],
    "license": {
     "name": "Public domain (work of the US federal government, 17 U.S.C. section 105)",
     "url": "https://www.copyright.gov/title17/92chap1.html#105",
@@ -293,20 +296,21 @@
     "conditions": "Credit the agency.",
     "checked": "2026-12-07"
    },
-   "license_note": "CDC data on data.cdc.gov.",
-   "retrieved_between": ["2026-11-17", "2026-11-18"],
+   "license_note": "Fetched again from data.cdc.gov, the VSRR overdose death counts the study read.",
+   "retrieved_between": ["2026-12-30", "2026-12-30"],
    "fallback_used": null,
    "attribution": null
   },
   "revisions": [
-   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."}
+   {"retrieved_between": ["2026-11-17", "2026-11-18"], "note": "First retrieval, by the study. No later revision has been compared."},
+   {"retrieved_between": ["2026-12-30", "2026-12-30"], "note": "Refetched from an open copy. 132 of 138 months equal the study's values; 6 months the publisher has since revised (2026-01, 2026-02, 2026-03, 2026-04, 2026-05, 2026-06); 1 month added."}
   ],
   "breaks": [],
   "release_lag_months": 5.0,
-  "history_years": 11.4,
+  "history_years": 11.5,
   "freshness": {
-   "last_period_end": "2026-06-30",
-   "expected_next_by": "2026-12-31",
+   "last_period_end": "2026-07-31",
+   "expected_next_by": "2027-01-31",
    "as_of": "2026-12-07",
    "stale": false
   },
@@ -447,32 +451,33 @@
      {"period": "2025-10", "period_end": "2025-10-31", "value": 1957.0, "provisional": false, "break": false},
      {"period": "2025-11", "period_end": "2025-11-30", "value": 1941.0, "provisional": false, "break": false},
      {"period": "2025-12", "period_end": "2025-12-31", "value": 1963.0, "provisional": false, "break": false},
-     {"period": "2026-01", "period_end": "2026-01-31", "value": 1942.0, "provisional": true, "break": false},
-     {"period": "2026-02", "period_end": "2026-02-28", "value": 1918.0, "provisional": true, "break": false},
-     {"period": "2026-03", "period_end": "2026-03-31", "value": 1887.0, "provisional": true, "break": false},
-     {"period": "2026-04", "period_end": "2026-04-30", "value": 1856.0, "provisional": true, "break": false},
-     {"period": "2026-05", "period_end": "2026-05-31", "value": 1824.0, "provisional": true, "break": false},
-     {"period": "2026-06", "period_end": "2026-06-30", "value": 1777.0, "provisional": true, "break": false}
+     {"period": "2026-01", "period_end": "2026-01-31", "value": 1944.0, "provisional": true, "break": false},
+     {"period": "2026-02", "period_end": "2026-02-28", "value": 1920.0, "provisional": true, "break": false},
+     {"period": "2026-03", "period_end": "2026-03-31", "value": 1890.0, "provisional": true, "break": false},
+     {"period": "2026-04", "period_end": "2026-04-30", "value": 1860.0, "provisional": true, "break": false},
+     {"period": "2026-05", "period_end": "2026-05-31", "value": 1835.0, "provisional": true, "break": false},
+     {"period": "2026-06", "period_end": "2026-06-30", "value": 1800.0, "provisional": true, "break": false},
+     {"period": "2026-07", "period_end": "2026-07-31", "value": 1756.0, "provisional": true, "break": false}
     ],
     "facts": {
      "latest": {
-      "period": "2026-06",
-      "value": 1777.0
+      "period": "2026-07",
+      "value": 1756.0
      },
      "year_ago": {
-      "period": "2025-06",
-      "value": 1991.0
+      "period": "2025-07",
+      "value": 2000.0
      },
      "five_years_ago": {
-      "period": "2021-06",
-      "value": 2448.0
+      "period": "2021-07",
+      "value": 2476.0
      },
-     "change_1y": -214.0,
-     "change_1y_pct": -10.748368,
-     "change_5y": -671.0,
-     "change_5y_pct": -27.410131,
-     "rate_12m": -10.748368,
-     "rate_12m_year_ago": -29.271758,
+     "change_1y": -244.0,
+     "change_1y_pct": -12.2,
+     "change_5y": -720.0,
+     "change_5y_pct": -29.07916,
+     "rate_12m": -12.2,
+     "rate_12m_year_ago": -26.035503,
      "highest": {
       "period": "2023-08",
       "value": 3269.0
@@ -485,7 +490,7 @@
       "period": "2015-01",
       "value": 794.0
      },
-     "n_values": 138
+     "n_values": 139
     }
    }
   ],
@@ -610,16 +615,17 @@
    {"month": "2025-10", "value": -21.359375, "break": false},
    {"month": "2025-11", "value": -20.01085, "break": false},
    {"month": "2025-12", "value": -13.82325, "break": false},
-   {"month": "2026-01", "value": -12.655552, "break": false},
-   {"month": "2026-02", "value": -10.765194, "break": false},
-   {"month": "2026-03", "value": -10.408785, "break": false},
-   {"month": "2026-04", "value": -9.844007, "break": false},
-   {"month": "2026-05", "value": -9.660519, "break": false},
-   {"month": "2026-06", "value": -11.371048, "break": false}
+   {"month": "2026-01", "value": -12.552619, "break": false},
+   {"month": "2026-02", "value": -10.660974, "break": false},
+   {"month": "2026-03", "value": -10.249928, "break": false},
+   {"month": "2026-04", "value": -9.628722, "break": false},
+   {"month": "2026-05", "value": -9.05926, "break": false},
+   {"month": "2026-06", "value": -10.085036, "break": false},
+   {"month": "2026-07", "value": -13.010869, "break": false}
   ],
   "latest_yearly_change": {
-   "month": "2026-06",
-   "value": -11.371048,
+   "month": "2026-07",
+   "value": -13.010869,
    "break": false,
    "direction": "better"
   },
@@ -627,7 +633,7 @@
    "passes": true,
    "checks": [
     {"id": "has_values", "passes": true, "measured": true, "required": true, "rule": "The series has values."},
-    {"id": "history", "passes": true, "measured": 11.4, "required": 5, "rule": "5 or more years of history."},
+    {"id": "history", "passes": true, "measured": 11.5, "required": 5, "rule": "5 or more years of history."},
     {"id": "fresh", "passes": true, "measured": true, "required": true, "rule": "Updated within its expected lag."},
     {"id": "source", "passes": true, "measured": true, "required": true, "rule": "A source link is recorded."},
     {"id": "license", "passes": true, "measured": true, "required": true, "rule": "A license is recorded that lets a free, non-commercial site show the figures."},
@@ -637,7 +643,7 @@
  },
  "provenance": {
   "basis": "study",
-  "note": "Built from the published data of the fall 2026 study Measuring What Matters. No new data were pulled and no model was called.",
-  "inputs": ["official_series.csv", "official_series_meta.json"]
+  "note": "Built from the published data of the fall 2026 study Measuring What Matters, except the values of the main series and the backup series, which were fetched again from the publisher (each series' source.retrieved_between says when). No model was called.",
+  "inputs": ["official_series.csv", "official_series_meta.json", "pipeline/inputs/official/study_refetch/"]
  }
 }

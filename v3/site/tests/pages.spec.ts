@@ -2297,9 +2297,16 @@ test.describe('rounding', () => {
     expect(formatNumber(0.00012345, 2)).toBe('0.00');
   });
 
-  test("New York's unemployment, twelve months summing to 64.2, reads 5.4", async ({ page }) => {
+  test("New York's unemployment answer prints its 12-month average rounded from the data", async ({ page }) => {
+    // The monthly refresh adds months, so the figure is read from the data file, not pinned.
+    // (The half-way case, twelve rates summing to 64.2, is pinned in the test above.)
+    const doc = JSON.parse(readFileSync(new URL('../../data/official/new-york/economy.json', import.meta.url), 'utf8'));
+    const values: number[] = doc.components[0].values.slice(-12).map((v: { value: number }) => v.value);
+    const mean = values.reduce((a, b) => a + b, 0) / values.length;
     await page.goto('/new-york/is-unemployment-going-up/');
-    expect(await text(page, '.qa')).toMatch(/^Yes\. 5\.4% /);
+    const shown = page.locator('.qa data').first();
+    expect(Number(await shown.getAttribute('value'))).toBeCloseTo(mean, 9);
+    expect(await text(page, '.qa')).toContain(`${formatNumber(mean, 1)}%`);
   });
 });
 

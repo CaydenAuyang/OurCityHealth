@@ -103,7 +103,11 @@ def test_every_official_value_is_the_studys(built):
                 if refetched:  # an open copy replaced the study's values (Thread 4)
                     c = study_refetch.comparison(sid, rows)
                     assert not c["different"], sid
-                    n += c["equal"] + len(c["only_in_study"])
+                    start = study_refetch.cfg()["series"][sid].get("from") or ""
+                    before = sum(1 for r in rows if r["period"] < start)
+                    # equal, revised by the publisher, held only by the study, or older than
+                    # the copy's ``from``: every study value is accounted for
+                    n += c["equal"] + len(c["revised"]) + len(c["only_in_study"]) + before
                     rows = study_refetch.rows(sid, rows)
                 got = [
                     (
@@ -127,13 +131,14 @@ def test_every_official_value_is_the_studys(built):
                 n += len(got)
                 assert block["source"]["links"] == meta["source_urls"]
     # the study's count of official values, main and backup: every one is in v3/data, or is
-    # equal to the open copy that replaced it, or (refetched series) is older than that copy
+    # equal to the open copy that replaced it (or revised by its publisher), or (refetched
+    # series) is older than that copy or its ``from``
     assert n == RP.counts_block()["official_values"] == 11948
 
 
 def test_official_yearly_changes_are_the_studys(built):
     """Where the study published a matched change, the data file holds the same change."""
-    checked = 0
+    checked = revised = 0
     for r in load.yearly_changes():
         if r["source"] != "search":
             continue
@@ -141,10 +146,24 @@ def test_official_yearly_changes_are_the_studys(built):
         d = doc(built, f"official/{cid}/{r['category']}.json")
         ch = {x["month"]: x for x in d["yearly_change"]}
         month = f"{r['t'] // 12:04d}-{r['t'] % 12 + 1:02d}"
+        if _publisher_revised(d, f"{r['city']}_{r['category']}_main", r["t"]):
+            revised += 1  # the open copy's publisher has since revised a value behind it
+            continue
         assert math.isclose(ch[month]["value"], r["o_raw"], abs_tol=5e-7), (cid, r["category"])
         assert ch[month]["break"] == r["brk_official"]
         checked += 1
-    assert checked == 3980
+    assert checked + revised == 3980 and revised <= 100, (checked, revised)
+
+
+def _publisher_revised(d: dict, sid: str, t: int) -> bool:
+    """A value at month t, or 12 months before, differs from the study's because the open copy
+    that replaced it holds a publisher's revision (study_refetch.comparison lists it)."""
+    if not study_refetch.active(sid):
+        return False
+    rows = load.series_rows(sid)
+    c = study_refetch.comparison(sid, rows)
+    ends = {r["end"] for r in rows if r["period"] in set(c["revised"])}
+    return any(e in ends for e in range(t - 12, t + 1))
 
 
 def _news_inputs():

@@ -44,6 +44,17 @@ def now_utc() -> str:
     return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _without(text: str, *sent: dict[str, str] | None) -> str:
+    """``text`` with every key that was sent taken out, as sent and percent-encoded."""
+    for keys in sent:
+        for v in (keys or {}).values():
+            v = v.strip()
+            if v:
+                for form in (v, urllib.parse.quote(v, safe=""), urllib.parse.quote_plus(v)):
+                    text = text.replace(form, "***")
+    return text
+
+
 def fetch(
     adapter: str,
     key: str,
@@ -53,6 +64,7 @@ def fetch(
     accept=None,
     secret_query: dict[str, str] | None = None,
     secret_json: dict[str, str] | None = None,
+    reduce=None,
     **kw,
 ) -> bool:
     """Download ``url`` and store it as ``key``. Returns True on HTTP 200.
@@ -62,6 +74,9 @@ def fetch(
     "limit reached" with status 200). ``secret_query`` (added to the URL) and ``secret_json``
     (merged into a JSON body) carry API keys: they are sent but never recorded, so
     SNAPSHOTS.json holds the URL and body without them. Empty values are left out.
+    ``reduce``, if given, turns a large download into the part the build reads (the London
+    rows of a 19 MB ONS workbook) before it is stored; the hash and size of the whole download
+    are recorded beside the stored part's.
     """
     # A key is sent without the white space it may have been stored with (a secret set from a
     # file ends in a line break), so what is sent is what is searched for below.
@@ -74,6 +89,11 @@ def fetch(
     if secret_json and any(secret_json.values()) and data is not None:
         body = json.loads(data) | {k: v for k, v in secret_json.items() if v}
         send_data = json.dumps(body).encode()
+    # The key names a file in the adapter's folder. Some keys carry words of a publisher's
+    # answer (a version's timestamp), so a key that would name a file anywhere else is refused
+    # before anything is asked or written.
+    if not key or key in (".", "..") or "/" in key or "\\" in key or key != Path(key).name:
+        raise ValueError(f"a snapshot is stored under a plain file name, not {key[:80]!r}")
     r = http.get(send_url, data=send_data, **kw)
     secrets = [v for v in [*secret_query.values(), *secret_json.values()] if v]
     err = http.without_keys(r.error, secrets) if r.error else r.error
@@ -92,12 +112,27 @@ def fetch(
         "status": r.status,
         "error": r.error,
     }
+    if r.status == 200 and reduce is not None:
+        try:
+            whole = {
+                "download_sha256": hashlib.sha256(r.body).hexdigest(),
+                "download_bytes": len(r.body),
+            }
+            r = http.Response(**{**r.__dict__, "body": reduce(r.body)})
+            entry |= whole
+        except Exception as e:  # noqa: BLE001  (an unreadable download counts as failed)
+            # The reason can repeat words of the answer, and an answer can repeat a key it was
+            # sent (the BLS's refusals do), so a sent key is taken out of the reason as well.
+            why = _without(f"unreadable: {e}", secret_query, secret_json)
+            r = http.Response(**{**r.__dict__, "status": 0, "error": why})
+            entry |= {"status": 0, "error": why}  # the record says why, not "200, no error"
     if r.status == 200:
         path = folder(adapter) / f"{key}.gz"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(gzip.compress(r.body, mtime=0))
         entry |= {"sha256": hashlib.sha256(r.body).hexdigest(), "bytes": len(r.body)}
         idx[key] = entry
+        read.cache_clear()  # what is read next is what was just stored, not what was read before
     else:
         old = idx.get(key, {})
         idx[key] = {**old, "last_failure": entry}
