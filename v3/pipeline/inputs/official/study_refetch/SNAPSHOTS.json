@@ -188,6 +188,33 @@
    "error": "HTTP 404"
   }
  },
+ "nyc_cost_of_living_backup_2017-2026.json": {
+  "last_failure": {
+   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+   "post": "{\"seriesid\": [\"CUURA101SAF1\"], \"startyear\": \"2017\", \"endyear\": \"2026\"}",
+   "retrieved_utc": "2026-12-30T06:20:31Z",
+   "status": 0,
+   "error": "answer rejected: {\"status\":\"REQUEST_NOT_PROCESSED\",\"responseTime\":0,\"message\":[\"Request could not be serviced, as the daily threshold for total number of requests allocated to the user with registration key  has been "
+  }
+ },
+ "nyc_cost_of_living_main_2017-2026.json": {
+  "last_failure": {
+   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+   "post": "{\"seriesid\": [\"CUURA101SA0L2\"], \"startyear\": \"2017\", \"endyear\": \"2026\"}",
+   "retrieved_utc": "2026-12-30T06:20:31Z",
+   "status": 0,
+   "error": "answer rejected: {\"status\":\"REQUEST_NOT_PROCESSED\",\"responseTime\":0,\"message\":[\"Request could not be serviced, as the daily threshold for total number of requests allocated to the user with registration key  has been "
+  }
+ },
+ "nyc_economy_backup_2017-2026.json": {
+  "last_failure": {
+   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+   "post": "{\"seriesid\": [\"SMS36935610000000001\"], \"startyear\": \"2017\", \"endyear\": \"2026\"}",
+   "retrieved_utc": "2026-12-30T06:20:32Z",
+   "status": 0,
+   "error": "answer rejected: {\"status\":\"REQUEST_NOT_PROCESSED\",\"responseTime\":0,\"message\":[\"Request could not be serviced, as the daily threshold for total number of requests allocated to the user with registration key  has been "
+  }
+ },
  "nyc_economy_main_1976-1985.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
   "post": "{\"seriesid\": [\"LASCT365100000000003\"], \"startyear\": \"1976\", \"endyear\": \"1985\"}",
@@ -241,5 +268,86 @@
   "error": null,
   "sha256": "f7957cef0b528f3ba2af5d09c1bae4f2b3b3a0ff5881e2c921610faf196be669",
   "bytes": 1018
+ },
+ "nyc_health_backup.q0.json": {
+  "url": "https://data.cdc.gov/resource/xkb8-kh2a.json?%24where=state%3D%27YC%27+AND+indicator%3D%27Number+of+Drug+Overdose+Deaths%27&%24order=year%2Cmonth&%24limit=50000",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:19:29Z",
+  "status": 200,
+  "error": null,
+  "sha256": "bab1eb5add8b63258de3b7f629d88047656fd4e5ca4439b5a080ca192e8bb3c7",
+  "bytes": 51224
+ },
+ "nyc_health_main.q0.json": {
+  "url": "https://data.cdc.gov/resource/r8kw-7aab.json?%24where=state%3D%27New+York+City%27+AND+%60group%60%3D%27By+Month%27&%24order=start_date&%24limit=50000",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:19:29Z",
+  "status": 200,
+  "error": null,
+  "sha256": "08aa4aca88b1f1e597f7b28fffcee5123c9c6648af57637d410ee9099c59d455",
+  "bytes": 39205
+ },
+ "nyc_housing_backup_2017-2026.json": {
+  "last_failure": {
+   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+   "post": "{\"seriesid\": [\"CUURA101SEHA\"], \"startyear\": \"2017\", \"endyear\": \"2026\"}",
+   "retrieved_utc": "2026-12-30T06:20:31Z",
+   "status": 0,
+   "error": "answer rejected: {\"status\":\"REQUEST_NOT_PROCESSED\",\"responseTime\":0,\"message\":[\"Request could not be serviced, as the daily threshold for total number of requests allocated to the user with registration key  has been "
+  }
+ },
+ "nyc_housing_main.q0.json": {
+  "url": "https://data.cityofnewyork.us/resource/k46n-sa2m.json?%24select=date_trunc_ym%28date_of_census%29+as+month%2Cavg%28total_individuals_in_shelter%29+as+avg_individuals%2Ccount%28distinct+date_of_census%29+as+n_days&%24group=month&%24order=month&%24limit=50000",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:19:12Z",
+  "status": 200,
+  "error": null,
+  "sha256": "250bbbf55b054a585f5e37c424c1127a4c70bb376b5d93d33ba4f1de121782dd",
+  "bytes": 6301
+ },
+ "nyc_safety_backup.q0.json": {
+  "url": "https://data.cityofnewyork.us/resource/5ucz-vwe8.json?%24select=date_trunc_ym%28occur_date%29+as+month%2Ccount%28distinct+incident_key%29+as+incidents&%24group=month&%24order=month&%24limit=50000",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:19:28Z",
+  "status": 200,
+  "error": null,
+  "sha256": "a417d3814baeeb0042637ccc8570c9eb1bb80c1e34b0857388ecc8f60ec98ef4",
+  "bytes": 13549
+ },
+ "nyc_safety_main.q0.json": {
+  "url": "https://data.cityofnewyork.us/resource/qgea-i56i.json?%24select=date_trunc_ym%28rpt_dt%29+as+month%2Ccount%28%2A%29+as+n&%24where=law_cat_cd%3D%27FELONY%27&%24group=month&%24order=month&%24limit=50000",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:19:27Z",
+  "status": 200,
+  "error": null,
+  "sha256": "2f69299e5439fc4c0cdc281015cec46043d506c634eacf85a7437f8e24695002",
+  "bytes": 11757
+ },
+ "nyc_safety_main.q1.json": {
+  "url": "https://data.cityofnewyork.us/resource/5uac-w243.json?%24select=date_trunc_ym%28rpt_dt%29+as+month%2Ccount%28%2A%29+as+n&%24where=law_cat_cd%3D%27FELONY%27&%24group=month&%24order=month&%24limit=50000",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:19:28Z",
+  "status": 200,
+  "error": null,
+  "sha256": "963305264e6c56aa5eeaee26606f1bb80a37aeab2b9341c99c12189f904287bd",
+  "bytes": 442
+ },
+ "nyc_transport_backup.q0.json": {
+  "url": "https://data.cityofnewyork.us/resource/h9gi-nx95.json?%24select=date_trunc_ym%28crash_date%29+as+month%2Csum%28number_of_persons_injured%29+as+injured%2Csum%28number_of_persons_killed%29+as+killed&%24group=month&%24order=month&%24limit=50000",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:19:16Z",
+  "status": 200,
+  "error": null,
+  "sha256": "fbd68ef4d2aace6cebb73f59638e2f954084b4d62ce1f86a705cac98f12c7056",
+  "bytes": 11830
+ },
+ "nyc_transport_main.q0.json": {
+  "url": "https://data.ny.gov/resource/f6rf-2a3t.json?%24select=month%2Cday_type%2Csum%28num_on_time_trips%29+as+on_time_trips%2Csum%28num_sched_trips%29+as+sched_trips&%24group=month%2Cday_type&%24order=month%2Cday_type&%24limit=50000",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:19:13Z",
+  "status": 200,
+  "error": null,
+  "sha256": "e745bc46ebb85dea45567cbb8f178eb28220ba3f576908a2bf9eb5a3d9b10b91",
+  "bytes": 19546
  }
 }

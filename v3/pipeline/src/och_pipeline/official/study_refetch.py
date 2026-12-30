@@ -10,6 +10,12 @@ rule, breaks) stays the study's. Kinds:
 - ``hkpf_figures``: a count from the Hong Kong Police Force's "Police in Figures / Crimes" JSON,
   found through its DATA.GOV.HK catalogue entry.
 - ``hkdse``: a row of HKEAA's HKDSE results statistics table, one DATA.GOV.HK dataset a year.
+- the kinds in ``study_live`` (live sources the monthly refresh asks, so a study series keeps
+  extending after the study froze it).
+
+``from`` (optional) keeps the study's own values before that period and takes the open copy's
+from it on, for a series the study joined from an older file and the live file. A copy is
+used only where it ``matches()`` the study's values (see ``comparison``).
 """
 
 from __future__ import annotations
@@ -21,7 +27,7 @@ import os
 from functools import cache
 
 from .. import config
-from . import licenses, snapshot
+from . import licenses, snapshot, study_live
 
 ID = "study_refetch"
 
@@ -89,6 +95,8 @@ def fetch() -> int:
                 url = _resource(cat, spec["resource_suffix"])
                 if url is not None:
                     fails += not snapshot.fetch(ID, f"{ds}.{spec['resource_suffix']}", url)
+        elif kind in study_live.KINDS:
+            fails += study_live.KINDS[kind]["fetch"](series_id, spec)
         else:
             raise ValueError(f"unknown refetch kind {kind}")
     return fails
@@ -109,6 +117,8 @@ def keys(series_id: str) -> list[str]:
         return sorted(k for k in idx if k.startswith(f"{series_id}_"))
     if spec["kind"] == "hkpf_figures":
         return sorted(k for k in idx if k.startswith(spec["dataset"]))
+    if spec["kind"] in study_live.KINDS:
+        return [k for k in study_live.KINDS[spec["kind"]]["keys"](series_id, spec) if k in idx]
     stem = spec["dataset"].split("{year}")[0]
     return sorted(k for k in idx if k.startswith(stem))
 
@@ -172,6 +182,8 @@ def values(series_id: str) -> dict[str, dict]:
     """Period -> {value, provisional} from the stored answers, or {} when none are stored."""
     spec = cfg()["series"][series_id]
     kind = spec["kind"]
+    if kind in study_live.KINDS:
+        return dict(sorted(study_live.KINDS[kind]["values"](series_id, spec).items()))
     got = (
         _bls(series_id, spec)
         if kind == "bls"
@@ -182,8 +194,19 @@ def values(series_id: str) -> dict[str, dict]:
     return dict(sorted(got.items()))
 
 
+@cache
 def active(series_id: str) -> bool:
-    return series_id in cfg()["series"] and bool(values(series_id))
+    """The open copy is stored and matches the study where both hold a settled value."""
+    if series_id not in cfg()["series"] or not values(series_id):
+        return False
+    from ..study import load
+
+    return matches(series_id, load.series_rows(series_id))
+
+
+def matches(series_id: str, study_rows: list[dict]) -> bool:
+    c = comparison(series_id, study_rows)
+    return bool(c["compared"]) and not c["different"]
 
 
 def _end(template: dict, period: str) -> tuple[int, str]:
@@ -204,8 +227,11 @@ def rows(series_id: str, study_rows: list[dict]) -> list[dict]:
     """The refetched values as study rows. Break flags are kept for periods the study flagged."""
     template = study_rows[0]
     flags = {r["period"]: (r["break_flag"], r["break_note"]) for r in study_rows}
-    out = []
+    start = cfg()["series"][series_id].get("from")
+    out = [r for r in study_rows if start and r["period"] < start]
     for period, v in values(series_id).items():
+        if start and period < start:
+            continue
         end, end_date = _end(template, period)
         flag, note = flags.get(period, (0, ""))
         out.append(
@@ -224,14 +250,35 @@ def rows(series_id: str, study_rows: list[dict]) -> list[dict]:
 
 
 def comparison(series_id: str, study_rows: list[dict]) -> dict:
-    """How the refetched values compare with the study's, period by period."""
-    new = values(series_id)
-    old = {r["period"]: r["value"] for r in study_rows}
+    """How the refetched values compare with the study's, period by period.
+
+    Periods before ``from`` are the study's own and are not compared. A publisher that revises
+    its newest figures (provisional death counts, amended crash reports) names how many of the
+    study's newest periods it may still revise in ``revises_months``: a change there is a
+    revision (``revised``), not a difference. A publisher that amends old records one by one
+    (police crash reports) names the largest share a settled value may move in ``tolerance``;
+    a change within it is also a revision. Any other change is ``different``, and the copy is
+    not used."""
+    spec = cfg()["series"][series_id]
+    start = spec.get("from")
+    new = {p: v for p, v in values(series_id).items() if not (start and p < start)}
+    old = {r["period"]: r["value"] for r in study_rows if not (start and r["period"] < start)}
     both = sorted(set(new) & set(old))
-    differ = [p for p in both if abs(new[p]["value"] - old[p]) > 1e-9]
+    recent = (
+        set(sorted(old)[-int(spec.get("revises_months", 0)) :])
+        if spec.get("revises_months")
+        else set()
+    )
+    tol = float(spec.get("tolerance", 0))
+    changed = [p for p in both if abs(new[p]["value"] - old[p]) > 1e-9]
+    revised = [
+        p for p in changed if p in recent or abs(new[p]["value"] - old[p]) <= tol * abs(old[p])
+    ]
+    differ = [p for p in changed if p not in revised]
     return {
         "compared": len(both),
-        "equal": len(both) - len(differ),
+        "equal": len(both) - len(changed),
+        "revised": revised,
         "different": differ,
         "only_in_refetch": sorted(set(new) - set(old)),
         "only_in_study": sorted(set(old) - set(new)),
@@ -249,6 +296,8 @@ def _links(series_id: str, spec: dict) -> list[str]:
             f"https://data.gov.hk/en-data/dataset/{ds}",
             _resource(f"{ds}.catalogue.json", ".json"),
         ]
+    if spec["kind"] in study_live.KINDS:
+        return study_live.KINDS[spec["kind"]]["links"](spec)
     years = sorted(values(series_id))
     ds = [spec["dataset"].format(year=y) for y in years]
     return [f"https://data.gov.hk/en-data/dataset/{d}" for d in ds]
@@ -271,6 +320,11 @@ def source(series_id: str, study_rows: list[dict]) -> dict:
     ]
     if c["different"]:
         parts.append(f"{len(c['different'])} differ ({', '.join(c['different'][:6])})")
+    if c.get("revised"):
+        parts.append(
+            f"{_plural(len(c['revised']), unit, unit + 's')} the publisher has since revised "
+            f"({', '.join(c['revised'][:6])})"
+        )
     if c["only_in_refetch"]:
         parts.append(f"{_plural(len(c['only_in_refetch']), unit, unit + 's')} added")
     if c["only_in_study"]:

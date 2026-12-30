@@ -46,3 +46,169 @@ series:
     publisher: "Hong Kong Examinations and Assessment Authority, through DATA.GOV.HK (HKDSE results statistics)"
     attribution: "Source: Hong Kong Examinations and Assessment Authority, the Government of the Hong Kong SAR, and DATA.GOV.HK"
     why: "the copy HKEAA publishes on DATA.GOV.HK; the study's copy came from HKEAA's PDFs, whose notice requires written permission. Years before 2017 are not on DATA.GOV.HK and are left out"
+
+  # --- Live sources for the monthly refresh (2026-12-30). Without one, each study series below
+  # goes past its expected update and hides (3 January to 3 March 2027). Each follows the
+  # study's own construction (measuring-what-matters src/official/*.py) on the live file, and
+  # is used only where it matches the study's values (see study_refetch.comparison).
+  nyc_cost_of_living_main:
+    kind: bls
+    # The study read FRED's copy of this BLS series; BLS publishes it under the same id.
+    bls_series: CUURA101SA0L2
+    first_year: 2017
+    from: "2017-01"
+    license: bls-public-domain
+    publisher: "US Bureau of Labor Statistics, Consumer Price Index"
+    why: "BLS, the publisher of the CPI series the study read through FRED"
+  nyc_cost_of_living_backup:
+    kind: bls
+    bls_series: CUURA101SAF1
+    first_year: 2017
+    from: "2017-01"
+    license: bls-public-domain
+    publisher: "US Bureau of Labor Statistics, Consumer Price Index"
+    why: "BLS, the publisher of the CPI series the study read through FRED"
+  nyc_housing_backup:
+    kind: bls
+    bls_series: CUURA101SEHA
+    first_year: 2017
+    from: "2017-01"
+    license: bls-public-domain
+    publisher: "US Bureau of Labor Statistics, Consumer Price Index"
+    why: "BLS, the publisher of the CPI series the study read through FRED"
+  nyc_economy_backup:
+    kind: bls
+    bls_series: SMS36935610000000001
+    first_year: 2017
+    from: "2017-01"
+    license: bls-public-domain
+    publisher: "US Bureau of Labor Statistics, Current Employment Statistics"
+    why: "BLS, the publisher of the employment series the study read through FRED"
+  nyc_housing_main:
+    kind: socrata
+    reader: dhs
+    domain: data.cityofnewyork.us
+    # The current DHS Daily Report; the study's values before it (the historical file and the
+    # Coalition for the Homeless worksheet) are kept.
+    from: "2021-03"
+    queries:
+      - dataset: k46n-sa2m
+        params:
+          $select: "date_trunc_ym(date_of_census) as month,avg(total_individuals_in_shelter) as avg_individuals,count(distinct date_of_census) as n_days"
+          $group: month
+          $order: month
+          $limit: "50000"
+    license: nyc-open-data-law
+    publisher: "New York City Department of Homeless Services, through NYC Open Data"
+    why: "NYC Open Data, the DHS Daily Report the study read"
+  nyc_transport_main:
+    kind: socrata
+    reader: mta_otp
+    domain: data.ny.gov
+    # The line-level file the study read from 2015. Checked 2026-12-30: from September 2024 on,
+    # all 26 months the live file and the study both hold are equal, but the live file's 2020
+    # to August 2024 months no longer match what the study read (weekday rows are missing for
+    # twelve months, and February 2021 reads 46.7 against 82.9). So the study's own values are
+    # kept to August 2024 and the live file is used from September 2024, where they agree.
+    from: "2024-09"
+    queries:
+      - dataset: f6rf-2a3t
+        params:
+          $select: "month,day_type,sum(num_on_time_trips) as on_time_trips,sum(num_sched_trips) as sched_trips"
+          $group: "month,day_type"
+          $order: "month,day_type"
+          $limit: "50000"
+    license: open-ny-terms
+    publisher: "Metropolitan Transportation Authority, through data.ny.gov"
+    why: "data.ny.gov, the MTA subway terminal on-time file the study read"
+  nyc_transport_backup:
+    kind: socrata
+    reader: collisions
+    domain: data.cityofnewyork.us
+    # The portal says crash reports are amended after the fact. Checked 2026-12-30: four
+    # settled months moved by 1 to 4 people (at most 0.09%), and the two months the study
+    # marked provisional by 8 and 19. A move under 0.5% is a revision.
+    revises_months: 2
+    tolerance: 0.005
+    queries:
+      - dataset: h9gi-nx95
+        params:
+          $select: "date_trunc_ym(crash_date) as month,sum(number_of_persons_injured) as injured,sum(number_of_persons_killed) as killed"
+          $group: month
+          $order: month
+          $limit: "50000"
+    license: nyc-open-data-law
+    publisher: "New York City Police Department, through NYC Open Data"
+    why: "NYC Open Data, the motor vehicle collisions file the study read"
+  nyc_safety_main:
+    kind: socrata
+    reader: nypd_felony
+    domain: data.cityofnewyork.us
+    first: "2006-01"
+    queries:
+      - dataset: qgea-i56i
+        params:
+          $select: "date_trunc_ym(rpt_dt) as month,count(*) as n"
+          $where: "law_cat_cd='FELONY'"
+          $group: month
+          $order: month
+          $limit: "50000"
+      - dataset: 5uac-w243
+        params:
+          $select: "date_trunc_ym(rpt_dt) as month,count(*) as n"
+          $where: "law_cat_cd='FELONY'"
+          $group: month
+          $order: month
+          $limit: "50000"
+    license: nyc-open-data-law
+    publisher: "New York City Police Department, through NYC Open Data"
+    why: "NYC Open Data, the NYPD complaint files the study read"
+  nyc_safety_backup:
+    kind: socrata
+    reader: shootings
+    domain: data.cityofnewyork.us
+    # The study took the archived historic file through its last month (December 2024) and
+    # this file after it, so the live file is used from January 2025.
+    from: "2025-01"
+    queries:
+      - dataset: 5ucz-vwe8
+        params:
+          $select: "date_trunc_ym(occur_date) as month,count(distinct incident_key) as incidents"
+          $group: month
+          $order: month
+          $limit: "50000"
+    license: nyc-open-data-law
+    publisher: "New York City Police Department, through NYC Open Data"
+    why: "NYC Open Data, the NYPD shooting file the study read"
+  nyc_health_main:
+    kind: socrata
+    reader: cdc_deaths
+    domain: data.cdc.gov
+    # Provisional death certificates keep arriving: the study marked the six newest months
+    # provisional (ending less than 180 days before the file date), and CDC revises them.
+    revises_months: 6
+    queries:
+      - dataset: r8kw-7aab
+        params:
+          $where: "state='New York City' AND `group`='By Month'"
+          $order: start_date
+          $limit: "50000"
+    license: us-federal-public-domain
+    publisher: "US Centers for Disease Control and Prevention, National Center for Health Statistics"
+    why: "data.cdc.gov, the NCHS provisional death counts the study read"
+  nyc_health_backup:
+    kind: socrata
+    reader: cdc_overdose
+    domain: data.cdc.gov
+    # CDC marks the newest months underreported while investigations finish; the study marked
+    # its six newest months provisional, and CDC revises them.
+    revises_months: 6
+    queries:
+      - dataset: xkb8-kh2a
+        params:
+          $where: "state='YC' AND indicator='Number of Drug Overdose Deaths'"
+          $order: "year,month"
+          $limit: "50000"
+    license: us-federal-public-domain
+    publisher: "US Centers for Disease Control and Prevention, National Center for Health Statistics"
+    why: "data.cdc.gov, the VSRR overdose death counts the study read"
