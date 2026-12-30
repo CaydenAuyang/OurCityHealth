@@ -49,7 +49,8 @@ CHECKS = {"BLS_API_KEY": _bls, "CENSUS_API_KEY": _census, "DATA_GOV_API_KEY": _d
 def main() -> int:
     bad = 0
     for name, test in CHECKS.items():
-        key = os.environ.get(name, "")
+        # Stripped as every fetch strips it, so the check tests the key the fetch sends.
+        key = os.environ.get(name, "").strip()
         if not key:
             print(f"{name}: not set")
             bad += 1

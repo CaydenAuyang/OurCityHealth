@@ -599,3 +599,20 @@ def test_no_staged_search_fails_the_search_step(tmp_path, monkeypatch):
     monkeypatch.setattr(runner, "sh", lambda *a: (0, ""))
     (tmp_path / "staged").mkdir()
     assert runner.run_search("2027-01-03", tmp_path / "staged")["outcome"] == "failed"
+
+
+def test_a_refused_key_is_named_with_the_answer_the_check_got(monkeypatch):
+    """The issue shows the last lines of the log, and the key check prints first, so the
+    January rehearsal's issue said a key was refused but not what the site answered."""
+    from och_pipeline.refresh import runner
+
+    logs = {
+        "keys": (1, "BLS_API_KEY: works (HTTP 200)\nDATA_GOV_API_KEY: REFUSED (HTTP 429)\n"),
+        "fetch": (0, "us: 0 failed download(s)\n"),
+    }
+    monkeypatch.setattr(runner, "sh", lambda *a: logs[a[-1]])
+    monkeypatch.setattr(runner, "snapshot_hashes", lambda: {})
+    res = runner.run_official()
+    assert res["outcome"] == "failed"
+    assert "refused keys: DATA_GOV_API_KEY (HTTP 429)" in res["summary"]
+    assert "BLS_API_KEY" not in res["summary"]

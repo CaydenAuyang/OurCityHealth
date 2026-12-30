@@ -1981,6 +1981,15 @@ site, `thresholds.yml`, the gap rule or a gate. Write-up: `v3/docs/explore/`.
   on `claude/search-pulls` (cbc58487) with the pipeline's own build. Not committed: the search
   thread owns them and will move them into `v3/data`. Their hashes are in the results file.
 
+
+### Thread 9, part 7: what the January rehearsal in Actions found (2026-12-30)
+
+- **The rehearsal.** The refresh workflow ran from `v3` (3dd2ab5d) on a throwaway branch, dated 2027-01-03, with the real data keys and without news (run 52788075216). The step ran to the end, but its data pull request would not have merged by itself: the official check found one FBI value that no longer matched (Las Vegas, April 2026: 510 stored, 509 at the source), and the pipeline test that every drawn value matches failed on the same value. Three issues opened (official, official-check, tests).
+- **Cause 1, the FBI end month.** The fetch asked the FBI for months up to December of the run's year. The API answers 400 to an end month that has not begun, so from January every crime download failed, the stored figures stayed as they were, and a revision at the source then showed as a mismatch. It now asks up to the month before the run. A test fails on the old request.
+- **Cause 2, the newest ACS year.** From January the adapter asks the Census for the year before the run, which comes out the following September; until then the API answers 404 for the whole year, and each request counted as a failed download, so the official step would fail and keep an issue open every month from January to September. The newest year is now asked about once, keyless, and skipped while the Census says it does not exist. Older years that answer 404 still fail.
+- **Smaller.** The key check strips the key as every fetch does, and an issue names a refused key with the answer the check got (the issue shows the log's last lines, and the key check prints first). The January run said DATA_GOV_API_KEY was refused, while the official check used the same key minutes later and got answers, so the refusal was most likely passing; the next run will say what the site answered.
+- **Left for the official-data work.** Study copies that are not out yet (HKDSE 2026 and 2027 on DATA.GOV.HK) still count as failed downloads each month.
+
 ### 2026-12-10: Coders stop on an empty balance and wait out overloads
 
 Coder C ran out of OpenAI balance at 15,925 of 27,894 items, and the client read the 429 "insufficient_quota" reply as a rate limit and retried without a word. Coder B's Gemini calls returned 503 "high demand" for long stretches and its run ended with failures. Now a reply that says the balance is empty (`insufficient_quota`, `credit_balance`) stops the run with a clear message, and rate limits and overloads (429, 500, 502, 503, 529) are retried with a growing wait (up to six tries per batch; failed items are picked up on the next run). Per-minute and daily quota replies, which can say "exhausted", are not treated as an empty balance.

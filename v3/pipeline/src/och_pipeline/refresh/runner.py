@@ -171,7 +171,10 @@ def run_official() -> dict:
     log = log_k + "\n" + log
     fails = [int(x) for x in re.findall(r"(\d+) failed download", log)]
     changed = snapshot_hashes() != before
-    refused = re.findall(r"^(\w+_KEY): REFUSED", log_k, re.M)
+    # With the answer the check got, so the issue says it even when the log's last lines do not.
+    refused = [
+        f"{k} ({how})" for k, how in re.findall(r"^(\w+_KEY): REFUSED \((.*)\)$", log_k, re.M)
+    ]
     if code != 0 or sum(fails) or refused:
         why = []
         if refused:

@@ -12,7 +12,7 @@ import json
 import os
 from collections import defaultdict
 
-from .. import snapshot
+from .. import http, snapshot
 
 ID = "us"
 
@@ -44,6 +44,11 @@ def fetch(cfg: dict, matches: list[dict], last_year: int) -> int:
     for y in _years(cfg["acs_first_year"], last_year):
         base = cfg["acs_api"].format(year=y)
         group = cfg["acs"]["uninsured"]["group"]
+        # The newest year comes out in September of the year after: until then the Census API
+        # answers 404 for the whole year, which is not a failed download. Asked once, keyless.
+        if y == last_year and http.get(f"{base}/groups/{group}.json", tries=2).status == 404:
+            print(f"  ACS {y}: not published yet, skipped")
+            continue
         if y >= cfg["acs"]["uninsured"]["first_year"]:
             fails += not snapshot.fetch(
                 ID, f"acs_{y}_{group}_labels.json", f"{base}/groups/{group}.json"

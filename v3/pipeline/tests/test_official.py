@@ -333,6 +333,31 @@ def test_fbi_agency_is_the_city_police_or_a_stated_override():
     assert (charlotte["ori"], charlotte["scope"]) == ("NC0600100", "wider")
 
 
+def test_fbi_asks_for_no_month_after_the_one_before_the_run(monkeypatch):
+    """The FBI's API answers 400 to an end month that has not begun ("To year and month date
+    is not valid"). The fetch asked for December of the run's year, so a run on 3 January
+    2027 asked for 12-2027 and every crime series failed to download (rehearsal of the
+    January refresh in Actions, 2026-12-30). It asks up to the month before the run."""
+    from och_pipeline.official.adapters import us_fbi
+
+    asked: list[str] = []
+    monkeypatch.setenv("DATA_GOV_API_KEY", "k")
+    monkeypatch.setattr(
+        us_fbi.snapshot, "fetch", lambda _id, _name, url, **_: asked.append(url) or True
+    )
+    monkeypatch.setattr(us_fbi, "agency_for", lambda *_: {"ori": "NV0020100"})
+    match = {"city": "las-vegas", "kind": "place", "state": "NV"}
+    for as_of, want in [
+        ("2027-01-03", "12-2026"),
+        ("2026-12-03", "11-2026"),
+        ("2027-07-03", "06-2027"),
+    ]:
+        asked.clear()
+        assert us_fbi.fetch(us.cfg(), [match], as_of) == 0
+        (url,) = [u for u in asked if "/summarized/" in u]
+        assert url.endswith(f"&to={want}"), (as_of, url)
+
+
 def test_fbi_crime_series_mark_the_move_to_incident_reporting():
     doc = json.loads((check.DATA / "official" / "houston" / "safety.json").read_text())
     assert doc["indicator"]["id"] == "us_fbi_violent_txhpd0000"
@@ -686,3 +711,32 @@ def test_an_unreadable_answer_is_redrawn_not_a_crash(monkeypatch, tmp_path):
     res = check.run_one("us", 10, 1)
     assert res["drawn"] == 10 and res["matched"] == 10
     assert res["unreachable"] and all("unreadable" in u["error"] for u in res["unreachable"])
+
+
+def test_an_acs_year_not_yet_published_is_skipped_not_failed(monkeypatch):
+    """From January the newest year asked for (the year before the run) is not out until
+    September, and the Census API answers 404 for it. The January rehearsal counted each of
+    those as a failed download, so the official step would fail every month until then."""
+    from types import SimpleNamespace
+
+    from och_pipeline.official.adapters import us_census
+
+    asked: list[str] = []
+    monkeypatch.setenv("CENSUS_API_KEY", "k")
+    monkeypatch.setattr(
+        us_census.snapshot, "fetch", lambda _id, _n, url, **_: asked.append(url) or True
+    )
+    monkeypatch.setattr(us_census, "uninsured_vars", lambda *_: [])
+    out = {"2026": 404, "2025": 200}
+    monkeypatch.setattr(
+        us_census.http, "get", lambda url, **_: SimpleNamespace(status=out[url.split("/")[4]])
+    )
+    m = {"city": "las-vegas", "kind": "place", "state": "32", "acs_geo": ("place", "32", "40000")}
+    cfg = us.cfg() | {"acs_first_year": 2025}
+    assert us_census.fetch(cfg, [m], 2026) == 0
+    assert asked and all("/2025/" in u for u in asked)
+    # Out once the year is published: asked like any other.
+    out["2026"] = 200
+    asked.clear()
+    assert us_census.fetch(cfg, [m], 2026) == 0
+    assert any("/2026/" in u for u in asked)

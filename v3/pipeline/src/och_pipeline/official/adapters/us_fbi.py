@@ -77,7 +77,10 @@ def fetch(cfg: dict, matches: list[dict], as_of: str) -> int:
             f"{cfg['fbi_api']}/agency/byStateAbbr/{st}",
             secret_query=_key(),
         )
-    to = f"12-{as_of[:4]}"
+    # Up to the month before the run: the API answers 400 to an end month that has not begun.
+    y, m = int(as_of[:4]), int(as_of[5:7]) - 1
+    y, m = (y - 1, 12) if m == 0 else (y, m)
+    to = f"{m:02d}-{y}"
     for m in matches:
         a = agency_for(cfg, m["city"], m)
         if a is None:
