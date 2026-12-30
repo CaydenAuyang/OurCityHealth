@@ -168,3 +168,99 @@ def test_what_a_refused_answer_leaves_in_the_fetchs_record_is_short(monkeypatch,
     assert snapshot.fetch("us", "k", "https://example.test/x", accept=lambda b: False) is False
     entry = json.loads((tmp_path / "us" / "SNAPSHOTS.json").read_text())["k"]["last_failure"]
     assert len(entry["error"]) <= len("answer rejected: ") + 200
+
+
+# -- found by /security-review on the branch: a key stored with a line break, in the fetch -------
+def _bls_refusal(sentence: str) -> bytes:
+    doc = {"status": "REQUEST_NOT_PROCESSED", "responseTime": 0, "message": [sentence]}
+    return json.dumps(doc | {"Results": {}}, separators=(",", ":")).encode()
+
+
+ECHOES = {
+    "the key as JSON writes it, line break and all": lambda sent: (
+        f"The key:{sent} provided by the User is invalid."
+    ),
+    "the key without its line break": lambda sent: (
+        f"The key:{sent.strip()} provided by the User is invalid."
+    ),
+    "the daily limit sentence": lambda sent: (
+        "Request could not be serviced, as the daily threshold for total number of requests "
+        f"allocated to the user with registration key {sent} has been reached."
+    ),
+}
+
+
+def _fetch_refused(monkeypatch, tmp_path, stored: str, echo) -> tuple[str, list[bytes]]:
+    """Fetch one BLS answer with the key as `stored`; the BLS refuses and repeats what it was
+    sent the way `echo` says. Returns what SNAPSHOTS.json holds and the bodies sent."""
+    sent = []
+
+    def get(url, data=None, **kw):
+        sent.append(data)
+        key = json.loads(data)["registrationkey"]
+        return ohttp.Response(url, 200, "application/json", _bls_refusal(echo(key)), 0.0)
+
+    monkeypatch.setattr(snapshot, "INPUTS", tmp_path)
+    monkeypatch.setattr(snapshot.http, "get", get)
+    ok = snapshot.fetch(
+        "us",
+        "bls_b00_2000-2009.json",
+        "https://example.test/bls",
+        data=b'{"seriesid": ["X"]}',
+        secret_json={"registrationkey": stored},
+        accept=lambda body: json.loads(body).get("status") == "REQUEST_SUCCEEDED",
+    )
+    assert ok is False
+    return (tmp_path / "us" / "SNAPSHOTS.json").read_text(), sent
+
+
+def test_a_bls_key_stored_with_a_line_break_is_not_written_down_by_the_fetch(
+    monkeypatch, tmp_path, capsys
+):
+    """The fetch took a key out of a rejected answer only where the answer held it exactly as
+    stored. A key saved with a line break after it cannot stand in JSON text that way: the
+    BLS repeats it escaped, or trimmed, and both went into SNAPSHOTS.json and the printed
+    line. Its "invalid key" sentence puts the whole key inside the first 200 characters."""
+    for name, echo in ECHOES.items():
+        written, _ = _fetch_refused(monkeypatch, tmp_path / name[:12], KEY + "\n", echo)
+        printed = capsys.readouterr().out
+        assert "answer rejected" in written, name
+        for text in (written, printed):
+            assert KEY[:6] not in text, name
+
+
+def test_the_fetch_sends_a_key_without_the_white_space_around_it(monkeypatch, tmp_path):
+    """What is sent is what is searched for afterwards, and a key saved with a line break
+    works where it used to be refused."""
+    _, sent = _fetch_refused(
+        monkeypatch, tmp_path, f"  {KEY}\r\n", ECHOES["the daily limit sentence"]
+    )
+    assert [json.loads(b)["registrationkey"] for b in sent] == [KEY]
+
+    urls = []
+    monkeypatch.setattr(
+        snapshot.http,
+        "get",
+        lambda url, data=None, **kw: (
+            urls.append(url) or ohttp.Response(url, 0, "", b"", 0.0, f"URLError: {url}")
+        ),
+    )
+    snapshot.fetch("us", "k", "https://example.test/x?get=a", secret_query={"key": KEY + "\n"})
+    assert urls == [f"https://example.test/x?get=a&key={KEY}"]
+    assert KEY[:6] not in (tmp_path / "us" / "SNAPSHOTS.json").read_text()
+
+
+def test_the_check_sends_a_key_without_the_white_space_around_it(monkeypatch, tmp_path):
+    monkeypatch.setenv("CENSUS_API_KEY", KEY + "\n")
+    monkeypatch.setenv("BLS_API_KEY", f" {KEY}\n")
+    sent = []
+
+    def get(url, data=None, headers=None):
+        sent.append((url, data))
+        return ohttp.Response(url, 503, "", b"", 0.0, "HTTP 503")
+
+    _run(monkeypatch, tmp_path, {**RENT, "key_env": "CENSUS_API_KEY"}, get)
+    assert all(url.endswith(f"&key={KEY}") for url, _ in sent)
+    sent.clear()
+    _run(monkeypatch, tmp_path, BLS, get)
+    assert sent and all(json.loads(data)["registrationkey"] == KEY for _, data in sent)

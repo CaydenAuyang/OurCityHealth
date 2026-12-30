@@ -98,6 +98,15 @@ def _check(monkeypatch, tmp_path, adapter, target, body, values: int = 3, status
     return check.run_one(adapter, values, 1)
 
 
+def _locked(archive: bytes) -> bytes:
+    """The same archive with its one file marked as needing a password."""
+    out = bytearray(archive)
+    for magic, at in ((b"PK\x03\x04", 6), (b"PK\x01\x02", 8)):  # the flag in both headers
+        i = out.index(magic)
+        out[i + at] |= 1
+    return bytes(out)
+
+
 # What three sources sent on 2026-12-30, each asked once for something it would not give.
 BLS_REFUSED = (
     b'{"status":"REQUEST_NOT_PROCESSED","responseTime":0,"message":["Request could not be '
@@ -122,6 +131,7 @@ NOT_THE_FORMAT = [
     ("us", EPA, _zip({"readme.txt": "moved"}), "an EPA archive with no table in it"),
     ("us", EPA, _zip({"a.csv": "CBSA,AQI\n10740,61\n"}), "an EPA table of another shape"),
     ("us", EPA, _zip({"a.csv": "x"})[:40], "an EPA archive cut short"),
+    ("us", EPA, _locked(_zip({"a.csv": "CBSA Code,Median AQI\n1,2\n"})), "an EPA archive locked"),
     ("us", RENT, b'{"error": "unknown variable"}', "an error object from the Census"),
     ("us", RENT, b"[]", "an empty list from the Census"),
     ("us", RENT, b'[["B25064_001E", "state"]]', "a Census answer with its heading only"),
