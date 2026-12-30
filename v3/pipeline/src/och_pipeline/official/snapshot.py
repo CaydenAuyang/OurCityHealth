@@ -78,11 +78,6 @@ def fetch(
     rows of a 19 MB ONS workbook) before it is stored; the hash and size of the whole download
     are recorded beside the stored part's.
     """
-    # The key names a file in the adapter's folder. Some keys carry words of a publisher's
-    # answer (a version's timestamp), so a key that would name a file anywhere else is refused
-    # before anything is asked or written.
-    if not key or key in (".", "..") or "/" in key or "\\" in key or key != Path(key).name:
-        raise ValueError(f"a snapshot is stored under a plain file name, not {key[:80]!r}")
     send_url, send_data = url, data
     if secret_query and any(secret_query.values()):
         sep = "&" if "?" in url else "?"
@@ -90,6 +85,11 @@ def fetch(
     if secret_json and any(secret_json.values()) and data is not None:
         body = json.loads(data) | {k: v for k, v in secret_json.items() if v}
         send_data = json.dumps(body).encode()
+    # The key names a file in the adapter's folder. Some keys carry words of a publisher's
+    # answer (a version's timestamp), so a key that would name a file anywhere else is refused
+    # before anything is asked or written.
+    if not key or key in (".", "..") or "/" in key or "\\" in key or key != Path(key).name:
+        raise ValueError(f"a snapshot is stored under a plain file name, not {key[:80]!r}")
     r = http.get(send_url, data=send_data, **kw)
     err = r.error
     for v in [*(secret_query or {}).values(), *(secret_json or {}).values()]:
