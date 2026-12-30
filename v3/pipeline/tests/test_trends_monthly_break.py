@@ -1200,3 +1200,40 @@ def test_a_disk_that_fills_in_the_middle_of_a_round_loses_no_download(small_disk
     assert "pull_1.csv" in job.pulls(), job.log()
     _sound(job)
     assert job.issue_titles() == []
+
+
+def test_a_run_that_ends_before_its_time_limit_is_set_up_says_nothing(tmp_path):
+    """Found on 2026-12-30, when the January rehearsal failed on a busy machine with
+    "nap: unbound variable". A run is given four hours by a watcher that sleeps in the
+    background, and the run stops the watcher when it ends. A run that ends at once (one
+    that is backing off, say) can stop the watcher before the watcher has started its sleep,
+    and the watcher's own TERM trap then read a variable that was not set yet. The run
+    itself had ended well, but the line went to launchd's error log. Here ``date`` takes a
+    second, the watcher is stopped while it is still reading the clock, and it has to end
+    without a word."""
+    text = (TOOLS / "monthly.sh").read_text(encoding="utf-8")
+    first = text.index('LIMIT="${OCH_SEARCH_LIMIT:-14400}"')
+    last = text.index("WATCH=$!", first) + len("WATCH=$!")
+    shim, flag = tmp_path / "bin", tmp_path / "reading_the_clock"
+    shim.mkdir()
+    (shim / "date").write_text(
+        f'#!/bin/sh\n: >"{flag}"\nsleep 1\nexec "{shutil.which("date")}" "$@"\n', encoding="utf-8"
+    )
+    (shim / "date").chmod(0o755)
+    script = "\n".join(
+        [
+            "set -u",
+            f'STATE="{tmp_path}"',
+            "say() { :; }",
+            f'PATH="{shim}:$PATH"',
+            text[first:last],
+            f'while [ ! -e "{flag}" ]; do sleep 0.05; done',
+            'kill "$WATCH"',
+            'wait "$WATCH"',
+            'echo "the watcher ended with $?"',
+        ]
+    )
+    done = subprocess.run([BASH, "-c", script], capture_output=True, text=True, timeout=60)
+    assert done.stderr == "", done.stderr
+    assert "the watcher ended with 0" in done.stdout, done.stdout
+    assert not (tmp_path / "run_stopped").exists()

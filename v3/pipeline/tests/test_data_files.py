@@ -203,22 +203,80 @@ def test_every_news_share_comes_from_the_label_counts(built):
     assert n == 3 * len(meta["months"]) * 9
 
 
-def test_every_search_share_is_the_studys(built):
-    n = 0
+def test_every_search_share_is_the_studys_or_the_studys_arithmetic_on_v3s_downloads(built):
+    """A study city's search file holds the study's published shares, value for value. Hong
+    Kong and New York are pulled monthly: once v3's downloads of the study's three requests
+    are complete and agree with the study's shares, the file holds what the study's arithmetic
+    gives from those downloads, for every month in it (DECISIONS.md, 2026-12-30). The file
+    says which it is in ``provenance.basis``, and it is wholly one or the other."""
+    from och_pipeline.study import trends_monthly
+
+    n = months_seen = 0
     for cid, code in CODES.items():
         d = doc(built, f"search/{cid}.json")
+        agree = d["method"].get("study_agreement")
+        if d["provenance"]["basis"] == "study":
+            rows = [r for r in load.search_rows() if r["city"] == code]
+            assert agree is None or not agree["passes"], cid
+            assert len(d["months"]) == 274, cid
+            downloads = 2  # the study made two of each request
+        else:
+            assert d["provenance"]["basis"] == "pipeline" and cid != "london", cid
+            monthly = trends_monthly.read(cid)
+            rows = monthly.rows
+            assert agree is not None and agree["passes"], cid
+            assert d["months"][-1] == monthly.window > "2026-10", cid
+            # The monthly job stops at two downloads of a request; a request asked a third
+            # time (a round started without the job's setting) is averaged over all three.
+            downloads = max(len(v) for v in monthly.pulls.values())
+        assert d["months"] == sorted({r["month"] for r in rows}), cid
         pos = {m: i for i, m in enumerate(d["months"])}
-        for r in load.search_rows():
-            if r["city"] == code and r["category"] in d["categories"]:
+        for r in rows:
+            if r["category"] in d["categories"]:
                 c = d["categories"][r["category"]]
-                assert c["share"][pos[r["month"]]] == r["share"]
-                assert c["ratio_to_reference"][pos[r["month"]]] == r["ratio_to_economy"]
+                for field, key in (("share", "share"), ("ratio_to_reference", "ratio_to_economy")):
+                    want = None if math.isnan(r[key]) else r[key]
+                    assert c[field][pos[r["month"]]] == want, (cid, r["category"], r["month"])
                 assert c["sparse"] == bool(r["sparse_flag"])
                 n += 1
-        assert d["method"]["pulls_averaged"] == 2 and len(d["months"]) == 274
+        months_seen += len(d["months"])
+        assert d["method"]["pulls_averaged"] == downloads >= 2, cid
         raw = load.search_term_sets()["sets"][code]
         assert all(" + ".join(c["terms"]) == raw[k] for k, c in d["categories"].items())
-    assert n == 3 * 274 * 9
+    assert n == months_seen * 9 >= 3 * 274 * 9
+
+
+def _agreement_says_what_its_figures_say(agree, cid) -> None:
+    """The comparison a study city's search file records, read as a reader would read it:
+    the lines are the ones in pulls.yml, each set passes exactly when its stored figures meet
+    them, and the city passes exactly when every set does."""
+    from och_pipeline.study import trends_monthly
+
+    rule = trends_monthly.lines()
+    for key, value in rule.items():
+        assert agree[key] == value, (cid, key)
+    assert agree["sets"], cid
+    for k, s in agree["sets"].items():
+        meets = (
+            s["correlation"] is not None
+            and s["mean_ratio"] is not None
+            and s["correlation"] >= rule["min_correlation"]
+            and abs(s["mean_ratio"] - 1) <= rule["max_mean_difference"] + 1e-12
+        )
+        assert s["passes"] == meets, (cid, k)
+    assert agree["passes"] == all(s["passes"] for s in agree["sets"].values()), cid
+
+
+def test_a_study_citys_agreement_says_what_its_own_figures_say(built):
+    """Found by planting a fault (a comparison that says "passes" whatever it found): the
+    tests of the comparison itself failed, but nothing that reads the built files did, and
+    the data validated. This reads the files. It has something to read once a month's
+    downloads of the study's requests are staged; test_study_monthly_break.py runs the same
+    check on files built from made-up downloads."""
+    for cid in CODES:
+        agree = doc(built, f"search/{cid}.json")["method"].get("study_agreement")
+        if agree is not None:
+            _agreement_says_what_its_figures_say(agree, cid)
 
 
 def _attention_cities(built):
@@ -496,7 +554,9 @@ def test_a_study_search_file_with_an_index_of_its_own_request_says_so(built):
     the staging that gives a set its index from them, the city's search file holds figures the
     study did not have (break pass on the staging of 2026-12-15: both files still said that
     no new data were pulled). Such a file names those sets, lists the downloads, and does not
-    say the study's line; a file with no such download still does."""
+    say the study's line; a file with no such download still does. Since 2026-12-30 the
+    study's three requests are pulled for both cities too, and a file whose shares come from
+    those says so and says ``basis: pipeline``."""
     from och_pipeline.search import config as search_config
 
     raw_dir = search_config.RAW_DIR
@@ -508,7 +568,14 @@ def test_a_study_search_file_with_an_index_of_its_own_request_says_so(built):
         ]
         raw = [i for i in p["inputs"] if i.startswith("pipeline/inputs/search/raw/")]
         assert (STUDY_ONLY in p["note"]) == (not raw), cid
-        assert p["basis"] == "study", cid
+        # The file is the study's unless its shares come from v3's downloads of the study's
+        # three requests, which they do only once those agree with the study's shares.
+        agree = d["method"].get("study_agreement")
+        on_v3_downloads = bool(agree and agree["passes"])
+        assert p["basis"] == ("pipeline" if on_v3_downloads else "study"), cid
+        assert on_v3_downloads == (
+            "with the study's term sets and the study's arithmetic" in p["note"]
+        )
         if own:
             assert raw, cid
             assert "downloaded for v3" in p["note"], cid

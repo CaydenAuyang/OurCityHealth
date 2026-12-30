@@ -63,15 +63,20 @@ def test_raw_downloads_reproduce_the_studys_ratios():
 
 
 def test_study_search_files_carry_the_index_only_where_it_is_fine_enough():
-    """A set's index comes from its own request once that request has enough downloads at or
-    before the staging point, else from the study's request, and is kept only where its
-    median is at least the floor. London has no requests of its own, so it reads the study's.
+    """A set's index comes from its own request once that request has enough downloads of one
+    range at or before the staging point, else from the request its share comes from, and is
+    kept only where its median is at least the floor. The downloads of that request are the
+    study's, or v3's own once the file is built from those (Hong Kong and New York, pulled
+    monthly). London has no requests of its own, so it reads the study's. The index is
+    averaged over downloads of one range, so where that range ends before the file does the
+    months after it have no value.
     """
     import statistics
 
     from och_pipeline.search import build as search_build
     from och_pipeline.search import config as search_config
     from och_pipeline.search import plan as search_plan
+    from och_pipeline.study import trends_monthly
 
     floor = search_config.pulls()["index_min_median"]
     raw = load.trends_downloads()
@@ -80,21 +85,29 @@ def test_study_search_files_carry_the_index_only_where_it_is_fine_enough():
     for city, code in (("hong-kong", "hk"), ("new-york", "nyc"), ("london", "london")):
         doc = json.loads((DATA / "search" / f"{city}.json").read_text(encoding="utf-8"))
         geo, _, items = own_sets.get(city, (None, None, {}))
+        monthly = trends_monthly.read(city) if doc["provenance"]["basis"] == "pipeline" else None
+        assert (monthly is not None) == ("2026-10" < doc["months"][-1]), city
         for k, c in doc["categories"].items():
             req = c["request"].split("+")[0]
             own = search_build.staged_every_index_pull(geo, k, items[k]) if geo else []
             own = search_build.complete_pulls(own)  # its newest range with enough pulls
             if own:
                 source, downloads = f"S-{k}", [x.download.values for x in own]
+            elif monthly:
+                source, downloads = req, [x.download.values for x in monthly.pulls[req]]
             else:
                 source, downloads = req, raw[(code, req)]
-            vals = [sum(d[m][k] for d in downloads) / len(downloads) for m in doc["months"]]
+            covered = [m for m in doc["months"] if all(m in d for d in downloads)]
+            assert covered and covered == doc["months"][: len(covered)], (city, k)
+            vals = [sum(d[m][k] for d in downloads) / len(downloads) for m in covered]
             assert ("index" in c) == (statistics.median(vals) >= floor), (city, k)
             assert ("index" in c) == ("index_pull_sd" in c) == ("index_request" in c), (city, k)
             if "index" in c:
                 assert c["index_request"] == source, (city, k)
                 assert len(c["index"]) == len(doc["months"])
-                assert [round(v, 6) for v in vals] == [round(v, 6) for v in c["index"]], (city, k)
+                got = c["index"][: len(covered)]
+                assert [round(v, 6) for v in vals] == [round(v, 6) for v in got], (city, k)
+                assert set(c["index"][len(covered) :]) <= {None}, (city, k)
                 with_index.setdefault(city, []).append(k)
     assert with_index["london"] == ["safety", "economy", "health"]
     # Hong Kong and New York: the study's requests are too coarse for every set (Economy sets
@@ -136,14 +149,20 @@ def _own_pulls(issue, moments, label="Hong Kong", level=40):
 
 
 def _hong_kong_with(monkeypatch, pulls_by_issue):
+    """Hong Kong's search file built from the study's table and these one-set downloads, with
+    no download of the study's three requests (those have tests of their own in
+    test_study_monthly.py, and once a month's are staged the committed file is built from
+    them)."""
     from och_pipeline.search import build as search_build
     from och_pipeline.study import build as study_build
+    from och_pipeline.study import trends_monthly
 
     monkeypatch.setattr(
         search_build,
         "staged_every_index_pull",
         lambda geo, issue, item: pulls_by_issue.get(issue, []),
     )
+    monkeypatch.setattr(trends_monthly, "read", lambda city: None)
     return study_build.build_search(study_build.Context(), "hk")
 
 

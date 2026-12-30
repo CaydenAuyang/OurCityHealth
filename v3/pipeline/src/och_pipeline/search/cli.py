@@ -1,5 +1,5 @@
 """``python -m och_pipeline search areas | plan | build | stage | status | roll | progress |
-compare``."""
+compare | study``."""
 
 from __future__ import annotations
 
@@ -278,11 +278,28 @@ def compare(against: str, lost: bool = False) -> list[str]:
     return lost_search(before, after) if lost else staging_changes(before, after)
 
 
+def study(kept: bool = False) -> list[str]:
+    """Hong Kong and New York, a line each: built from v3's downloads of the study's three
+    requests, or keeping the study's table and why. With ``kept``, only a city that keeps the
+    study's table, and nothing when neither does: the job opens an issue for those."""
+    from ..study import build as study_build  # the study's build imports this package
+
+    return study_build.monthly_report(kept)
+
+
 def run(
-    action: str, through: str | None = None, against: str | None = None, lost: bool = False
+    action: str,
+    through: str | None = None,
+    against: str | None = None,
+    lost: bool = False,
+    kept: bool = False,
 ) -> int:
     if action == "roll":
         print(f"date range {roll(through or '')}")
+        return 0
+    if action == "study":
+        for line in study(kept):
+            print(line)
         return 0
     if action == "compare":
         for line in compare(against or "", lost):

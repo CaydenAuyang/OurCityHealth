@@ -427,14 +427,21 @@ test('/new-york/ on a phone: a swipe that scrolls picks no month; a sideways dra
     await page.waitForTimeout(500);
   };
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: y! }] });
+  // Where a row and an open stave lie under the finger hangs on how many lines the city's
+  // readings run to, and those move when a month's search downloads come in (a longer reading
+  // moved everything below it by a line on made-up January data, and five fixed heights then
+  // met no open stave). So the screen is walked from the bottom up, and two swipes are made
+  // on each kind of place it finds.
   const tried: string[] = [];
-  for (const fy of [0.95, 0.85, 0.7, 0.55, 0.4]) {
+  const enough = () => ['row', 'open'].every((kind) => tried.filter((t) => t === kind).length >= 2);
+  for (let step = 0; step < 17 && !enough(); step++) {
+    const fy = 0.95 - step * 0.05;
     for (const fx of [0.2, 0.8]) {
       await land();
       const x = Math.round(393 * fx);
       const y = Math.round(659 * fy);
       const on = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return el?.closest('.stave__plot') ? 'row' : el?.closest('.stave__open') ? 'open' : ''; }, [x, y]);
-      if (!on) continue;
+      if (!on || tried.filter((t) => t === on).length >= 2) continue;
       tried.push(on);
       const top = await page.evaluate(() => scrollY);
       await touch('touchStart', x, y);
@@ -2439,10 +2446,33 @@ test.describe('do the voices move together', () => {
   });
 
   test('a reading too uncertain to give says why, and a search reading says it rests on one form', async ({ page }) => {
-    await page.goto('/new-york/economy/');
-    const all = (await page.locator('.pair').allTextContents()).join(' ');
-    expect(all).toMatch(/Too uncertain.*The two forms of the attention measure do not agree/s);
-    expect(all).toMatch(/comes from the share of tracked searches alone/);
+    // Which readings are too uncertain, and why, moves when a month's search downloads come
+    // in (New York's and Hong Kong's are pulled monthly since 2026-12-30), so the pages are
+    // found in the data and not named here. New York first, where it has them.
+    type Pair = { published: boolean; band: string | null; band_reason: string | null; r: number | null; single_form: boolean | null };
+    const a = JSON.parse(readFileSync(new URL('../../data/alignment.json', import.meta.url), 'utf8'));
+    const all = Object.entries(a.cities as Record<string, Record<string, Record<string, Pair>>>)
+      .sort(([x], [y]) => Number(y === 'new-york') - Number(x === 'new-york'))
+      .flatMap(([city, issues]) => Object.entries(issues).flatMap(([issue, pairs]) => Object.entries(pairs).map(([kind, p]) => ({ city, issue, kind, p }))))
+      .filter((x) => x.p.published && x.p.band && x.p.r !== null);
+    const said = async (x: { city: string; issue: string }) => (await page.goto(`/${x.city}/${x.issue}/`))?.status() === 200 ? (await page.locator('.pair').allTextContents()).join(' ') : '';
+    let unclear = 0;
+    for (const x of all.filter((x) => x.p.band === 'unclear' && x.p.band_reason).slice(0, 3)) {
+      const text = await said(x);
+      if (!text) continue;
+      unclear++;
+      expect(text, `${x.city} ${x.issue} ${x.kind}`).toMatch(/Too uncertain/);
+      expect(text, `${x.city} ${x.issue} ${x.kind}`).toContain(x.p.band_reason!);
+    }
+    expect(unclear).toBeGreaterThan(0);
+    let single = 0;
+    for (const x of all.filter((x) => x.kind === 'search' && x.p.single_form && x.p.band !== 'unclear').slice(0, 3)) {
+      const text = await said(x);
+      if (!text) continue;
+      single++;
+      expect(text, `${x.city} ${x.issue}`).toMatch(/comes from the share of tracked searches alone/);
+    }
+    expect(single).toBeGreaterThan(0);
   });
 
   test('every reading set against an official figure says whether a gap was looked for', async ({ request }) => {

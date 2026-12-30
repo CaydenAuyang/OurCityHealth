@@ -32,7 +32,7 @@ from ..search import build as search_build
 from ..search import config as search_config
 from ..search import plan as search_plan
 from ..search_shares import index_fine_enough, start_month
-from . import CITY_NAMES, LABELS, load
+from . import CITY_NAMES, LABELS, load, trends_monthly
 from . import reproduce as RP
 
 BASIS = "study"
@@ -504,8 +504,65 @@ def _names(names: list[str]) -> str:
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
+def _days(pulls: list[search_build.Pull]) -> tuple[str, str]:
+    days = sorted(x.retrieved_utc[:10] for x in pulls)
+    return days[0], days[-1]
+
+
+def _monthly_provenance(
+    ctx: Context,
+    monthly: trends_monthly.Monthly,
+    agreement: dict,
+    own: list[search_build.Pull],
+    indexed: dict,
+) -> dict:
+    """Where a study city's search file comes from once its shares are computed from the
+    monthly downloads of the study's three requests."""
+    out = ctx.provenance(
+        "search_term_sets.json",
+        "search_attention_monthly.csv",
+        "study_trends/trends_raw_long.csv",
+    )
+    out["basis"] = "pipeline"
+    out["inputs"] += sorted(f"pipeline/inputs/search/raw/{x.path}" for x in monthly.every + own)
+    averaged = [x for v in monthly.pulls.values() for x in v]
+    first, last = _days(averaged)
+    a = agreement
+    note = (
+        "The shares are computed from Google Trends CSV files downloaded for v3 between "
+        f"{first} and {last} (listed in inputs): the three requests of the fall 2026 study "
+        "Measuring What Matters for this area, with the study's term sets and the study's "
+        "arithmetic. Before they were used they were set against the study's published shares "
+        f"over {a['months'][0]} to {a['months'][1]} (method.study_agreement): for every term "
+        f"set compared, the {a['average_months']}-month averages correlate at "
+        f"{min(s['correlation'] for s in a['sets'].values())} or more and the mean share is "
+        f"within {a['max_mean_difference']:.0%} of the study's. "
+    )
+    if indexed:
+        days = sorted(x.retrieved_utc[:10] for pulls in indexed.values() for x in pulls)
+        one = len(indexed) == 1
+        note += (
+            f"The index {'field' if one else 'fields'} of {_names(list(indexed))} "
+            f"{'comes' if one else 'come'} from one request for each term set, downloaded "
+            f"between {days[0]} and {days[-1]}; any other index field comes from the three "
+            "requests. "
+        )
+    else:
+        note += "The index fields come from the three requests. "
+    note += (
+        "Every download listed, and the study's own raw downloads, were read for the start "
+        "month. No model was called."
+    )
+    out["note"] = note
+    return out
+
+
 def _search_provenance(
-    ctx: Context, own: list[search_build.Pull] | None = None, indexed: dict | None = None
+    ctx: Context,
+    own: list[search_build.Pull] | None = None,
+    indexed: dict | None = None,
+    monthly: trends_monthly.Monthly | None = None,
+    agreement: dict | None = None,
 ) -> dict:
     """Where a study city's search file comes from.
 
@@ -515,6 +572,11 @@ def _search_provenance(
     the study's data alone and says so. With any, it holds or rests on downloads the study
     did not have: it names the sets, gives the days and lists every such download (break pass
     on the staging of 2026-12-15; the same fault as number audit F12 in the official files).
+
+    ``monthly`` is the city's downloads of the study's three requests, when it is pulled
+    monthly and its shares are still the study's: those downloads gave no figure, and were
+    read for the start month all the same. ``agreement`` says how they compared with the
+    study's shares, when there were enough of them to compare.
     """
     out = ctx.provenance(
         "search_attention_monthly.csv",
@@ -524,14 +586,17 @@ def _search_provenance(
     own = own or []
     indexed = indexed or {}
     study = "the study's raw Trends downloads, which it kept but did not publish"
+    read_monthly = monthly is not None and bool(monthly.every)
+    if own:
+        out["inputs"] += sorted(f"pipeline/inputs/search/raw/{x.path}" for x in own)
     if not own:
         out["note"] = (
             "Built from the published data of the fall 2026 study Measuring What Matters. The "
-            f"index fields come from {study}. No new data were pulled and no model was called."
+            f"index fields come from {study}. "
+            + ("" if read_monthly else "No new data were pulled and ")
+            + ("No model was called." if read_monthly else "no model was called.")
         )
-        return out
-    out["inputs"] += sorted(f"pipeline/inputs/search/raw/{x.path}" for x in own)
-    if indexed:
+    elif indexed:
         days = sorted(x.retrieved_utc[:10] for pulls in indexed.values() for x in pulls)
         one = len(indexed) == 1
         out["note"] = (
@@ -549,6 +614,180 @@ def _search_provenance(
             "start month and give no figure in this file. The index fields come from "
             f"{study}. No model was called."
         )
+    if read_monthly:
+        out["inputs"] += sorted(f"pipeline/inputs/search/raw/{x.path}" for x in monthly.every)
+        first, last = _days(monthly.every)
+        if agreement is None:
+            why = (
+                "there are not yet two downloads of one range, at least 20 hours apart, for "
+                "each of the three"
+            )
+        else:
+            names = {k: ctx.issue_name(k) for k in agreement["sets"]}
+            why = (
+                "they did not agree closely enough with the study's published shares "
+                f"(method.study_agreement: {'; '.join(trends_monthly.missed(agreement, names))})"
+            )
+        out["note"] += (
+            " Google Trends CSV files of the study's three requests for this area, downloaded "
+            f"for v3 between {first} and {last} (listed in inputs), give no figure in this "
+            f"file: {why}. They were read for the start month."
+        )
+    return out
+
+
+def _monthly_downloads(
+    ctx: Context, city: str, rows: list[dict], issues: list[str], area_check: dict
+) -> tuple[trends_monthly.Monthly | None, dict | None]:
+    """A study city's staged downloads of the study's three requests, and how the table
+    computed from them compares with the study's (``rows``). The first is None for a city
+    that is not pulled monthly; the second until all three requests have enough downloads of
+    one range."""
+    monthly = trends_monthly.read(city)
+    if monthly is None or monthly.rows is None:
+        return monthly, None
+    agreement = trends_monthly.agreement(
+        rows, monthly.rows, _sets_passing(ctx, rows, issues, area_check), trends_monthly.lines()
+    )
+    return monthly, agreement
+
+
+def monthly_report(kept: bool = False, ctx: Context | None = None) -> list[str]:
+    """One line for each study city that is pulled monthly, its id first: whether its search
+    file is built from v3's downloads of the study's three requests or keeps the study's
+    table, and why. With ``kept``, only the cities that keep the study's table. The Mac job
+    puts the lines in its pull request and opens an issue for a city that is kept
+    (DECISIONS.md, 2026-12-30)."""
+    ctx = ctx or Context()
+    cfg = ctx.attention_cfg["search"]
+    issues = ctx.issue_ids("search")
+    grace = int(ctx.gates["official"]["stale_grace_months"])
+    lag = int(ctx.gates["search"]["release_lag_months"])
+    need = int(search_config.pulls()["pulls_min"])
+    apart = search_config.pulls()["min_hours_between_pulls"]
+    out = []
+    for city, spec in sorted(trends_monthly.cities().items()):
+        code = spec["code"]
+        rows = [r for r in load.search_rows() if r["city"] == code]
+        area_check = gates.search_area_check(cfg["area"][code]["scope"], ctx.gates)
+        monthly, agreement = _monthly_downloads(ctx, city, rows, issues, area_check)
+        if agreement is not None and agreement["passes"]:
+            if not kept:
+                first, last = _days([x for v in monthly.pulls.values() for x in v])
+                sets = agreement["sets"].values()
+                # Only the months both tables have shares for are compared (the rule of
+                # 2026-12-30). Where the downloads give no shares for some of the study's
+                # months, the lines were met on the rest, and the report says how many.
+                in_study = len({r["month"] for r in rows if not math.isnan(r["share"])})
+                compared = min(s["months_compared"] for s in sets)
+                few = (
+                    f"Only {compared} of the study's {in_study} months could be compared: the "
+                    f"downloads give no shares for the other {in_study - compared}. "
+                    if compared < in_study
+                    else ""
+                )
+                out.append(
+                    f"{city}: built from the downloads of {first} to {last}, which cover "
+                    f"{min(r['month'] for r in monthly.rows)} to {monthly.window}. They agree "
+                    f"with the study's shares in the {len(agreement['sets'])} term sets compared "
+                    f"(lowest correlation {min(s['correlation'] for s in sets):.4f}, mean "
+                    f"shares {min(s['mean_ratio'] for s in sets):.4f} to "
+                    f"{max(s['mean_ratio'] for s in sets):.4f} of the study's). "
+                    + few
+                    + _sets_shown(ctx, rows, monthly.rows, issues, area_check)
+                )
+            continue
+        ends = max(r["month"] for r in rows)
+        stale = freshness.deadline(ends, lag, grace)
+        tail = (
+            f": keeps the study's data, which end in {ends} and count as stale at a "
+            f"refresh after {stale}. "
+        )
+        # The words before the colon name the city and the reason: the job says each once.
+        if agreement is not None:
+            first, last = _days([x for v in monthly.pulls.values() for x in v])
+            names = {k: ctx.issue_name(k) for k in agreement["sets"]}
+            out.append(
+                f"{city}, downloads do not agree{tail}"
+                f"The downloads of {first} to {last}, which cover the months to "
+                f"{monthly.window}, do not agree with the study's shares: "
+                + "; ".join(trends_monthly.missed(agreement, names))
+            )
+        elif not monthly.every:
+            out.append(
+                f"{city}, nothing staged{tail}No download of the study's three requests is staged"
+            )
+        else:
+            window = search_build.plan_window()
+            have = ", ".join(
+                f"{req} {len(search_build.in_window(v, window))}"
+                for req, v in sorted(monthly.per.items())
+            )
+            out.append(
+                f"{city}, requests not complete{tail}"
+                f"The study's three requests do not each have {need} staged downloads of one "
+                f"range at least {apart} hours apart (staged downloads of the range to "
+                f"{window}: {have})"
+            )
+    return out
+
+
+def _sets_shown(
+    ctx: Context, study: list[dict], new: list[dict], issues: list[str], area_check: dict
+) -> str:
+    """What a file built from the month's downloads shows that the study's table does not,
+    and the other way round, in a sentence or two for the job's pull request.
+
+    The comparison with the study's shares says the downloads ask what the study asked. Which
+    term sets are shown is then decided on the new downloads by the gates every city has, and
+    a new pair of downloads reads zero in other months than the study's pair did. So a set
+    can go (Hong Kong's Health reads zero in 25 of the study's 274 months, and the check
+    allows a tenth) or come in (one the study's table did not show, which was therefore not
+    compared). For every other city `search compare` names a set gained or lost; it reads
+    staged/search/, where these two cities have no file, so it is said here (break pass,
+    2026-12-30).
+    """
+    was = _sets_passing(ctx, study, issues, area_check)
+    now = _sets_passing(ctx, new, issues, area_check)
+
+    def count(n: int) -> str:
+        return f"{n} term set is" if n == 1 else f"{n} term sets are"
+
+    if was == now:
+        return f"The same {len(now)} term sets are shown as on the study's table."
+    months = len({r["month"] for r in new})
+    limit = float(ctx.gates["search"]["max_zero_month_share"])
+    out = f"{count(len(now))} shown, {len(was)} on the study's table."
+    lost = [k for k in was if k not in now]
+    if lost:
+
+        def why(k: str) -> str:
+            zero = sum(r["zero_month_flag"] for r in new if r["category"] == k)
+            if gates.search_sparse_check(num(zero / months, 6), ctx.gates)["passes"]:
+                return f"{ctx.issue_name(k)} (it no longer passes its checks)"
+            return (
+                f"{ctx.issue_name(k)} (it reads zero in {zero} of {months} months; the check "
+                f"allows {limit:.0%})"
+            )
+
+        out += " No longer shown: " + "; ".join(why(k) for k in lost) + "."
+    gained = [ctx.issue_name(k) for k in now if k not in was]
+    if gained:
+        out += " Shown now, and not compared with the study's: " + ", ".join(gained) + "."
+    return out
+
+
+def _sets_passing(ctx: Context, rows: list[dict], issues: list[str], area_check: dict) -> list:
+    """The term sets v3 shows that pass the search gates on a table: the area, the months of
+    history and the share of zero months. These are the sets a new table is compared on."""
+    months = sorted({r["month"] for r in rows})
+    history = gates.search_history_check(len(months), ctx.gates)
+    out = []
+    for k in issues:
+        zero = sum(r["zero_month_flag"] for r in rows if r["category"] == k)
+        sparse = gates.search_sparse_check(num(zero / len(months), 6), ctx.gates)
+        if gates.gate([area_check, history, sparse])["passes"]:
+            out.append(k)
     return out
 
 
@@ -557,6 +796,19 @@ def build_search(ctx: Context, code: str) -> dict:
     cfg = ctx.attention_cfg["search"]
     terms = load.search_term_sets()
     rows = [r for r in load.search_rows() if r["city"] == code]
+    area = cfg["area"][code]
+    area_check = gates.search_area_check(area["scope"], ctx.gates)
+    issues = ctx.issue_ids("search")
+    # A study city that is pulled monthly (Hong Kong, New York): once its three requests have
+    # enough downloads of one range, the study's table is computed again from them, by the
+    # study's arithmetic, and takes the place of the published one if it agrees with it. The
+    # pass lines are in pulls.yml and were written before any such download existed
+    # (DECISIONS.md, 2026-12-30). Until then, and whenever a line is missed, the file is the
+    # study's table.
+    monthly, agreement = _monthly_downloads(ctx, city["id"], rows, issues, area_check)
+    from_monthly = bool(agreement and agreement["passes"])
+    if from_monthly:
+        rows = monthly.rows
     months = sorted({r["month"] for r in rows})
     pos = {m: i for i, m in enumerate(months)}
     cats = sorted({r["category"] for r in rows})
@@ -572,16 +824,14 @@ def build_search(ctx: Context, code: str) -> dict:
         )
         zero[r["category"]] += r["zero_month_flag"]
         request[r["category"]] = r["source_request"]
-    area = cfg["area"][code]
-    area_check = gates.search_area_check(area["scope"], ctx.gates)
-    issues = ctx.issue_ids("search")
     # The start month, by the same function as every pipeline-built city (gates.yml,
     # search.start_month_rule): the first month in which any of the nine term sets reads above
     # zero in any download of the area. Here that is every download the study made of it (its
-    # requests A, B and C; only the nine sets' columns are read) and every one-set download
-    # staged for it. The study's downloads are fixed and read above zero from their first
-    # month, so nothing is left out here; if that were ever not so, the study's table would
-    # need the same trimming, and the build stops.
+    # requests A, B and C; only the nine sets' columns are read), every one-set download
+    # staged for it, and every staged download of the three requests made for v3, whether or
+    # not its figures are used. The study's downloads are fixed and read above zero from
+    # their first month, so nothing is left out here; if that were ever not so, the table
+    # would need the same trimming, and the build stops.
     gates.search_start_rule(ctx.gates)
     downloads_raw = load.trends_downloads()
     own = search_plan.study_index_sets().get(city["id"])
@@ -603,11 +853,13 @@ def build_search(ctx: Context, code: str) -> dict:
             f"not {terms['geo_labels'][code]!r}, the area the study pulled"
         )
     area_downloads += [x.download.values for v in every_own.values() for x in v]
+    if monthly is not None:
+        area_downloads += [x.download.values for x in monthly.every]
     start = start_month(area_downloads, issues)
     if start != months[0]:
         raise ValueError(
-            f"{city['id']}: the study's search data start in {months[0]} but the first month "
-            f"with a reading is {start}; the study's table is not trimmed"
+            f"{city['id']}: the search data start in {months[0]} but the first month "
+            f"with a reading is {start}; the table is not trimmed"
         )
     begin = search_build.start_block(start, months)
     history = gates.search_history_check(begin["months_from_start"], ctx.gates)
@@ -627,7 +879,12 @@ def build_search(ctx: Context, code: str) -> dict:
         # The set's own request, in its newest range with enough pulls (the pipeline's rule:
         # pulls of different ranges are never averaged).
         solo = search_build.complete_pulls(every_own[k])
-        index[k] = search_build.own_index(downloads_raw[(code, first)], first, solo, k, start)
+        shared = (
+            [x.download.values for x in monthly.pulls[first]]
+            if from_monthly
+            else downloads_raw[(code, first)]
+        )
+        index[k] = search_build.own_index(shared, first, solo, k, start)
         if solo:
             solo_of[k] = solo
     categories = {}
@@ -658,6 +915,20 @@ def build_search(ctx: Context, code: str) -> dict:
             categories[k]["index_request"] = source
     rest = [k for k in cats if k not in issues]
     downloads = max(r["n_downloads"] for r in rows)
+    own_read = [x for k in issues for x in every_own[k]]
+    # Only the sets that keep the index their own request gives (its median clears the floor):
+    # a set whose own index is too coarse has no index field in the file.
+    own_indexed = {
+        categories[k]["name"]: solo_of[k]
+        for k in issues
+        if k in solo_of and categories[k].get("index_request") == f"S-{k}"
+    }
+    if from_monthly:
+        averaged = [x for v in monthly.pulls.values() for x in v]
+        retrieved = list(_days(averaged))
+        date_range = f"{months[0]}-01 {search_build.month_end(monthly.window)}"
+    else:
+        retrieved, date_range = list(cfg["retrieved_between"]), terms["date"]
     return {
         "contract_version": ctx.contract,
         "city": city["id"],
@@ -673,8 +944,8 @@ def build_search(ctx: Context, code: str) -> dict:
         },
         "method": {
             "source": cfg["source"],
-            "retrieved_between": list(cfg["retrieved_between"]),
-            "date_range": terms["date"],
+            "retrieved_between": retrieved,
+            "date_range": date_range,
             "start": begin,
             "pulls_averaged": downloads,
             "reference_set": cfg["reference_set"],
@@ -685,6 +956,9 @@ def build_search(ctx: Context, code: str) -> dict:
             ),
             "term_sets_in_denominator": len(cats),
             "breaks": _attention_breaks(ctx, code, "search"),
+            # (1.9) How the monthly downloads of the study's requests compare with the
+            # study's published shares, once there are enough of them to compare.
+            **({"study_agreement": agreement} if agreement is not None else {}),
         },
         "months": months,
         "categories": categories,
@@ -701,16 +975,10 @@ def build_search(ctx: Context, code: str) -> dict:
                 for i in range(len(months))
             ],
         },
-        "provenance": _search_provenance(
-            ctx,
-            [x for k in issues for x in every_own[k]],
-            # Only the sets that keep the index their own request gives (its median clears the
-            # floor): a set whose own index is too coarse has no index field in the file.
-            {
-                categories[k]["name"]: solo_of[k]
-                for k in issues
-                if k in solo_of and categories[k].get("index_request") == f"S-{k}"
-            },
+        "provenance": (
+            _monthly_provenance(ctx, monthly, agreement, own_read, own_indexed)
+            if from_monthly
+            else _search_provenance(ctx, own_read, own_indexed, monthly, agreement)
         ),
     }
 
