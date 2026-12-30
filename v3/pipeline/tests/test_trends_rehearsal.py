@@ -18,6 +18,13 @@ asked for. It takes about fifteen minutes, so it runs only when asked:
 ``OCH_REHEARSAL_OUT=FILE`` writes what the dry runs printed, the job's log, the pull requests
 and the issues to FILE. ``OCH_REHEARSAL_DIR=DIR`` keeps the throwaway Mac and origin in DIR
 (an empty or new folder), for a look afterwards.
+
+A second test starts the Mac from an earlier commit of this repository and has this checkout
+reach main in the middle of the month, while the Mac holds a month's branch with built data.
+It runs when that commit is named as well (and one test at a time, with ``-k``, when a folder
+is kept):
+
+    OCH_REHEARSAL=1 OCH_REHEARSAL_BEFORE=<commit> pytest tests/test_trends_rehearsal.py -s
 """
 
 from __future__ import annotations
@@ -26,6 +33,7 @@ import hashlib
 import json
 import os
 import plistlib
+import re
 import shutil
 import subprocess
 import sys
@@ -42,6 +50,14 @@ BRANCH = f"search/pulls-{MONTH}"
 # Shared requests in the plan: two for each of 119 areas, and the study's three in Hong Kong
 # and in New York.
 SHARED = 238 + 6
+# The files a throwaway origin holds: v3, and the one file of v2 the pipeline reads.
+PATHS = ("v3", "v2_engine/frontend_v2/public/snapshot/cities.json")
+# A commit of this repository to start the second rehearsal's Mac from.
+BEFORE = os.environ.get("OCH_REHEARSAL_BEFORE", "")
+# What the job writes, and so what a merge that brings code to main leaves as main has it.
+WRITTEN = ("v3/data/", "v3/pipeline/staged/search/", "v3/pipeline/inputs/search/raw/")
+PLAN = "v3/pipeline/inputs/search/plan.json"
+PULLS = "v3/pipeline/config/search/pulls.yml"
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("OCH_REHEARSAL") != "1"
@@ -157,10 +173,22 @@ print("OCH_STATUS=ok")
 """
 
 
-class Mac:
-    """A throwaway Mac and origin with this checkout's files, and the job between them."""
+def checkout_files() -> list[str]:
+    """This checkout's files as they are now, committed or not."""
+    listed = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+        + ["--", *PATHS],
+        capture_output=True,
+        check=True,
+    ).stdout.decode()
+    return [rel for rel in filter(None, listed.split("\0")) if (ROOT / rel).is_file()]
 
-    def __init__(self, tmp: Path):
+
+class Mac:
+    """A throwaway Mac and origin with this checkout's files, and the job between them. With
+    ``before`` (a commit of this repository) the origin starts with that commit's files."""
+
+    def __init__(self, tmp: Path, before: str = ""):
         self.tmp = tmp
         self.origin = tmp / "origin.git"
         self.home = tmp / "home"
@@ -207,19 +235,20 @@ class Mac:
         )
         self._script(bin_ / "pgrep", "exit 1")  # the old loop is not running
         self._script(bin_ / "sleep", "exit 0")  # the pause between two requests of a round
-        # The origin: this checkout's files as they are now, in one commit on main.
+        # The origin: this checkout's files as they are now (or that commit's), in one commit
+        # on main.
         seed = tmp / "seed"
-        listed = subprocess.run(
-            ["git", "-C", str(ROOT), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
-            + ["--", "v3", "v2_engine/frontend_v2/public/snapshot/cities.json"],
-            capture_output=True,
-            check=True,
-        ).stdout.decode()
-        for rel in filter(None, listed.split("\0")):
-            src = ROOT / rel
-            if src.is_file():
-                (seed / rel).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(src, seed / rel)
+        if before:
+            seed.mkdir()
+            packed = subprocess.run(
+                ["git", "-C", str(ROOT), "archive", before, "--", *PATHS],
+                capture_output=True,
+                check=True,
+            ).stdout
+            subprocess.run(["tar", "-x", "-C", str(seed)], input=packed, check=True)
+        for rel in [] if before else checkout_files():
+            (seed / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, seed / rel)
         self.git("init", "-q", "--bare", "-b", "main", str(self.origin), cwd=tmp)
         self.git("init", "-q", "-b", "main", cwd=seed)
         self.git("add", "-A", cwd=seed)
@@ -357,15 +386,58 @@ class Mac:
         f = self.ctl / "round_calls"
         return int(f.read_text()) if f.exists() else 0
 
+    def lands(self, when: str) -> str:
+        """This checkout reaches main while main holds the job's data. The merge that brings
+        it in keeps main's copy of what the job writes (the downloads, the staged search
+        files, the two lines of pulls.yml the job moves), takes every other file from this
+        checkout, and makes the plan, the staged search files and the built data again with
+        this checkout's code, at main's staging point. Returns main's new commit."""
+        land = self.tmp / "land"
+        self.git("clone", "-q", str(self.origin), str(land), cwd=self.tmp)
+        two = r'^(date_range|staged_through): ".*"[ \t]*$'
+        mains = {m[1]: m[0] for m in re.finditer(two, (land / PULLS).read_text(), re.M)}
+        mine = {f for f in checkout_files() if not f.startswith(WRITTEN) and f != PLAN}
+        for rel in filter(None, self.git("ls-files", "-z", cwd=land).split("\0")):
+            if not rel.startswith(WRITTEN) and rel != PLAN and rel not in mine:
+                (land / rel).unlink()
+        for rel in mine:
+            (land / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rel, land / rel)
+        text, n = re.subn(two, lambda m: mains[m[1]], (land / PULLS).read_text(), flags=re.M)
+        assert n == 2 and len(mains) == 2, "pulls.yml no longer has the two lines the job moves"
+        (land / PULLS).write_text(text)
+        # (no compiled files: the throwaway origin has no .gitignore, and one committed here
+        # would stand in the way of the Mac's merge)
+        env = {
+            **self.env,
+            "PYTHONPATH": str(land / "v3/pipeline/src"),
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        for args in (("search", "plan"), ("search", "build"), ("build",), ("validate",)):
+            done = subprocess.run(
+                ["faketime", when, sys.executable, "-m", "och_pipeline", *args],
+                cwd=land / "v3/pipeline",
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-2000:]
+        self.git("add", "-A", cwd=land)
+        self.git("commit", "-q", "-m", "this checkout reaches main", cwd=land)
+        self.git("push", "-q", "origin", "main", cwd=land)
+        shutil.rmtree(land)
+        self.tell(f"{when} UTC: this checkout reaches main", self.at_origin("main"))
+        return self.at_origin("main")
 
-def test_a_january_on_the_real_pipeline(tmp_path):
+
+def _rehearse(tmp_path: Path, month, before: str = "") -> None:
     keep = os.environ.get("OCH_REHEARSAL_DIR")
     base = Path(keep) if keep else tmp_path
     base.mkdir(parents=True, exist_ok=True)
     assert not any(base.iterdir()), f"{base} is not empty"
-    mac = Mac(base)
+    mac = Mac(base, before)
     try:
-        _january(mac)
+        month(mac)
     finally:
         out = os.environ.get("OCH_REHEARSAL_OUT")
         if out:
@@ -377,6 +449,22 @@ def test_a_january_on_the_real_pipeline(tmp_path):
             for issue in state["issues"]:
                 mac.tell(f"issue #{issue['number']}: {issue['title']}", issue["body"])
             Path(out).write_text("\n".join(mac.told))
+
+
+def test_a_january_on_the_real_pipeline(tmp_path):
+    _rehearse(tmp_path, _january)
+
+
+@pytest.mark.skipif(not BEFORE, reason="needs OCH_REHEARSAL_BEFORE: a commit to start the Mac from")
+def test_this_checkout_reaches_main_while_the_mac_holds_a_months_branch(tmp_path):
+    """Written for the change that has Hong Kong and New York pulled monthly (2026-12-30). It
+    adds six requests to the plan and moves the contract's version, which rewrites a line of
+    every file under v3/data, the official figures among them. The job refuses a branch that
+    changes an official figure, and a Mac that was installed before the change holds a
+    month's branch built by the older code when the change reaches main. The job has to take
+    the change in, build again, and end the month merged, without an issue and with the
+    official figures as main has them."""
+    _rehearse(tmp_path, _reaches_main, BEFORE)
 
 
 def _january(mac: Mac) -> None:
@@ -573,3 +661,88 @@ def _january(mac: Mac) -> None:
     done = mac.kit("2027-01-07 23:00:00", "uninstall_monthly.sh")
     assert done.returncode == 0, done.stdout + done.stderr
     assert not mac.wt.exists() and not mac.plist.exists() and not mac.state.exists()
+
+
+def _reaches_main(mac: Mac) -> None:
+    def tree(ref: str, path: str) -> str:
+        return mac.git("--git-dir", str(mac.origin), "rev-parse", f"{ref}:{path}")
+
+    def version(ref: str) -> str:
+        return json.loads(mac.show(ref, "v3/data/methods.json"))["contract_version"]
+
+    def search(ref: str, city: str) -> dict:
+        return json.loads(mac.show(ref, f"v3/data/search/{city}.json"))
+
+    def downloads_of(ref: str, job: str) -> int:
+        rows = mac.show(ref, "v3/pipeline/inputs/search/raw/manifest.csv").splitlines()
+        return sum(1 for r in rows if r.startswith(job + ",") and ",ok," in r)
+
+    # -- the job as it was: installed on 2 January, its first data pull request merged on the 4th
+    done = mac.kit("2027-01-02 12:05:00", "install_monthly.sh")
+    assert done.returncode == 0, done.stderr
+    mac.python()
+    mac.run("2027-01-03 09:00:00")
+    added = mac.run("2027-01-04 09:30:00")
+    assert "opened the pull request" in added, added[-2000:]
+    first = mac.at_origin(BRANCH)
+    mac.checks(first, "pass")
+    mac.run("2027-01-04 17:30:00")
+    assert [m["sha"] for m in mac.gh()["merged"]] == [first]
+    # -- the Mac goes on with the month and holds a branch with built data, pushed
+    mac.run("2027-01-05 18:00:00", round_size=1400)
+    held = mac.at_origin(BRANCH)
+    assert held and tree(held, "v3/data") != tree("main", "v3/data"), "no build is held"
+    assert tree(held, "v3/data/official") == tree("main", "v3/data/official")
+    older = version(held)
+    mac.tell("the Mac's branch before", f"{held}, contract {older}, {mac.gh()['prs']}")
+
+    # -- this checkout reaches main
+    landed = mac.lands("2027-01-05 20:00:00")
+    newer = version(landed)
+    assert newer != older, f"{BEFORE} has this checkout's contract version: nothing is tried"
+    assert tree(landed, "v3/data/official") != tree(held, "v3/data/official")
+    plan = json.loads(mac.show(landed, PLAN))
+    six = [
+        j["id"]
+        for j in plan["jobs"]
+        if j["phase"] == "share" and set(j["cities"]) & {"hong-kong", "new-york"}
+    ]
+    assert len(six) == 6 and all(downloads_of(landed, j) == 0 for j in six)
+    for city in ("hong-kong", "new-york"):
+        assert search(landed, city)["provenance"]["basis"] == "study"
+
+    # -- the Mac's next run, still started as the older script: it takes main in, asks for
+    # the six new requests first, and builds again with main's code
+    added = mac.run("2027-01-06 19:00:00", round_size=1400)
+    assert "left alone" not in added and "conflicts with" not in added, added[-3000:]
+    head = mac.at_origin(BRANCH)
+    assert head != held
+    mac.git("--git-dir", str(mac.origin), "merge-base", "--is-ancestor", landed, head)
+    assert version(head) == newer
+    # the official figures are main's, file for file, and so are the files no download changes
+    assert tree(head, "v3/data/official") == tree(landed, "v3/data/official")
+    assert all(downloads_of(head, j) == 1 for j in six)
+    for city in ("hong-kong", "new-york"):
+        assert search(head, city)["provenance"]["basis"] == "study"
+    # what the branch holds is whole: the pipeline's own check of v3/data passes on it
+    assert "data matches the contract" in mac.och("validate")
+    assert not mac.gh()["issues"], [i["title"] for i in mac.gh()["issues"]]
+
+    # -- a day later the six requests have their second download, and the two cities are built
+    # from them; the job's pull request says so, in the newer script's words
+    added = mac.run("2027-01-07 20:00:00", round_size=1400)
+    assert "left alone" not in added and "conflicts with" not in added, added[-3000:]
+    head = mac.at_origin(BRANCH)
+    assert all(downloads_of(head, j) == 2 for j in six)
+    (pr,) = [p for p in mac.gh()["prs"] if p["state"] == "open"]
+    for city in ("hong-kong", "new-york"):
+        doc = search(head, city)
+        assert doc["provenance"]["basis"] == "pipeline" and doc["months"][-1] == MONTH
+        assert doc["method"]["study_agreement"]["passes"]
+        assert f"{city}: built from the downloads of 2027-01-06 to 2027-01-07" in pr["body"]
+    assert tree(head, "v3/data/official") == tree(landed, "v3/data/official")
+    mac.checks(head, "pass")
+    added = mac.run("2027-01-07 21:00:00")
+    assert [m["sha"] for m in mac.gh()["merged"]] == [first, head], added[-2000:]
+    assert tree("main", "v3/data/official") == tree(landed, "v3/data/official")
+    assert not mac.gh()["issues"], [i["title"] for i in mac.gh()["issues"]]
