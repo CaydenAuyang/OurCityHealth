@@ -655,6 +655,43 @@ A thread that built none of the two changes above tried them against a month goi
 
 **Not checked:** nothing here ran on a Mac (launchd, macOS's `find`, `date`, `head` and `tail`), and `gh` and Ego Lite were stand-ins, so GitHub's real rate limits and its search of open issues by title were not tried. What the Mac's disk and git do with two names that differ only in case was reasoned about and not run.
 
+### 2026-12-30: Hong Kong and New York are pulled monthly, with the study's requests and the study's arithmetic
+
+The third recommendation of the report of 20 December (Cayden, 2026-12-30: take all three). Hong Kong's and New York's search shares are the study's, from its downloads of 17 and 18 November 2026, which end with October 2026. The stale rule hides them at the refresh of 3 February 2027. Hong Kong would lose six term sets and New York eight, and alignment twelve published pairs.
+
+**What is pulled.** The study's three requests for each city, with the study's term sets and areas as `inputs/study/search_term_sets.json` holds them: A (Economy, Safety, Housing, Transport, Environment), B (Economy, Health, Education, Cost of living, Governance) and C (Economy, Culture, Technology, Community, Safety). Six requests, twelve downloads a month. In the plan they are shared requests: always asked for, pulled first, and the month's build waits for them. London is left out as before, because its area fails the search gate.
+
+**How the shares are computed.** By the study's own arithmetic (its `src/trends/build_trends.py`, Appendix B of its methodology) and not by the nine-set rule of the other cities, so the figures stay the ones the study defined.
+
+- "<1" is 0.5.
+- In each download a set is divided by Economy in the same month. Where Economy reads 0 the ratio is missing.
+- A ratio is averaged across the downloads of its request. Safety comes from request A; request C's Safety is not used. Economy's ratio is 1 in a month where each of the three requests has a download with Economy above zero.
+- A share is a ratio over the sum of all twelve. If one of the twelve is missing, the month has no shares.
+- A zero month is one in which the set reads zero in at least one download of its request (for Economy, of any of the three).
+
+Culture, Technology and Community are not shown and stay in the denominator, as they do today.
+
+**Which downloads.** The rules the other cities have, unchanged. A download is read only once it is staged, and is averaged only with downloads of the same range. The figures come from the newest range in which all three requests have two downloads at least 20 hours apart. Until there is one, the file is the study's table, as today. Once there is, every month in the file comes from that range's downloads. The study's months are not kept with new months added on: a Trends value is scaled within its range, and one series is not made from two.
+
+**Two checks. Their pass lines are written here on 30 December 2026, before any download of these six requests exists for v3.** The first can be made on 3 January 2027.
+
+1. *The code reproduces the study.* Given the study's own raw downloads, the code must give the study's published table (`search_attention_monthly.csv`) for its three cities, twelve sets and 274 months, 9,864 rows: every ratio and every share to within 0.000000001, and every count and flag exactly (downloads counted, downloads reading zero, zero month, shares defined, the request a set comes from). It is a test, so one row that differs fails the checks.
+2. *The new downloads agree with the study's.* At every build, for each city, over the months in which both the study's table and the new one have shares, and for each term set v3 shows that passes the search gates on the study's table (six in Hong Kong, eight in New York):
+   - the correlation between the two series of 12-month averages is at least 0.90, and
+   - the new mean share is within 10% of the study's (their ratio is between 0.90 and 1.10).
+
+   If one such set misses either line, the city keeps the study's table whole. Its new downloads give no figure, the file says so, and the job says so in an issue. Nothing is shown from downloads that did not pass.
+
+**Why these lines.** The yardstick is the study itself: its two downloads of each request, one against the other, with shares computed from the first download of each request alone and from the second alone. Across the fourteen sets compared, the correlation of 12-month averages lies between 0.976 and 0.999 and the ratio of mean shares between 0.973 and 1.026. The check sets an average of two downloads against an average of two, which is steadier than one against one. Each line leaves about four times the worst disagreement in that yardstick: 0.10 below a perfect correlation against 0.024, and 10% against 2.7%. A resample of the same request stays well inside them. A request that asks something else (another area, a term set that changed, a history Google has rescaled) should not.
+
+12-month averages are compared because the cards and the lines on the charts use them, and one month of a small set is mostly sampling noise (one download against the other, month by month: 0.88 to 0.995).
+
+A set that fails the gates on the study's table is not compared. Hong Kong's Education reads zero in 59% of months, and its two downloads correlate at 0.74 on 12-month averages. It is not shown, and its noise would decide for the sets that are. It stays in the denominator, so a fault in its request still moves the shares of the sets that are compared.
+
+**The lines are not moved to make a city's search appear.** They are in `config/search/pulls.yml` (`study_monthly.agreement`), which reaches the Mac through the data branch only. A change needs its reason there and here, as for the alignment thresholds.
+
+**What the checks do not cover.** A set that fails the gates on the study's table and passes them on the new downloads is shown under the gates, like any city's set, without having been compared. If Google revises its history so far that a city no longer agrees with the study, the city keeps the study's table, and the stale rule hides its search once that is past its date: the issue says which line was missed and by how much.
+
 ## News (Thread 5)
 
 - 2026-12-08. **National dailies excluded from London's panel.** The Express, Telegraph,

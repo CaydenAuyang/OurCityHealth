@@ -1,5 +1,6 @@
-# How search data are pulled from Google Trends for cities outside the fall study.
-# The three study cities keep the study's data and its 12-set requests until Thread 9.
+# How search data are pulled from Google Trends. Cities outside the fall study get the nine-set
+# requests below. Hong Kong and New York keep the study's 12-set requests and are pulled month
+# by month from January 2027 (study_monthly, below); London keeps the study's data.
 
 source: Google Trends, downloaded from the website as CSV files
 # The range every request is pulled over now. Pulls are averaged only with pulls of the same
@@ -61,6 +62,30 @@ index_study_cities: {hk: hong-kong, nyc: new-york}
 # early reading that moves an area's start month, so the ones no page reads are not made
 # (Cayden, 2026-12-30; DECISIONS.md, "The monthly job pulls only what a page reads").
 index_requests_for: paired
+# The study cities whose shares are pulled month by month (Cayden, 2026-12-30; DECISIONS.md,
+# "Hong Kong and New York are pulled monthly, with the study's requests and the study's
+# arithmetic"). Each gets the study's three requests (A, B, C in
+# inputs/study/search_term_sets.json) with the study's term sets and area, as shared requests.
+# Its shares are then computed by the study's arithmetic from the newest range in which all
+# three requests have pulls_min downloads, once those downloads agree with the study's
+# published shares. Until then, and whenever they do not, the file is the study's table.
+study_monthly:
+  cities: {hk: hong-kong, nyc: new-york}
+  # The pass lines of that agreement. Written on 2026-12-30, before any download of these
+  # requests existed for v3. Compared: the months both tables have shares for, each term set
+  # v3 shows that passes the search gates on the study's table. One set that misses a line
+  # keeps the whole city on the study's table. Never change a line to make a city's search
+  # appear: a change needs its reason here and in DECISIONS.md.
+  agreement:
+    # The two series are compared as averages over this many months, the measure the cards
+    # and the charts' lines use.
+    average_months: 12
+    # The correlation between the two series of averages is at least this. The study's own two
+    # downloads of a request, one against the other, give 0.976 or more.
+    min_correlation: 0.90
+    # The new mean share differs from the study's by at most this share of it. The study's
+    # own two downloads differ by 2.7% at most.
+    max_mean_difference: 0.10
 # Pause between requests in one round on the Mac, in seconds (random in this range).
 wait_seconds: [20, 40]
 # Marked breaks for every Trends series (the study's breaks table).
