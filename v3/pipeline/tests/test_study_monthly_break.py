@@ -403,3 +403,30 @@ def test_the_data_tests_hold_in_a_month_with_a_third_download_of_a_request(raw, 
         data_files.test_every_search_share_is_the_studys_or_the_studys_arithmetic_on_v3s_downloads(
             _a_month(built, wrong)
         )
+
+
+def test_months_the_downloads_give_no_shares_for_are_counted_in_the_report(raw, ctx):
+    """Both downloads of request C read nothing before 2011 (a history Google stopped
+    serving, say). Economy is then zero in those months in one of its three requests, so no
+    set has a share in them. Only the months both tables have shares for are compared, the
+    190 that are left agree, and the file is built from the downloads with 84 months empty.
+    That is the rule as written on 30 December and it is not changed here. As handed over
+    the report gave the first month compared as the month the downloads start in, and did
+    not say that 84 of the study's months went uncompared."""
+    write_downloads(raw, "hk", requests=("C",), change=lambda c, m, v: 0.0 if m < "2011" else v)
+    write_downloads(raw, "hk", requests=("A", "B"))
+    doc = study_build.build_search(ctx, "hk")
+    agree = doc["method"]["study_agreement"]
+    assert doc["provenance"]["basis"] == "pipeline" and agree["months"] == ["2011-01", "2026-10"]
+    assert {s["months_compared"] for s in agree["sets"].values()} == {190}
+    assert sum(v is None for v in doc["categories"]["housing"]["share"]) == 84
+    (line,) = [x for x in study_build.monthly_report(ctx=ctx) if x.startswith("hong-kong")]
+    assert "which cover 2004-01 to 2026-12." in line
+    assert (
+        "Only 190 of the study's 274 months could be compared: the downloads give no shares "
+        "for the other 84."
+    ) in line
+    # every month compared: nothing is added
+    write_downloads(raw, "nyc")
+    (ny,) = [x for x in study_build.monthly_report(ctx=ctx) if x.startswith("new-york")]
+    assert "which cover 2004-01 to 2026-12." in ny and "Only" not in ny
