@@ -616,3 +616,17 @@ def test_a_refused_key_is_named_with_the_answer_the_check_got(monkeypatch):
     assert res["outcome"] == "failed"
     assert "refused keys: DATA_GOV_API_KEY (HTTP 429)" in res["summary"]
     assert "BLS_API_KEY" not in res["summary"]
+
+
+def test_a_push_that_runs_no_refresh_takes_no_place_in_its_queue():
+    """The workflow starts on every push to a claude/** or v3-* branch and the job's `if`
+    skips it unless the message asks for a refresh. With the concurrency group on the whole
+    workflow, each such push joined the group before the `if` was read and took the one
+    waiting place, cancelling a refresh that was waiting (seen twice on 2026-12-30). The
+    group belongs to the refresh job, which a skipped run never starts."""
+    import yaml
+
+    wf = yaml.safe_load((runner.V3.parent / ".github" / "workflows" / "v3-refresh.yml").read_text())
+    assert "concurrency" not in wf
+    group = wf["jobs"]["refresh"]["concurrency"]
+    assert group == {"group": "v3-refresh", "cancel-in-progress": False}
