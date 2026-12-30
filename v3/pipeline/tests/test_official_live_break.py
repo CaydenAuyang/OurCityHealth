@@ -510,3 +510,27 @@ def test_every_request_says_who_is_asking(store, sid):
     assert store.asked
     assert not [h for h in store.headers if "user-agent" in {k.lower() for k in h}]
     assert "OurCityHealth" in http.USER_AGENT
+
+
+def test_a_copy_that_stops_matching_the_study_says_so(store, capsys):
+    """A publisher revises a month the study holds as settled. The copy is then not used and
+    the study's values come back, which is the rule. But nothing said so: the series would
+    read a little older each month until it hid as stale. The fetch names it and counts it."""
+    sid, key = "nyc_cost_of_living_main", "nyc_cost_of_living_main.csv"
+    store.hold(sid)
+    assert store.read(sid)[1]
+    lines = store.stored(key).decode().splitlines()
+    i = next(i for i, x in enumerate(lines) if x.startswith("2024-06-01,"))
+    lines[i] = f"2024-06-01,{float(lines[i].split(',')[1]) + 1.5:.3f}"
+    store.sent = ("\n".join(lines) + "\n").encode()
+
+    assert store.fetch() >= 1
+    said = capsys.readouterr().out
+    assert f"FAILED {ID}/{sid}: fetched but not used: 1 settled period" in said
+    assert "2024-06" in said and "the study's values stay" in said
+    assert not store.read(sid)[1]
+
+    store.sent = None  # the publisher's file as the study read it
+    assert store.fetch() == 0
+    assert "not used" not in capsys.readouterr().out
+    assert store.read(sid)[1]

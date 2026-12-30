@@ -82,7 +82,8 @@ def fetch() -> int:
     """Download every series' answers. Returns how many downloads failed.
 
     A series' new answers are kept only if the series still reads from them (``_not_kept``).
-    If not, the answers held before are put back and the download counts as failed."""
+    If not, the answers held before are put back and the download counts as failed. A series
+    whose stored copy is not used (``_not_used``) is named and counted as well."""
     from .context import Ctx
 
     last = int(Ctx.load().as_of[:4])
@@ -114,7 +115,35 @@ def fetch() -> int:
             n = max(n, 1)
         fails += n
     _forget()
+    # A copy that is stored but not used leaves its series on the study's values, which go
+    # stale. That is the rule (see comparison), and it is said here so that it is not silent.
+    for series_id in series:
+        why = _not_used(series_id)
+        if why:
+            print(f"  FAILED {ID}/{series_id}: fetched but not used: {why}")
+            fails += 1
     return fails
+
+
+def _not_used(series_id: str) -> str | None:
+    """Why a series' stored copy does not stand in for the study's values, or None when it
+    does or nothing is stored for it."""
+    from ..study import load
+
+    try:
+        if not values(series_id):
+            return None
+        c = comparison(series_id, load.series_rows(series_id))
+    except Exception as e:  # noqa: BLE001  (stored answers that no longer read)
+        return f"it does not read ({type(e).__name__}: {_one_line(e)})"
+    if c["different"]:
+        return (
+            f"{_plural(len(c['different']), 'settled period differs', 'settled periods differ')} "
+            f"from the study's (first {c['different'][0]}); the study's values stay"
+        )
+    if not c["settled"]:
+        return "it shares no settled period with the study; the study's values stay"
+    return None
 
 
 def _download(series_id: str, spec: dict, last: int) -> int:
