@@ -80,7 +80,9 @@ def _pieces(name: str, val: str) -> list[tuple[str, str]]:
     """What to mask for one secret: the whole value, and for a JSON secret (the service-account
     key) every string field on its own, plus each line and each escaped line of a multi-line
     field such as ``private_key``. A log can show a field without the rest of the key."""
-    out = [(val, f"<{name}>")]
+    # Also without the white space around it: a secret saved from a file ends in a line
+    # break, every request sends it trimmed, and that is the form a log or an answer shows.
+    out = [(val, f"<{name}>"), (val.strip(), f"<{name}>")]
     try:
         doc = json.loads(val)
     except (ValueError, TypeError):

@@ -677,11 +677,12 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
                             "family": "acs",
                             "series": series,
                             "period": y,
-                            # The stored downloads the value is read from, as the fetch
-                            # names them: the check sets aside a value that differs on a
-                            # download the last fetch could not get again.
-                            "snapshots": [f"acs_{y}_{geo}_{code[:2]}.json"]
-                            + ([f"acs_{y}_B27001_labels.json"] if series == "uninsured" else []),
+                            # The stored download the value's numbers are read from, as
+                            # the fetch names it: the check sets aside a value that differs
+                            # on a download the last fetch could not get again. Not the
+                            # labels file: the check picks its columns from the same stored
+                            # labels, so old labels cannot make the two differ.
+                            "snapshots": [f"acs_{y}_{geo}_{code[:2]}.json"],
                         }
                     elif block["indicator"]["id"].startswith("us_fbi_"):
                         ori = block["source"]["links"][1].split("/agency/")[1].split("/")[0]

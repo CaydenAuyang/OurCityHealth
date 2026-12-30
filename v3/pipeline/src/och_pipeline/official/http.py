@@ -39,9 +39,10 @@ def without_keys(text: str, keys: list[str]) -> str:
 def plain(text: str, limit: int = 60) -> str:
     """Words that came back from a site, made fit to stand in a line that is shown as
     markdown (a run's summary: its record, its issue, a cell of the pull request's table).
-    One line of letters, digits and plain punctuation, cut at `limit`: no table cell, link,
-    picture, mention or markup of the site's comes through."""
-    return re.sub(r"[^A-Za-z0-9 _.,:-]+", " ", text).strip()[:limit].strip()
+    One line of letters, digits, spaces, underscores and commas, cut at `limit`: no table
+    cell, picture, mention or markup of the site's comes through, and nothing with a dot, a
+    slash or a hyphen in it that the page could turn into a link or a reference."""
+    return re.sub(r"[^A-Za-z0-9 _,]+", " ", text).strip()[:limit].strip()
 
 
 @dataclass

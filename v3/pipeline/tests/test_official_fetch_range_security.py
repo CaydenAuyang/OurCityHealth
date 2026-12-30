@@ -67,7 +67,7 @@ def test_what_a_site_said_reaches_the_summary_as_one_short_plain_line(monkeypatc
     summary = res["summary"]
     assert summary.startswith("refused keys: BLS_API_KEY (")
     assert len(summary) < 120 and "\n" not in summary
-    for mark in "|[]()<>`@!#":
+    for mark in "|[]()<>`@!#./:-":
         assert mark not in summary.removeprefix("refused keys: BLS_API_KEY (").rstrip(")"), mark
     record = {"data_version": "2027.01.0", "as_of": "2027-01-03", "steps": [res], "checks": {}}
     shown = github.issue_body(res, record, "https://run", None).split("<details>")[0]
@@ -105,3 +105,18 @@ def test_the_question_whether_a_year_is_out_carries_no_key(monkeypatch):
     us_census.fetch(us.cfg() | {"acs_first_year": 2025}, [m], 2026, "2027-01-03")
     assert len(asked) == 1 and KEY not in asked[0]
     assert asked[0].startswith("https://api.census.gov/data/2026/acs/acs1")
+
+
+@pytest.mark.parametrize("stored", [KEY + "\n", "  " + KEY, KEY + "\r\n"])
+def test_a_key_stored_with_white_space_is_masked_where_it_shows_trimmed(monkeypatch, stored):
+    """The mask looked for a secret exactly as stored. A key saved from a file ends in a line
+    break, every request sends it trimmed, and a log line or an answer shows it mid-line:
+    there it was not masked."""
+    monkeypatch.setenv("CENSUS_API_KEY", stored)
+    assert KEY not in runner.tail(f"FAILED us/x.json: 0 InvalidURL ...&key={KEY} more")
+    assert KEY not in runner.step("official", "failed", f"refused: {KEY}.")["summary"]
+
+
+def test_a_dotted_name_in_a_sites_words_cannot_become_a_link(monkeypatch):
+    res = _official(monkeypatch, "BLS_API_KEY: REFUSED (see www.evil.test or GH-1 now)\n")
+    assert res["summary"] == "refused keys: BLS_API_KEY (see www evil test or GH 1 now)"
