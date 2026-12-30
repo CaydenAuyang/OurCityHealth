@@ -346,6 +346,37 @@ def test_the_run_does_not_say_ten_values_match_for_a_source_it_could_not_read(mo
     assert "acs" in s["summary"]
 
 
+def test_a_check_that_stopped_is_not_reported_as_values_that_changed(monkeypatch):
+    """A check that ends in an error has compared nothing it did not print. The rehearsal of
+    3 January recorded exactly that as "values no longer match the publishers", and the issue
+    the refresh opens would have told Cayden a publisher revised its figures."""
+    from och_pipeline.refresh import fixes
+
+    log = (
+        "worldbank: 10 of 10 match (pool 26607, seed 20270103)\n"
+        "Traceback (most recent call last):\n"
+        '  File "check.py", line 143, in _check_one\n'
+        "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n"
+    )
+    monkeypatch.setattr(runner, "sh", lambda *a: (1, log))
+    s = runner.run_check()
+    assert s["outcome"] == "failed"
+    assert "no longer match" not in s["summary"]
+    fix = fixes.lookup(s["step"], s["summary"] + "\n" + s["log"])
+    assert "no longer match" not in fix.broke and "stopped" in fix.broke
+    assert fix.claude
+
+
+def test_values_that_changed_are_still_reported_as_that(monkeypatch):
+    from och_pipeline.refresh import fixes
+
+    log = "worldbank: 10 of 10 match (pool 26607, seed 1)\nus: 38 of 40 match (pool 9, seed 1)\n"
+    monkeypatch.setattr(runner, "sh", lambda *a: (1, log))
+    s = runner.run_check()
+    assert (s["outcome"], s["summary"]) == ("failed", "values no longer match the publishers")
+    assert "no longer match" in fixes.lookup(s["step"], s["summary"] + "\n" + s["log"]).broke
+
+
 def test_the_run_still_says_so_when_every_source_was_read(monkeypatch):
     log = "us: 40 of 40 match (pool 20450, seed 1)\nuk: 10 of 10 match (pool 1630, seed 1)\n"
     monkeypatch.setattr(runner, "sh", lambda *a: (0, log))
