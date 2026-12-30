@@ -6,7 +6,8 @@ it (one series and one year, or one country and one year). A value matches when 
 the same number. The draw, every request, and the answers go to
 ``runs/official/checks/{adapter}.json`` so the result can be read and repeated.
 
-A request the source does not answer (network error, 429 or 5xx after retries) says nothing about
+A request the source does not answer (network error, 429 or 5xx after retries, or an answer that
+is not in the source's format, such as an error page) says nothing about
 the value, so it is recorded under ``unreachable`` and the next value in the draw takes its place.
 A source that answers too few requests to reach ``n`` is marked ``unreachable`` and fails nothing:
 the fetch step reports a source that is down. A mismatch is only a value the source answered
@@ -137,10 +138,14 @@ def _check_one(name, mod, t, cache, down) -> dict | None:
     if key in down:
         return None
     body = cache[key]
-    if name == "worldbank":
-        source = mod.extract_single(body) if body else None
-    else:
-        source = mod.extract(t["extract"], body, t) if body else None
+    try:
+        if name == "worldbank":
+            source = mod.extract_single(body) if body else None
+        else:
+            source = mod.extract(t["extract"], body, t) if body else None
+    except ValueError as e:  # an answer that is not the source's format (an error page)
+        down[key] = f"unreadable answer: {type(e).__name__}: {str(e)[:120]}"
+        return None
     return {
         "label": t["label"],
         "family": t.get("family", name),

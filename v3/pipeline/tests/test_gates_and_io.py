@@ -124,30 +124,28 @@ def test_what_the_three_cities_measure(built):
     # official: licenses are read from each publisher's terms (config/official/). A series
     # passes when its terms let a free, non-commercial site show it and it is fresh.
     # (stale_grace_months is 1: see the reason in gates.yml)
-    assert cities["hong-kong"]["voices"]["official"]["issues_published"] == [
-        "economy",
-        "housing",
-        "transport",
-        "environment",
-        "health",
-        "cost_of_living",
-    ]
-    assert cities["new-york"]["voices"]["official"]["issues_published"] == [
-        "safety",
-        "economy",
-        "housing",
-        "transport",
-        "environment",
-        "health",
-        "cost_of_living",
-    ]
-    assert cities["london"]["voices"]["official"]["issues_published"] == [
-        "safety",
-        "economy",
-        "housing",
-        "education",
-        "cost_of_living",
-    ]
+    pinned = {
+        "hong-kong": [
+            "economy",
+            "housing",
+            "transport",
+            "environment",
+            "health",
+            "cost_of_living",
+        ],
+        "new-york": [
+            "safety",
+            "economy",
+            "housing",
+            "transport",
+            "environment",
+            "health",
+            "cost_of_living",
+        ],
+        "london": ["safety", "economy", "housing", "education", "cost_of_living"],
+    }
+    for cid, issues in pinned.items():
+        _published_unless_stale(built, cities[cid], issues)
     # Hong Kong crime: the police's own open copy on DATA.GOV.HK replaced the study's (whose
     # terms need permission); it ends in 2024, so the series is stale until 2025 is added
     d = json.loads(built["official/hong-kong/safety.json"])
@@ -157,6 +155,21 @@ def test_what_the_three_cities_measure(built):
     d = json.loads(built["official/new-york/economy.json"])
     assert d["published"] and d["source"]["license"]["reuse"] == "open"
     assert d["source"]["links"][0] == "https://data.bls.gov/timeseries/LASCT365100000000003"
+
+
+def _published_unless_stale(built, city, pinned):
+    """The official issues a city published at the study's date, less those hidden since by the
+    stale rule alone (a study series is not refetched, so each one hides itself once it is past
+    its expected update plus the grace in gates.yml). Any other change still fails: an issue
+    lost to another check, one hidden while still fresh, or one that was never pinned."""
+    published = city["voices"]["official"]["issues_published"]
+    assert set(published) <= set(pinned), (city["id"], set(published) - set(pinned))
+    for issue in pinned:
+        if issue in published:
+            continue
+        d = json.loads(built[f"official/{city['id']}/{issue}.json"])
+        failing = [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
+        assert failing == ["fresh"] and d["freshness"]["stale"], (city["id"], issue, failing)
 
 
 def test_canonical_json():

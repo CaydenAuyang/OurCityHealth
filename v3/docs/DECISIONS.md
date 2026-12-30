@@ -1715,6 +1715,13 @@ What the break pass changed (2026-12-13), after merging v3 with the launch fixes
 
 - **A re-run gets its own data branch.** Cayden added the role and pressed Re-run all jobs on the failed run. News passed, but the push was refused: the second attempt reused the first attempt's branch `refresh/data-2026.12.1-run48408145455` (issue 45). The branch name now ends in the run attempt number as well as the run id, which is what the failure issue tells the maintainer to press.
 
+### Thread 9, part 5: rehearsing the first scheduled refresh (2026-12-30)
+
+- **What the rehearsal did.** The refresh ran from `v3` (dfd95443) as of 2027-01-03 with a real fetch, in a cloud session, without the workflow and without touching `main`. News was left out (no keys in that session); the real run will add December news. Search does not run in Actions.
+- **What hides on 3 January, by the stale rule as designed.** Hong Kong environment (air quality to May 2026) and cost of living (to September 2026), London housing (rents to September 2026) and cost of living (to September 2026). All four are study series: the refresh does not refetch the study cities' official figures, so each hides itself once it is past its expected update (30 November) plus the one-month grace. Nothing else changed published state. The gates and the grace stay as they are.
+- **The pinned test of the three cities now accepts a hide by the stale rule alone.** `test_what_the_three_cities_measure` pinned the official issues each study city published at the study's date, so the first refresh after a study series' deadline failed its tests and held the data pull request. The pins stay; an issue missing from them now passes only if its file fails the `fresh` check and nothing else, with `freshness.stale` true. An issue lost to any other check, hidden while fresh, or published without being pinned still fails.
+- **An unreadable answer is not a crash.** In the rehearsal the Census API answered 200 with a body that was not JSON, and the source check crashed. An answer the adapter cannot read is now treated like no answer: recorded under `unreachable` and replaced by the next draw. The rehearsal had no data keys, which is likely why Census answered that way; the real run has them, but a publisher's error page should never stop the check.
+
 ## Exploring angles in the three voices (2026-12-09)
 
 Exploratory only (Cayden, 2026-12-09: keep exploring angles, settle on one only if it is
