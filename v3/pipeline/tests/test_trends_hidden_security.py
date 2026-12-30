@@ -127,6 +127,44 @@ def test_which_official_figures_are_published_is_not_the_search_branchs_to_say(j
     assert "v3/data/official/" in job.gh()["issues"][0]["body"]
 
 
+@pytest.mark.parametrize(
+    ("path", "quoted"),
+    [
+        ("v3/data/Official/zzz/a.json", True),
+        ("v3/data/OFFICIAL/tokyo/economy.json", True),
+        ("v3/data/offi\u200ccial/zzz/a.json", False),  # a letter HFS+ leaves out of a name
+        ("v3/data/of\ufb01cial/zzz/a.json", False),  # one letter that folds to "fi"
+        ("v3/data/offi\u200ccial/zzz/a.json", True),
+    ],
+    ids=["Official", "OFFICIAL", "a letter that is not seen", "a ligature", "the same, quoted"],
+)
+def test_a_folder_the_macs_disk_reads_as_official_is_not_taken_in_either(job, path, quoted):
+    """Found by /security-review in this pass's own fix. The rule above went by the name as
+    git has it, and the plan reads the folder as the disk has it. The Mac's disk takes
+    `Official` for `official`, so a file pushed as `v3/data/Official/...` was data by its
+    name and landed among the official figures all the same. A name with a letter outside
+    ASCII can read as another name on that disk too, and git prints such a name raw where
+    `core.quotePath` is off. The pipeline writes neither kind of name under v3/data/."""
+    job.open_pr()
+    if not quoted:
+        job.git("config", "core.quotePath", "false", cwd=job.repo)
+
+    def publish_more(other):
+        (other / path).parent.mkdir(parents=True)
+        (other / path).write_text('{"city": "tokyo", "issue": "economy", "published": true}\n')
+
+    _push_to_the_search_branch(job, publish_more)
+    job.checks(job.at_origin(job.branch), "pass")
+    downloads = (job.ctl / "counter").read_text()
+    job.due(3)
+    job.round(2, 0)
+    job.run()
+    assert not (job.wt / path).exists(), "the Mac took the file in"
+    assert (job.ctl / "counter").read_text() == downloads, "a round ran under it"
+    assert not job.gh()["merged"]
+    assert job.issue_titles() == [NOT_DATA]
+
+
 def test_official_figures_that_change_on_the_data_branch_are_taken_in_as_before(job):
     """The other side of the test above. The Actions refresh changes the official figures on
     the data branch every month; the job merges the data branch in and goes on, and its pull
