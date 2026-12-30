@@ -393,15 +393,18 @@ def test_the_data_tests_hold_in_a_month_with_a_third_download_of_a_request(raw, 
     write_downloads(raw, "hk", days=("2027-01-04T20:00:00Z",))
     doc = study_build.build_search(ctx, "hk")
     assert doc["method"]["pulls_averaged"] == 3
-    month = _a_month(built, doc)
+    # The data test reads each city's downloads again, from this folder. New York has none
+    # here, so its file is built here too: in a month whose committed file comes from
+    # downloads, the committed one would be set against a folder that does not hold them.
+    new_york = {"search/new-york.json": json.dumps(study_build.build_search(ctx, "nyc"))}
     data_files.test_every_search_share_is_the_studys_or_the_studys_arithmetic_on_v3s_downloads(
-        month
+        {**_a_month(built, doc), **new_york}
     )
     wrong = json.loads(json.dumps(doc))
     wrong["method"]["pulls_averaged"] = 2
     with pytest.raises(AssertionError):  # the file says fewer downloads than were averaged
         data_files.test_every_search_share_is_the_studys_or_the_studys_arithmetic_on_v3s_downloads(
-            _a_month(built, wrong)
+            {**_a_month(built, wrong), **new_york}
         )
 
 

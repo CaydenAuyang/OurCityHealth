@@ -89,7 +89,7 @@ def _search_from_the_months_downloads(built, city) -> bool:
     it says itself: the downloads agree with the study's, the city list names exactly the
     sets the file shows, and a set is shown only where its own checks pass."""
     d = json.loads(built[f"search/{city['id']}.json"])
-    if d["provenance"]["basis"] != "pipeline":
+    if (d.get("provenance") or {}).get("basis") != "pipeline":
         return False
     assert d["method"]["study_agreement"]["passes"], city["id"]
     shown = [k for k, c in d["categories"].items() if c["published"]]
