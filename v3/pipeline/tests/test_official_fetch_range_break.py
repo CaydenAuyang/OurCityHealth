@@ -12,11 +12,12 @@ published, and the same 404 for a table that is missing from a year it has publi
 from __future__ import annotations
 
 import datetime as dt
+import json
 from types import SimpleNamespace
 
 import pytest
 
-from och_pipeline.official import keys
+from och_pipeline.official import check, keys
 from och_pipeline.official.adapters import us, us_census, us_fbi
 from och_pipeline.refresh import fixes, runner
 
@@ -216,6 +217,17 @@ def test_a_site_that_does_not_answer_the_key_check_has_not_refused_the_key(
     assert code == 1  # the keys were not proved, so the key check alone still says so
 
 
+def test_a_key_that_is_only_white_space_is_not_set_and_nothing_is_asked(monkeypatch, capsys):
+    """A secret saved from an empty file is a line break. Stripped as the fetch strips it,
+    it is no key at all, and no request goes out with an empty one."""
+    asked: list[str] = []
+    for name in keys.CHECKS:
+        monkeypatch.setenv(name, " \n\t")
+    monkeypatch.setattr(keys.http, "get", lambda url, **_: asked.append(url))
+    assert keys.main() == 1
+    assert capsys.readouterr().out.count(": not set") == 3 and not asked
+
+
 @pytest.mark.parametrize("status", [400, 401, 403])
 def test_a_site_that_answers_no_has_refused_the_key(monkeypatch, capsys, status):
     code, out = _key_check(monkeypatch, capsys, lambda _url: _response(status, b"{}"))
@@ -251,3 +263,119 @@ def test_a_bls_answer_of_another_shape_is_a_refusal_and_the_other_keys_are_still
     assert "BLS_API_KEY: REFUSED" in out
     assert "CENSUS_API_KEY: works" in out and "DATA_GOV_API_KEY: works" in out
     assert code == 1
+
+
+# ------------------------------------------------------------------ a revised figure
+# "A failed fetch does not stop the merge: old figures stay valid" (REFRESH.md). It did, by
+# way of the check: the January rehearsal's FBI downloads all failed, the FBI had revised Las
+# Vegas, April 2026, from 510 to 509 since the stored copy, the check drew that value, and the
+# data pull request would not merge itself. Pull request 112 mends that month's cause of the
+# failed downloads. Any other failed download leaves the same trap: on 2026-12-30 the FBI's
+# answers differed from the copies of 2026-12-08 in 134 of 958 monthly counts (seven
+# agencies), and five of twelve requests for them were answered 503.
+VEGAS = {
+    "label": "us_fbi_violent_nv0020100 2026-04",
+    "file": "official/x.json",
+    "pointer": "/v/0",
+    "url": "https://example.test/summarized/agency/NV0020100/V?from=04-2026&to=04-2026",
+    "extract": "fbi_violent",
+    "family": "fbi",
+    "series": "NV0020100",
+    "agency": "Las Vegas Metropolitan Police Department",
+    "period": "2026-04",
+    "snapshots": ["fbi_violent_NV0020100.json"],
+}
+COPY = {"retrieved_utc": "2026-12-08T00:00:14Z", "status": 200, "sha256": "0" * 64}
+FAILED = {"retrieved_utc": "2027-01-03T06:20:00Z", "status": 400, "error": "HTTP 400"}
+
+
+def _fbi_check(monkeypatch, tmp_path, *, stored: float, source, index: dict, target=VEGAS):
+    data = tmp_path / "data"
+    (data / "official").mkdir(parents=True, exist_ok=True)
+    (data / "official" / "x.json").write_text(json.dumps({"v": [stored]}))
+    name = "Las Vegas Metropolitan Police Department Offenses"
+    body = json.dumps({"offenses": {"actuals": {name: {"04-2026": source}}}}).encode()
+    monkeypatch.setattr(check, "DATA", data)
+    monkeypatch.setattr(check, "targets_for", lambda _name: [target])
+    monkeypatch.setattr(check.snapshot, "index", lambda _adapter: index)
+    monkeypatch.setattr(
+        check.http,
+        "get",
+        lambda url, **_: SimpleNamespace(status=200, body=body, error=None),
+    )
+    return check.run_one("us", 10, 1)
+
+
+def test_a_figure_revised_on_a_download_that_failed_is_set_aside_not_failed(monkeypatch, tmp_path):
+    index = {"fbi_violent_NV0020100.json": {**COPY, "last_failure": FAILED}}
+    res = _fbi_check(monkeypatch, tmp_path, stored=510.0, source=509, index=index)
+    assert (res["drawn"], res["matched"]) == (0, 0)
+    (b,) = res["behind"]
+    assert (b["stored"], b["source"], b["matches"]) == (510.0, 509.0, False)
+    assert b["download"] == "fbi_violent_NV0020100.json"
+    assert (b["copy_from"], b["failed"]) == ("2026-12-08", "2027-01-03")
+    assert res["by_source"]["fbi"]["behind"] == 1
+
+
+def test_a_figure_that_differs_on_a_download_made_this_run_still_fails(monkeypatch, tmp_path):
+    """The copy is this run's, so the difference is the pipeline's reading or a revision
+    within minutes: the data pull request waits for a person, as before."""
+    index = {"fbi_violent_NV0020100.json": COPY}
+    res = _fbi_check(monkeypatch, tmp_path, stored=510.0, source=509, index=index)
+    assert (res["drawn"], res["matched"], res["behind"]) == (1, 0, [])
+
+
+def test_a_figure_that_matches_on_a_download_that_failed_is_an_ordinary_match(
+    monkeypatch, tmp_path
+):
+    index = {"fbi_violent_NV0020100.json": {**COPY, "last_failure": FAILED}}
+    res = _fbi_check(monkeypatch, tmp_path, stored=510.0, source=510, index=index)
+    assert (res["drawn"], res["matched"], res["behind"]) == (1, 1, [])
+
+
+def test_a_value_whose_download_is_not_named_fails_as_before(monkeypatch, tmp_path):
+    """Sources whose values are not tied to one stored download (the BLS's batches, the
+    other adapters) are judged as they were."""
+    index = {"fbi_violent_NV0020100.json": {**COPY, "last_failure": FAILED}}
+    target = {k: v for k, v in VEGAS.items() if k != "snapshots"}
+    res = _fbi_check(monkeypatch, tmp_path, stored=510.0, source=509, index=index, target=target)
+    assert (res["drawn"], res["matched"], res["behind"]) == (1, 0, [])
+
+
+def test_the_check_passes_and_says_so_when_only_set_aside_values_differ(
+    monkeypatch, tmp_path, capsys
+):
+    index = {"fbi_violent_NV0020100.json": {**COPY, "last_failure": FAILED}}
+    res = _fbi_check(monkeypatch, tmp_path, stored=510.0, source=509, index=index)
+    monkeypatch.setattr(check, "OUT", tmp_path / "checks")
+    monkeypatch.setattr(check, "run_one", lambda *_: res)
+    assert check.main(["us"]) == 0
+    out = capsys.readouterr().out
+    assert "fbi: 1 value(s) changed at the source on a download the last fetch could not" in out
+    # The run's summary carries it, so "ten values match" is not said of copies a month old.
+    monkeypatch.setattr(runner, "sh", lambda *a: (0, out))
+    step = runner.run_check()
+    assert step["outcome"] == "unchanged"
+    assert "fbi (1)" in step["summary"] and "could not download again" in step["summary"]
+
+
+def test_every_download_the_us_check_names_is_one_the_fetch_stores():
+    """The names are written a second time in the check's targets. If a name drifts from the
+    one the fetch stores under, the rule above silently stops applying."""
+    targets = us.check_targets(check._docs())
+    named = [t for t in targets if t["family"] in ("fbi", "acs", "epa")]
+    assert named and all(t.get("snapshots") for t in named)
+    for t in named:
+        for key in t["snapshots"]:
+            assert check.snapshot.has(us.ID, key), (t["label"], key)
+    assert not any(t.get("snapshots") for t in targets if t["family"] == "bls")
+
+
+def test_the_issue_for_a_value_that_differs_says_run_again_not_merge_by_hand():
+    """The advice was to merge the data pull request by hand if the publisher had revised a
+    figure. That fitted the January rehearsal (a revision on a download that failed), which
+    the check now sets aside. A value that still differs was downloaded minutes before, and
+    merging by hand would publish it unchecked: a second run settles it."""
+    f = fixes.lookup("official-check", "us: 39 of 40 match (pool 20505, seed 20270103)")
+    assert "Re-run all jobs" in f.todo[0]
+    assert "merge the data pull request." not in " ".join(f.todo)

@@ -196,7 +196,7 @@ def run_official() -> dict:
     silent = _keys_said("NO ANSWER", log_k)
     # One program checks the three keys: if it stops at one, the others were never tried.
     stopped = code_k != 0 and "Traceback (most recent call last)" in log_k
-    untried = f"the key check got no answer, so did not try: {', '.join(silent)}"
+    untried = f"the key check got no answer for: {', '.join(silent)}"
     if code != 0 or sum(fails) or refused or stopped:
         why = []
         if refused:
@@ -326,6 +326,7 @@ def run_build() -> dict:
 
 
 NOT_READ = re.compile(r"^\s*(\S+): source did not answer; checked (\d+) values", re.M)
+BEHIND = re.compile(r"^\s*(\S+): (\d+) value\(s\) changed at the source on a download", re.M)
 
 
 def run_check() -> dict:
@@ -337,9 +338,19 @@ def run_check() -> dict:
     if code != 0:
         return step("official-check", "failed", "values no longer match the publishers", log)
     # A source that did not answer fails nothing, but "ten values match" is not true of it.
+    # Nor of a source whose figures changed on a download this run could not get again: the
+    # check set those aside (official/check.py), and the summary says how many.
     not_read = [f"{name} ({n} checked)" for name, n in NOT_READ.findall(log)]
-    if not_read:
-        said = "every value read matches; could not be read this time: " + ", ".join(not_read)
+    behind = [f"{name} ({n})" for name, n in BEHIND.findall(log)]
+    if not_read or behind:
+        said = "every value read matches"
+        if not_read:
+            said += "; could not be read this time: " + ", ".join(not_read)
+        if behind:
+            said += (
+                "; changed at the publisher on a download this run could not download again, "
+                "so still last month's: " + ", ".join(behind)
+            )
         return step("official-check", "unchanged", said, log)
     return step("official-check", "unchanged", "ten random values per source match", log)
 

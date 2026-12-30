@@ -677,6 +677,11 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
                             "family": "acs",
                             "series": series,
                             "period": y,
+                            # The stored downloads the value is read from, as the fetch
+                            # names them: the check sets aside a value that differs on a
+                            # download the last fetch could not get again.
+                            "snapshots": [f"acs_{y}_{geo}_{code[:2]}.json"]
+                            + ([f"acs_{y}_B27001_labels.json"] if series == "uninsured" else []),
                         }
                     elif block["indicator"]["id"].startswith("us_fbi_"):
                         ori = block["source"]["links"][1].split("/agency/")[1].split("/")[0]
@@ -692,6 +697,7 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
                             "series": ori,
                             "agency": block["indicator"]["name"].split(", ", 1)[1],
                             "period": v["period"],
+                            "snapshots": [f"fbi_violent_{ori}.json"],
                         }
                     elif link.startswith("https://data.bls.gov/timeseries/"):
                         sid = link.rsplit("/", 1)[1]
@@ -713,6 +719,7 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
                             "family": "epa",
                             "series": code,
                             "period": v["period"],
+                            "snapshots": [f"epa_aqi_{v['period']}.zip"],
                         }
                     out.append(t)
     return out
