@@ -21,6 +21,10 @@ Kinds:
   its middle month; the study dates it by the end month).
 - ``ons_dataset``: the newest edition of an ONS dataset workbook, found through the dataset's
   own record; only the rows the build reads are stored (``area_code`` in ``sheet``).
+- ``fred``: a FRED series as CSV (``fredgraph.csv``), the address the study itself read. FRED
+  keeps the BLS CPI's old area code (A101) in its ids; the BLS API no longer answers to them.
+- ``govuk_ta``: MHCLG's detailed local authority homelessness workbooks, one per quarter, listed
+  on the GOV.UK live tables page (a revised edition preferred); the London row of table TA1.
 - ``lds_latest``: the newest file of a London Datastore dataset whose address matches
   ``match``, found through the Datastore's dataset record; ``reader`` sums it as the study did.
 """
@@ -386,6 +390,200 @@ def ons_dataset_values(series_id: str, spec: dict) -> dict[str, dict]:
     return {r["month"]: {"value": _v(r["value"]), "provisional": False} for r in rd}
 
 
+# ------------------------------------------------------------------ ods
+def ods_rows(body: bytes):
+    """(sheet, row values) of an .ods workbook, streamed, with the standard library."""
+    import zipfile
+    from xml.etree import ElementTree as ET
+
+    t = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"
+    o = "{urn:oasis:names:tc:opendocument:xmlns:office:1.0}"
+    x = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
+    sheet = None
+    with zipfile.ZipFile(io.BytesIO(body)) as z, z.open("content.xml") as f:
+        for ev, el in ET.iterparse(f, events=("start", "end")):
+            if el.tag == t + "table":
+                if ev == "start":
+                    sheet = el.get(t + "name")
+                else:
+                    el.clear()
+                continue
+            if el.tag != t + "table-row" or ev != "end":
+                continue
+            row: list[str] = []
+            for c in el:
+                if c.tag not in (t + "table-cell", t + "covered-table-cell"):
+                    continue
+                rep = int(c.get(t + "number-columns-repeated", "1"))
+                v = c.get(o + "value")
+                if v is None:
+                    v = "".join("".join(p.itertext()) for p in c.iter(x + "p"))
+                if rep > 200 and v == "":
+                    rep = 1
+                row.extend([v] * rep)
+            while row and row[-1] == "":
+                row.pop()
+            yield sheet, row
+            el.clear()
+
+
+# ------------------------------------------------------------------ GOV.UK homelessness tables
+GOVUK_TA_PAGE = (
+    "https://www.gov.uk/api/content/government/statistical-data-sets/live-tables-on-homelessness"
+)
+QUARTER_OF = {
+    "January to March": 1,
+    "April to June": 2,
+    "July to September": 3,
+    "October to December": 4,
+}
+
+
+def ta_quarter_files(page: bytes) -> dict[str, str]:
+    """quarter -> workbook address, as the study picked them: a revised edition preferred,
+    accessible copies skipped."""
+    body = json.loads(page)["details"]["body"]
+    out: dict[str, tuple[str, bool]] = {}
+    pat = r'<a[^>]+href="(https://assets\.publishing\.service\.gov\.uk/[^"]+)"[^>]*>(.*?)</a>'
+    for url, title in re.findall(pat, body, flags=re.S):
+        title = " ".join(re.sub(r"<[^>]+>", " ", title).split())
+        m = re.match(
+            r"Detailed local authority level tables: (January to March|April to June|"
+            r"July to September|October to December) (\d{4})(.*)$",
+            title,
+        )
+        if not m or "ccessible" in title:
+            continue
+        q = f"{m.group(2)}-Q{QUARTER_OF[m.group(1)]}"
+        revised = "revised" in m.group(3).lower()
+        if q not in out or (revised and not out[q][1]):
+            out[q] = (url, revised)
+    return {q: u for q, (u, _r) in sorted(out.items())}
+
+
+def ta1_totals(body: bytes, url: str) -> tuple[float, float]:
+    """(England, London) households in temporary accommodation at the quarter's end, from
+    table TA1: the first column whose header names households in temporary accommodation."""
+    if url.lower().endswith(".xlsx"):
+        import zipfile
+        from xml.etree import ElementTree as ET
+
+        with zipfile.ZipFile(io.BytesIO(body)) as z:
+            wb = ET.fromstring(z.read("xl/workbook.xml"))
+        m = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+        name = next(
+            e.get("name")
+            for e in wb.iter(m + "sheet")
+            if re.fullmatch(r"TA1_?", e.get("name").strip(), re.I)
+        )
+        rows = (
+            (name, ["" if c is None else str(c).strip() for c in r]) for r in xlsx_rows(body, name)
+        )
+    else:
+        rows = ((sh, [str(c).strip() for c in r]) for sh, r in ods_rows(body))
+    col, eng, seen = None, None, []
+    for sheet, row in rows:
+        if not re.fullmatch(r"TA1_?", (sheet or "").strip(), re.I):
+            continue
+        if eng is None:
+            seen.append(row)
+        if len(row) > 1 and row[0] == "E92000001" and row[1].upper() == "ENGLAND":
+            for hdr in reversed(seen[:-1]):
+                for k, c in enumerate(hdr):
+                    if re.search(r"households in (TA|temporary accommodation)", c, re.I) and (
+                        "per" not in c.lower()
+                    ):
+                        col = k
+                        break
+                if col is not None:
+                    break
+            if col is None:
+                raise ValueError("no temporary accommodation total column in table TA1")
+            eng = float(row[col])
+        elif eng is not None and len(row) > 1 and row[0] == "E12000007" and row[1] == "London":
+            return eng, float(row[col])
+    raise ValueError("no England or London row in table TA1")
+
+
+def govuk_ta_fetch(series_id: str, spec: dict) -> int:
+    page_key = f"{series_id}.page.json"
+    if not snapshot.fetch(ID, page_key, GOVUK_TA_PAGE):
+        return 1
+    fails = 0
+    for q, url in ta_quarter_files(snapshot.read(ID, page_key)).items():
+        if q < spec["from"]:
+            continue
+
+        def reduce(body: bytes, url: str = url) -> bytes:
+            eng, lon = ta1_totals(body, url)
+            return f"england,london\n{eng!r},{lon!r}\n".encode()
+
+        fails += not snapshot.fetch(ID, f"{series_id}.{q}.csv", url, reduce=reduce, timeout=300)
+    return fails
+
+
+def _ta_quarters(series_id: str, spec: dict) -> list[str]:
+    page_key = f"{series_id}.page.json"
+    if not snapshot.has(ID, page_key):
+        return []
+    files = ta_quarter_files(snapshot.read(ID, page_key))
+    return [q for q in files if q >= spec["from"]]
+
+
+def govuk_ta_keys(series_id: str, spec: dict) -> list[str]:
+    return [f"{series_id}.page.json"] + [
+        f"{series_id}.{q}.csv" for q in _ta_quarters(series_id, spec)
+    ]
+
+
+def govuk_ta_links(spec: dict) -> list[str]:
+    return ["https://www.gov.uk/government/statistical-data-sets/live-tables-on-homelessness"]
+
+
+def govuk_ta_values(series_id: str, spec: dict) -> dict[str, dict]:
+    out = {}
+    for q in _ta_quarters(series_id, spec):
+        key = f"{series_id}.{q}.csv"
+        if not snapshot.has(ID, key):
+            continue
+        row = next(csv.DictReader(io.StringIO(snapshot.read(ID, key).decode())))
+        out[q] = {"value": _v(row["london"]), "provisional": False}
+    return out
+
+
+# ------------------------------------------------------------------ FRED
+FRED = "https://fred.stlouisfed.org/graph/fredgraph.csv?id="
+
+
+def fred_fetch(series_id: str, spec: dict) -> int:
+    return int(not snapshot.fetch(ID, f"{series_id}.csv", FRED + spec["fred_series"]))
+
+
+def fred_keys(series_id: str, spec: dict) -> list[str]:
+    return [f"{series_id}.csv"]
+
+
+def fred_links(spec: dict) -> list[str]:
+    return [FRED + spec["fred_series"], "https://fred.stlouisfed.org/series/" + spec["fred_series"]]
+
+
+def fred_values(series_id: str, spec: dict) -> dict[str, dict]:
+    """Monthly rows; FRED leaves a month blank (or ".") where the publisher has no value."""
+    key = f"{series_id}.csv"
+    if not snapshot.has(ID, key):
+        return {}
+    rd = csv.reader(io.StringIO(snapshot.read(ID, key).decode()))
+    head = next(rd)
+    if len(head) != 2 or head[1] != spec["fred_series"]:
+        raise ValueError(f"FRED answer for {series_id} has columns {head}")
+    out = {}
+    for date, value in rd:
+        if value.strip() in ("", "."):
+            continue
+        out[date[:7]] = {"value": _v(value), "provisional": False}
+    return out
+
+
 # ------------------------------------------------------------------ London Datastore
 LDS_API = "https://data.london.gov.uk/api/v2/dataset/"
 
@@ -436,6 +634,18 @@ LDS_READERS = {"mps_borough": read_mps_borough}
 
 
 KINDS = {
+    "govuk_ta": {
+        "fetch": govuk_ta_fetch,
+        "keys": govuk_ta_keys,
+        "values": govuk_ta_values,
+        "links": govuk_ta_links,
+    },
+    "fred": {
+        "fetch": fred_fetch,
+        "keys": fred_keys,
+        "values": fred_values,
+        "links": fred_links,
+    },
     "ons_dataset": {
         "fetch": ons_dataset_fetch,
         "keys": ons_dataset_keys,

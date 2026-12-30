@@ -52,38 +52,34 @@ series:
   # study's own construction (measuring-what-matters src/official/*.py) on the live file, and
   # is used only where it matches the study's values (see study_refetch.comparison).
   nyc_cost_of_living_main:
-    kind: bls
-    # The study read FRED's copy of this BLS series; BLS publishes it under the same id.
-    bls_series: CUURA101SA0L2
-    first_year: 2017
-    from: "2017-01"
+    kind: fred
+    # The study read these four from FRED's CSV address, which needs no key. FRED's ids keep the
+    # CPI's old New York area code (A101); the BLS API answers "Series does not exist" to them
+    # (Actions run 52694025094), so FRED stays the source. Publisher: BLS (public domain).
+    fred_series: CUURA101SA0L2
     license: bls-public-domain
-    publisher: "US Bureau of Labor Statistics, Consumer Price Index"
-    why: "BLS, the publisher of the CPI series the study read through FRED"
+    publisher: "US Bureau of Labor Statistics, Consumer Price Index, through FRED"
+    why: "FRED's copy of the BLS CPI series, the address the study read"
   nyc_cost_of_living_backup:
-    kind: bls
-    bls_series: CUURA101SAF1
-    first_year: 2017
-    from: "2017-01"
+    kind: fred
+    fred_series: CUURA101SAF1
     license: bls-public-domain
-    publisher: "US Bureau of Labor Statistics, Consumer Price Index"
-    why: "BLS, the publisher of the CPI series the study read through FRED"
+    publisher: "US Bureau of Labor Statistics, Consumer Price Index, through FRED"
+    why: "FRED's copy of the BLS CPI series, the address the study read"
   nyc_housing_backup:
-    kind: bls
-    bls_series: CUURA101SEHA
-    first_year: 2017
-    from: "2017-01"
+    kind: fred
+    fred_series: CUURA101SEHA
     license: bls-public-domain
-    publisher: "US Bureau of Labor Statistics, Consumer Price Index"
-    why: "BLS, the publisher of the CPI series the study read through FRED"
+    publisher: "US Bureau of Labor Statistics, Consumer Price Index, through FRED"
+    why: "FRED's copy of the BLS CPI series, the address the study read"
   nyc_economy_backup:
-    kind: bls
-    bls_series: SMS36935610000000001
-    first_year: 2017
-    from: "2017-01"
+    kind: fred
+    fred_series: SMS36935610000000001
+    # BLS revises each month's first estimate in the next two releases.
+    revises_months: 2
     license: bls-public-domain
-    publisher: "US Bureau of Labor Statistics, Current Employment Statistics"
-    why: "BLS, the publisher of the employment series the study read through FRED"
+    publisher: "US Bureau of Labor Statistics, Current Employment Statistics, through FRED"
+    why: "FRED's copy of the BLS employment series, the address the study read"
   nyc_housing_main:
     kind: socrata
     reader: dhs
@@ -265,3 +261,13 @@ series:
     license: ogl-v3
     publisher: "Office for National Statistics, Price Index of Private Rents"
     why: "the newest edition of the ONS Price Index of Private Rents workbook, which the study read"
+  london_housing_backup:
+    kind: govuk_ta
+    # The study's H-CLIC quarters (2018-Q2 on) came from these workbooks; the refresh reads the
+    # quarters from 2025 on (each workbook is several megabytes), and the study's earlier
+    # quarters are kept. MHCLG revises the newest quarter once, in the next release.
+    from: "2025-Q1"
+    revises_months: 1
+    license: ogl-v3
+    publisher: "Ministry of Housing, Communities and Local Government, statutory homelessness live tables"
+    why: "the MHCLG detailed local authority workbooks the study read, newest edition of each quarter"

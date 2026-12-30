@@ -215,6 +215,81 @@
   "sha256": "518f6b5df12e52a9bacc03d2095f80910d117c174258c370326d4bc94d3bff34",
   "bytes": 9985
  },
+ "london_housing_backup.2025-Q1.csv": {
+  "url": "https://assets.publishing.service.gov.uk/media/699d95ae07d7bff3604d6c0c/Statutory_Homelessness_Detailed_Local_Authority_Data_202503_revised.ods",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:27:27Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "42172c1dd5b8fe2f63cfaa3200c27f1d04eb8a5228a829ee19f9237c1ff34e27",
+  "download_bytes": 1727504,
+  "sha256": "75f8af6258cf05f7d810f8cd8d93058f48bf687411c213d093e88749be7ff6a5",
+  "bytes": 32
+ },
+ "london_housing_backup.2025-Q2.csv": {
+  "url": "https://assets.publishing.service.gov.uk/media/6a2c1fe0e50716856ed4b008/Detailed_LA_202506_revised_corrected.xlsx",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:27:30Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "7abbeede9ce7d0c74ecbeb220f8265228f7a4ecd7fcd0dbecafd911d9813d2be",
+  "download_bytes": 2563761,
+  "sha256": "5aa1482e3299bcfc296de3067a657cc54d2969ad93c520fa29d2762e8d03c310",
+  "bytes": 32
+ },
+ "london_housing_backup.2025-Q3.csv": {
+  "url": "https://assets.publishing.service.gov.uk/media/69f089bd606c20d4121634b7/Statutory_Homelessness_Detailed_Local_Authority_Data_202509_revised.ods",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:27:31Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "ec8dd80960c8be831c2633c52b1adf2feee85ed02b807fc667f636a3dd5234b9",
+  "download_bytes": 1782959,
+  "sha256": "bb1861dd1504f6aed474187570ca5d8fe49ff8606870c7eff5d443b98b970c21",
+  "bytes": 32
+ },
+ "london_housing_backup.2025-Q4.csv": {
+  "url": "https://assets.publishing.service.gov.uk/media/6a8302c63be22055c1aaa3c2/Statutory_Homelessness_Detailed_Local_Authority_Data_202512_revised.ods",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:27:33Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "f8a111e0b5761f6b0ca62a7bc8736f7f57aa971601125c73d9f1d40547f96ad9",
+  "download_bytes": 1179102,
+  "sha256": "3852a2f76e921bf2f0b8770090f9d7443cbe73234bc4a8a632bef15717f63830",
+  "bytes": 32
+ },
+ "london_housing_backup.2026-Q1.csv": {
+  "url": "https://assets.publishing.service.gov.uk/media/6b05a317a585c9f851e13b3d/StatutoryHomelessness_JanMar2026revised_DetailedLocalAuthorityData_202603.ods",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:27:35Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "c2b4662225b74e58649e8125da58c50620d126edba08b74d1b26269b8a3cabc9",
+  "download_bytes": 1410943,
+  "sha256": "53249abfdb0f7ee29005ea470457418c9b8b5fcac90eef9b7411ba766ffbcaab",
+  "bytes": 32
+ },
+ "london_housing_backup.2026-Q2.csv": {
+  "url": "https://assets.publishing.service.gov.uk/media/6b05a39cd2f0c0b2b3138ef4/StatutoryHomelessness_Apr-Jun2026_DetailedLocalAuthorityData_202606.ods",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:27:37Z",
+  "status": 200,
+  "error": null,
+  "download_sha256": "fa9157c89bbcc91785ee7187af5ad3fbff56ba9bf6e9ea5cf5b5e1dbdb79a22d",
+  "download_bytes": 1419928,
+  "sha256": "2ebe4d1c1105a9505a70e040f4138d5ddeda5333cd9a2ee2029f9a244b31ae45",
+  "bytes": 32
+ },
+ "london_housing_backup.page.json": {
+  "url": "https://www.gov.uk/api/content/government/statistical-data-sets/live-tables-on-homelessness",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:27:26Z",
+  "status": 200,
+  "error": null,
+  "sha256": "51bf6948e81aa505e1029a8a77904d894788a7ca4e4b2fee58e213403c63c5eb",
+  "bytes": 232270
+ },
  "london_housing_main.csv": {
   "url": "https://www.ons.gov.uk/file?uri=/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics/16december2026/priceindexofprivaterentsukmonthlypricestatistics.xlsx",
   "post": null,
@@ -262,32 +337,32 @@
   "sha256": "bc9cf464e7c7bbbf38b33f062a52ed463bbb9751b4f8b5d5d0cc3d74ac4ee375",
   "bytes": 139994
  },
- "nyc_cost_of_living_backup_2017-2026.json": {
-  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
-  "post": "{\"seriesid\": [\"CUURA101SAF1\"], \"startyear\": \"2017\", \"endyear\": \"2026\"}",
-  "retrieved_utc": "2026-12-30T06:22:38Z",
+ "nyc_cost_of_living_backup.csv": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SAF1",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:26:12Z",
   "status": 200,
   "error": null,
-  "sha256": "67ba588194dee87207c2912bf7d189bd501d315b306a8836428ddaecb6a3075f",
-  "bytes": 172
+  "sha256": "0dffe37ee8189be015fbd24180187140f0ff9c7f6346b28263fa4e925b057661",
+  "bytes": 23273
  },
- "nyc_cost_of_living_main_2017-2026.json": {
-  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
-  "post": "{\"seriesid\": [\"CUURA101SA0L2\"], \"startyear\": \"2017\", \"endyear\": \"2026\"}",
-  "retrieved_utc": "2026-12-30T06:22:37Z",
+ "nyc_cost_of_living_main.csv": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SA0L2",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:26:11Z",
   "status": 200,
   "error": null,
-  "sha256": "c6856e207572f607737cfb6ab7a6a49d5e23b29ff5d6cf56c36f3d111bed030b",
-  "bytes": 174
+  "sha256": "f4a543f76da1b070e0105034cc613532cec9b9d056400e3e2a365260866b1b28",
+  "bytes": 11464
  },
- "nyc_economy_backup_2017-2026.json": {
-  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
-  "post": "{\"seriesid\": [\"SMS36935610000000001\"], \"startyear\": \"2017\", \"endyear\": \"2026\"}",
-  "retrieved_utc": "2026-12-30T06:22:38Z",
+ "nyc_economy_backup.csv": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SMS36935610000000001",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:26:13Z",
   "status": 200,
   "error": null,
-  "sha256": "993c218614277a76732475ec456b84500c24e09753359576ca0a8096c8d6b5c5",
-  "bytes": 10550
+  "sha256": "151461c4f4cf120147f2e66e5a94356ea3141832f937e78dc80f381ea268de8e",
+  "bytes": 8012
  },
  "nyc_economy_main_1976-1985.json": {
   "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
@@ -361,14 +436,14 @@
   "sha256": "08aa4aca88b1f1e597f7b28fffcee5123c9c6648af57637d410ee9099c59d455",
   "bytes": 39205
  },
- "nyc_housing_backup_2017-2026.json": {
-  "url": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
-  "post": "{\"seriesid\": [\"CUURA101SEHA\"], \"startyear\": \"2017\", \"endyear\": \"2026\"}",
-  "retrieved_utc": "2026-12-30T06:22:38Z",
+ "nyc_housing_backup.csv": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CUURA101SEHA",
+  "post": null,
+  "retrieved_utc": "2026-12-30T06:26:12Z",
   "status": 200,
   "error": null,
-  "sha256": "0ac5df4761ada66cb6d2343a538470a56a7a7beb001824766d27508713149748",
-  "bytes": 172
+  "sha256": "0496d20064db1f345f72961201f57a4c882aa85f16f88df2c88ec5da927bbd70",
+  "bytes": 21917
  },
  "nyc_housing_main.q0.json": {
   "url": "https://data.cityofnewyork.us/resource/k46n-sa2m.json?%24select=date_trunc_ym%28date_of_census%29+as+month%2Cavg%28total_individuals_in_shelter%29+as+avg_individuals%2Ccount%28distinct+date_of_census%29+as+n_days&%24group=month&%24order=month&%24limit=50000",
