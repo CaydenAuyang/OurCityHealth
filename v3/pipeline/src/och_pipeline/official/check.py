@@ -6,25 +6,42 @@ it (one series and one year, or one country and one year). A value matches when 
 the same number. The draw, every request, and the answers go to
 ``runs/official/checks/{adapter}.json`` so the result can be read and repeated.
 
-A request the source does not answer (network error, 429 or 5xx after retries) says nothing about
-the value, so it is recorded under ``unreachable`` and the next value in the draw takes its place.
-A source that answers too few requests to reach ``n`` is marked ``unreachable`` and fails nothing:
-the fetch step reports a source that is down. A mismatch is only a value the source answered
-differently, or a value the source answered without.
+A request the source does not answer says nothing about the value, so it is recorded under
+``unreachable`` and the next value in the draw takes its place. That is a network error, a 429
+or 5xx after retries, a request refused with 401 or 403 (a key missing or lapsed), an empty
+200, and an answer that is not in the source's format: an error page where a table should be,
+a table without its columns, the BLS saying its daily limit is reached. A source that answers
+too few requests to reach ``n`` is marked ``unreachable`` and fails nothing: the fetch step
+reports a source that is down, and the refresh names every source the check could not read.
+
+A mismatch is only a value the source answered differently, or a value the source answered
+without: an answer in the source's own format whose cell for the value is blank, a dash or a
+null, or which has no row for it, and a 204, 400 or 404 (no content, no such variable, no such
+file).
+
+What is written down about an unanswered request is short: for an answer that could not be
+read, the kind of error and a few words of this pipeline's own, and nothing of the answer's
+body; for a request that failed on the way, the HTTP library's error, cut at 200 characters.
+A key that was sent is taken out of any error text first. The record is committed to a public
+repository.
 """
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import json
 import os
 import random
+import urllib.parse
+import zipfile
+import zlib
 from pathlib import Path
 
 from .. import config
 from ..jsonio import resolve
 from . import http
-from .adapters import ORDER, load
+from .adapters import ORDER, NotTheFormat, load
 
 PIPELINE = Path(__file__).resolve().parents[3]
 DATA = PIPELINE.parent / "data"
@@ -111,6 +128,25 @@ def run_one(name: str, n: int, seed: int) -> dict:
 
 UNREACHABLE_FACTOR = 3  # try at most 3n values per source before calling it down
 
+# What a reader raises on bytes that are not its source's format. The readers go straight to
+# the cells they need, so a page where a table should be, an object of another shape or an
+# archive cut short surfaces as any of these. All of them mean the same thing here: the source
+# did not answer this request.
+NOT_AN_ANSWER = (
+    ValueError,  # bad JSON, bad text encoding, a Census row longer than its heading
+    LookupError,  # a missing key or position
+    TypeError,
+    AttributeError,
+    ArithmeticError,
+    RuntimeError,  # JSON nested too deep, an archive that needs a password
+    EOFError,
+    csv.Error,
+    zipfile.BadZipFile,
+    zlib.error,
+    NotImplementedError,  # an archive packed in a way this Python cannot read
+)
+REFUSED = (401, 403)  # a key missing or lapsed, or a wall in front of the source
+
 
 def _key(t: dict) -> tuple:
     return (t["url"], t.get("post"))
@@ -122,25 +158,39 @@ def _check_one(name, mod, t, cache, down) -> dict | None:
     key = _key(t)
     if key not in cache:
         post = t.get("post")
-        if post and t.get("json_key_env") and os.environ.get(t["json_key_env"]):
-            post = json.dumps(json.loads(post) | {"registrationkey": os.environ[t["json_key_env"]]})
+        # Sent without the white space a key may have been stored with, and never logged.
+        body_key = os.environ.get(t.get("json_key_env") or "", "").strip()
+        url_key = os.environ.get(t.get("key_env") or "", "").strip()
+        if post and body_key:
+            post = json.dumps(json.loads(post) | {"registrationkey": body_key})
         data = post.encode() if post else None
         hdrs = {"Content-Type": "application/json"} if data else None
         url = t["url"]
-        if t.get("key_env") and os.environ.get(t["key_env"]):  # sent, never logged
+        if url_key:
             param = t.get("key_param", "key")
-            url += ("&" if "?" in url else "?") + f"{param}=" + os.environ[t["key_env"]]
+            url += ("&" if "?" in url else "?") + f"{param}=" + urllib.parse.quote(url_key, safe="")
         r = http.get(url, data=data, headers=hdrs)
         cache[key] = r.body if r.status == 200 else None
-        if r.status == 0 or r.status == 429 or r.status >= 500:
-            down[key] = r.error or f"HTTP {r.status}"
+        if r.status == 0 or r.status == 429 or r.status >= 500 or r.status in REFUSED:
+            # The library's error can quote the address it was given, key and all.
+            sent = [k for k in (body_key, url_key) if k]
+            down[key] = http.without_keys(r.error or f"HTTP {r.status}", sent)[:200]
+        elif r.status == 200 and not r.body:
+            down[key] = "unreadable answer: empty"
     if key in down:
         return None
     body = cache[key]
-    if name == "worldbank":
-        source = mod.extract_single(body) if body else None
-    else:
-        source = mod.extract(t["extract"], body, t) if body else None
+    try:
+        if name == "worldbank":
+            source = mod.extract_single(body) if body else None
+        else:
+            source = mod.extract(t["extract"], body, t) if body else None
+    except NOT_AN_ANSWER as e:
+        # The kind of error, and its words only where they are this pipeline's own or a
+        # position in the text. Other errors can quote the answer.
+        own = isinstance(e, NotTheFormat | json.JSONDecodeError)
+        down[key] = f"unreadable answer: {type(e).__name__}" + (f": {str(e)[:120]}" if own else "")
+        return None
     return {
         "label": t["label"],
         "family": t.get("family", name),

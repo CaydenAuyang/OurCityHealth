@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { formatNumber, roundHalfAway } from '../src/lib/format';
-import { FROZEN, listed, official as officialFile, officialShown, tooOld } from './state';
+import { officialNotesById } from '../src/config/voice-notes';
+import { FROZEN, listed, official as officialFile, officialShown, tooOld, withALine } from './state';
 
 // Checks on the built site (BRIEF.md section 6 and the art direction's limits): script budgets,
 // keyboard paths, reduced motion, no script, and the things a reviewer found by running it.
@@ -13,8 +14,15 @@ const OFFICIAL_ONLY = ['/paris/'];
 // Cayden has ruled on, so neither voice is drawn even in preview. Once the gates are frozen an
 // official series that failed a check is hidden with its stave: London's transport and
 // environment, New York's education, Hong Kong's safety and education, Paris's safety and
-// transport (cities.json `issues_published`).
-const STAVES: Record<string, number> = FROZEN ? { '/london/': 5, '/new-york/': 8, '/hong-kong/': 7, '/paris/': 1 } : { '/london/': 7, '/new-york/': 9, '/hong-kong/': 9, '/paris/': 3 };
+// transport (cities.json `issues_published`). Frozen, the count is read from the data and not
+// written here: a series past its expected update hides itself with its stave at a monthly
+// refresh (London's housing and cost of living on 3 January 2027), and the refresh runs this
+// suite on the month's data before it may merge. On 2026-12-30 the data gives London 5, New
+// York 8, Hong Kong 7 and Paris 1. Which issues the three cities publish, and that an issue may
+// only go by the stale rule, is pinned in the pipeline (tests/test_gates_and_io.py).
+const STAVES: Record<string, number> = FROZEN
+  ? Object.fromEntries(['london', 'new-york', 'hong-kong', 'paris'].map((id) => [`/${id}/`, withALine(id).length]))
+  : { '/london/': 7, '/new-york/': 9, '/hong-kong/': 9, '/paris/': 3 };
 // City pages where news or search is drawn, so the playhead has their figures to read.
 const WITH_ATTENTION = ['/new-york/', '/hong-kong/'];
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
@@ -2682,13 +2690,24 @@ test.describe('what each voice can tell you, and where the lines parted', () => 
   });
 
   test('a short title shared by two measures gets the note for its own measure', async ({ page }) => {
-    // "Private rent index" is Hong Kong's RVD index and London's ONS index.
+    // "Private rent index" is Hong Kong's RVD index and London's ONS index. Each keeps its own
+    // note, whatever the month's data shows.
+    expect(officialNotesById.hk_housing_main!.cant).toContain('Subdivided flats');
+    expect(officialNotesById.london_housing_main!.cant).toContain('new lets');
+    expect(officialNotesById.london_housing_main!.cant).not.toContain('Subdivided');
+    // On the page a note stands beside a figure that is shown. A figure the data hides (past its
+    // expected update at a monthly refresh, as London's rents are on 3 January 2027) has none.
+    const shown = (city: string) => officialShown(CITIES.find((c) => c.id === city)!).includes('housing');
     await page.goto('/hong-kong/housing/');
-    await expect(page.locator('[data-voice-note="official"]')).toContainText('Subdivided flats');
+    const hongKong = page.locator('[data-voice-note="official"]');
+    if (shown('hong-kong')) await expect(hongKong).toContainText('Subdivided flats');
+    else await expect(hongKong).toHaveCount(0);
     await page.goto('/london/housing/');
     const london = page.locator('[data-voice-note="official"]');
-    await expect(london).toContainText('new lets');
-    await expect(london).not.toContainText('Subdivided');
+    if (shown('london')) {
+      await expect(london).toContainText('new lets');
+      await expect(london).not.toContainText('Subdivided');
+    } else await expect(london).toHaveCount(0);
   });
 
   test('every stretch in the data whose lines are both drawn is on its page', async ({ request }) => {

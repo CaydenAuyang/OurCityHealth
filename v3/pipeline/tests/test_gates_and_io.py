@@ -4,7 +4,8 @@ import json
 
 import pytest
 
-from och_pipeline import gates, jsonio
+from och_pipeline import config, gates, jsonio
+from och_pipeline.periods import add_months
 
 
 def test_official_gate_needs_every_check():
@@ -125,17 +126,22 @@ def test_what_the_three_cities_measure(built):
     # search: Hong Kong's area is the city, New York's is a named metro area, and London's
     # is England, a region, which does not match. The sets pinned are the study's table; a
     # file built from a month's downloads is held to what it says itself (above).
-    if not _search_from_the_months_downloads(built, cities["hong-kong"]):
-        assert cities["hong-kong"]["voices"]["search"]["issues_published"] == [
+    _search_unless_stale(
+        built,
+        cities["hong-kong"],
+        [
             "economy",
             "housing",
             "environment",
             "health",
             "cost_of_living",
             "governance",
-        ]
-    if not _search_from_the_months_downloads(built, cities["new-york"]):
-        assert cities["new-york"]["voices"]["search"]["issues_published"] == [
+        ],
+    )
+    _search_unless_stale(
+        built,
+        cities["new-york"],
+        [
             "safety",
             "economy",
             "housing",
@@ -144,45 +150,91 @@ def test_what_the_three_cities_measure(built):
             "health",
             "cost_of_living",
             "governance",
-        ]
+        ],
+    )
     assert not cities["london"]["voices"]["search"]["published"]
     assert cities["london"]["voices"]["search"]["issues_published"] == []
     # official: licenses are read from each publisher's terms (config/official/). A series
     # passes when its terms let a free, non-commercial site show it and it is fresh.
     # (stale_grace_months is 1: see the reason in gates.yml)
-    assert cities["hong-kong"]["voices"]["official"]["issues_published"] == [
-        "economy",
-        "housing",
-        "transport",
-        "environment",
-        "health",
-        "cost_of_living",
-    ]
-    assert cities["new-york"]["voices"]["official"]["issues_published"] == [
-        "safety",
-        "economy",
-        "housing",
-        "transport",
-        "environment",
-        "health",
-        "cost_of_living",
-    ]
-    assert cities["london"]["voices"]["official"]["issues_published"] == [
-        "safety",
-        "economy",
-        "housing",
-        "education",
-        "cost_of_living",
-    ]
+    pinned = {
+        "hong-kong": [
+            "economy",
+            "housing",
+            "transport",
+            "environment",
+            "health",
+            "cost_of_living",
+        ],
+        "new-york": [
+            "safety",
+            "economy",
+            "housing",
+            "transport",
+            "environment",
+            "health",
+            "cost_of_living",
+        ],
+        "london": ["safety", "economy", "housing", "education", "cost_of_living"],
+    }
+    for cid, issues in pinned.items():
+        _published_unless_stale(built, cities[cid], issues)
     # Hong Kong crime: the police's own open copy on DATA.GOV.HK replaced the study's (whose
     # terms need permission); it ends in 2024, so the series is stale until 2025 is added
     d = json.loads(built["official/hong-kong/safety.json"])
     assert [c["id"] for c in d["gate"]["checks"] if not c["passes"]] == ["fresh"]
     assert d["source"]["license"]["reuse"] == "open"
-    # New York unemployment: refetched from BLS, public domain
+    # New York unemployment: refetched from BLS, public domain (shown unless the stale rule
+    # alone hides it, as it does when a month's BLS download fails)
     d = json.loads(built["official/new-york/economy.json"])
-    assert d["published"] and d["source"]["license"]["reuse"] == "open"
+    assert d["published"] or _stale_alone(d), d["gate"]["checks"]
+    assert d["source"]["license"]["reuse"] == "open"
     assert d["source"]["links"][0] == "https://data.bls.gov/timeseries/LASCT365100000000003"
+
+
+def _published_unless_stale(built, city, pinned):
+    """The official issues a city published at the study's date, less those hidden since by the
+    stale rule alone (a study series is not refetched, so each one hides itself once it is past
+    its expected update plus the grace in gates.yml). Any other change still fails: an issue
+    lost to another check, one hidden while still fresh, or one that was never pinned.
+
+    "Stale" is read from the file's own dates as well as its flag, so a fault that marks a
+    series stale while it is on time fails here too (tests/test_three_city_pins_break.py)."""
+    published = city["voices"]["official"]["issues_published"]
+    assert set(published) <= set(pinned), (city["id"], set(published) - set(pinned))
+    for issue in pinned:
+        if issue in published:
+            continue
+        d = json.loads(built[f"official/{city['id']}/{issue}.json"])
+        assert _stale_alone(d), (city["id"], issue, d["gate"]["checks"], d["freshness"])
+
+
+def _stale_alone(d) -> bool:
+    """An official file hidden by the stale rule and nothing else: `fresh` is its only failing
+    check, its flag says stale, and its own dates agree (the build date is past the expected
+    update plus the grace in gates.yml)."""
+    failing = [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
+    f = d.get("freshness") or {}
+    if failing != ["fresh"] or not f.get("stale"):
+        return False
+    grace = int(config.load("gates")["official"]["stale_grace_months"])
+    return f["as_of"] > add_months(f["expected_next_by"], grace)
+
+
+def _search_unless_stale(built, city, pinned):
+    """A city's search issues as pinned, or none at all when the search file was hidden by the
+    stale rule alone (a search file whose newest month is past its expected update plus the
+    grace hides as a whole). Any other change still fails. A file built from a month's own
+    downloads is not the study's table, and is held to what it says itself
+    (``_search_from_the_months_downloads``)."""
+    if _search_from_the_months_downloads(built, city):
+        return
+    published = city["voices"]["search"]["issues_published"]
+    if published == pinned:
+        return
+    d = json.loads(built[f"search/{city['id']}.json"])
+    failing = [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
+    assert published == [] and failing == ["fresh"], (city["id"], published, failing)
 
 
 def test_canonical_json():
