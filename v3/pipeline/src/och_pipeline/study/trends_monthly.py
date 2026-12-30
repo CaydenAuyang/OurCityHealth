@@ -25,7 +25,6 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..jsonio import num
 from ..periods import month_index, month_text
 from ..search import build as search_build
 from ..search import config as search_config
@@ -172,6 +171,13 @@ def lines() -> dict:
         and 0 < out["max_mean_difference"] < 1
     ):
         raise ValueError(f"study_monthly.agreement in config/search/pulls.yml is not usable: {a}")
+    for k in ("min_correlation", "max_mean_difference"):
+        # The figures are stored to four decimals and judged as stored (``_cut``, ``_away``).
+        if abs(out[k] * _GRID - round(out[k] * _GRID)) > _NOISE:
+            raise ValueError(
+                f"study_monthly.agreement.{k} in config/search/pulls.yml has more than four "
+                f"decimals ({a[k]}); the comparison's figures are stored to four"
+            )
     return out
 
 
@@ -189,6 +195,35 @@ def _pearson(x: Sequence[float], y: Sequence[float]) -> float | None:
     return statistics.correlation(x, y)
 
 
+# The comparison's two figures are stored to four decimals and judged as stored, so a reader
+# who applies the lines to the file gets the answer the build got. Stored that way a figure
+# must never read better than the true one: rounded to the nearest, a correlation of 0.89996
+# was stored as 0.9 and passed a line that says "at least 0.90" (break pass, 2026-12-30). So
+# a correlation is cut, never rounded up, and a ratio of means is taken away from 1. The lines
+# have at most four decimals, so cutting never fails a figure that is on or inside its line.
+# (The small allowance is for the arithmetic: a ratio of exactly 1.1 computes as
+# 1.1000000000000003, and a series set against itself correlates at 0.9999999999999998.)
+_GRID = 10_000
+_NOISE = 1e-6  # in units of the last stored decimal
+
+
+def _cut(x: float | None) -> float | None:
+    """A correlation as it is stored: to four decimals, never above the true figure."""
+    if x is None or not math.isfinite(x):
+        return None
+    return math.floor(x * _GRID + _NOISE) / _GRID
+
+
+def _away(x: float | None) -> float | None:
+    """A ratio of mean shares as it is stored: to four decimals, never nearer 1 than the
+    true figure."""
+    if x is None or not math.isfinite(x):
+        return None
+    if x >= 1:
+        return math.ceil(x * _GRID - _NOISE) / _GRID
+    return math.floor(x * _GRID + _NOISE) / _GRID
+
+
 def agreement(
     old: Sequence[Mapping], new: Sequence[Mapping], sets: Sequence[str], rule: Mapping
 ) -> dict:
@@ -200,8 +235,10 @@ def agreement(
     months are set against each other. A set passes when the correlation is at least
     ``min_correlation`` and the new mean differs from the study's by at most
     ``max_mean_difference`` of it. Both are read off the figures as they are stored, to four
-    decimals, so a reader who applies the lines to the file gets the same answer. A set with
-    too few months to make three averages, or with no movement to correlate, does not pass.
+    decimals, so a reader who applies the lines to the file gets the same answer; and they
+    are stored so that neither reads better than the true figure (``_cut``, ``_away``). A set
+    with too few months to make three averages, or with no movement to correlate, does not
+    pass.
     """
     k = int(rule["average_months"])
     out_sets: dict[str, dict] = {}
@@ -222,7 +259,7 @@ def agreement(
         mean_old = statistics.fmean(a[m] for m in common) if common else None
         mean_new = statistics.fmean(b[m] for m in common) if common else None
         ratio = mean_new / mean_old if mean_old else None
-        stored_r, stored_ratio = num(r, 4), num(ratio, 4)
+        stored_r, stored_ratio = _cut(r), _away(ratio)
         ok = (
             stored_r is not None
             and stored_ratio is not None

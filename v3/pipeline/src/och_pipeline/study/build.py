@@ -681,7 +681,8 @@ def monthly_report(kept: bool = False, ctx: Context | None = None) -> list[str]:
                     f"study's shares in the {len(agreement['sets'])} term sets compared "
                     f"(lowest correlation {min(s['correlation'] for s in sets):.4f}, mean "
                     f"shares {min(s['mean_ratio'] for s in sets):.4f} to "
-                    f"{max(s['mean_ratio'] for s in sets):.4f} of the study's)"
+                    f"{max(s['mean_ratio'] for s in sets):.4f} of the study's). "
+                    + _sets_shown(ctx, rows, monthly.rows, issues, area_check)
                 )
             continue
         ends = max(r["month"] for r in rows)
@@ -716,6 +717,51 @@ def monthly_report(kept: bool = False, ctx: Context | None = None) -> list[str]:
                 f"range at least {apart} hours apart (staged downloads of the range to "
                 f"{window}: {have})"
             )
+    return out
+
+
+def _sets_shown(
+    ctx: Context, study: list[dict], new: list[dict], issues: list[str], area_check: dict
+) -> str:
+    """What a file built from the month's downloads shows that the study's table does not,
+    and the other way round, in a sentence or two for the job's pull request.
+
+    The comparison with the study's shares says the downloads ask what the study asked. Which
+    term sets are shown is then decided on the new downloads by the gates every city has, and
+    a new pair of downloads reads zero in other months than the study's pair did. So a set
+    can go (Hong Kong's Health reads zero in 25 of the study's 274 months, and the check
+    allows a tenth) or come in (one the study's table did not show, which was therefore not
+    compared). For every other city `search compare` names a set gained or lost; it reads
+    staged/search/, where these two cities have no file, so it is said here (break pass,
+    2026-12-30).
+    """
+    was = _sets_passing(ctx, study, issues, area_check)
+    now = _sets_passing(ctx, new, issues, area_check)
+
+    def count(n: int) -> str:
+        return f"{n} term set is" if n == 1 else f"{n} term sets are"
+
+    if was == now:
+        return f"The same {len(now)} term sets are shown as on the study's table."
+    months = len({r["month"] for r in new})
+    limit = float(ctx.gates["search"]["max_zero_month_share"])
+    out = f"{count(len(now))} shown, {len(was)} on the study's table."
+    lost = [k for k in was if k not in now]
+    if lost:
+
+        def why(k: str) -> str:
+            zero = sum(r["zero_month_flag"] for r in new if r["category"] == k)
+            if gates.search_sparse_check(num(zero / months, 6), ctx.gates)["passes"]:
+                return f"{ctx.issue_name(k)} (it no longer passes its checks)"
+            return (
+                f"{ctx.issue_name(k)} (it reads zero in {zero} of {months} months; the check "
+                f"allows {limit:.0%})"
+            )
+
+        out += " No longer shown: " + "; ".join(why(k) for k in lost) + "."
+    gained = [ctx.issue_name(k) for k in now if k not in was]
+    if gained:
+        out += " Shown now, and not compared with the study's: " + ", ".join(gained) + "."
     return out
 
 
