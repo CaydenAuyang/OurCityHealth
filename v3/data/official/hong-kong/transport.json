@@ -36,7 +36,7 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "Transport Department, Hong Kong (monthly traffic and transport digest, table 7.1)",
+  "publisher": "Transport Department, Hong Kong (monthly traffic and transport digest)",
   "links": ["https://www.td.gov.hk/datagovhk_tis/mttd-csv/en/table71_eng.csv"],
   "license": {
    "name": "DATA.GOV.HK Terms and Conditions of Use",

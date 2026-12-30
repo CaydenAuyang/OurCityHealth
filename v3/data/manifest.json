@@ -1302,12 +1302,12 @@
    "bytes": 5771
   },
   "official/hong-kong/cost_of_living.json": {
-   "sha256": "c99cdd38a768ba7d6ad420e2df56dde6876f44506494ffb5991814f2e2fef185",
-   "bytes": 92234
+   "sha256": "b5c4f6bbe8c2aa752eed79d7f9cc7bff7b104e788ed51edb0c36e549e7237e58",
+   "bytes": 92197
   },
   "official/hong-kong/economy.json": {
-   "sha256": "69957f0bc275fde7352fcec2d1dff44b7ca86642d78971b949df92c05083a08f",
-   "bytes": 149009
+   "sha256": "f391973fef77b82d9af6c001387351ca049d3bb4c734a0d97f04dd95d5f71d8d",
+   "bytes": 148973
   },
   "official/hong-kong/education.json": {
    "sha256": "78f447e153b424411fc93d6faeead10d0c8e494383ef5286dcc44b9013b4e752",
@@ -1330,8 +1330,8 @@
    "bytes": 12977
   },
   "official/hong-kong/transport.json": {
-   "sha256": "c02a69b5c75915c15c8f2bc27e8083a02db409003c8991adb46e06e38629bf43",
-   "bytes": 39063
+   "sha256": "5d31f2b7dae0a39f5d6ca9b208af25c694a909f7e69314bba5c27d51f2639823",
+   "bytes": 39052
   },
   "official/houston/cost_of_living.json": {
    "sha256": "6b6a4ea61e2e88f647188e63413aebd1e7866b9eb87644569190d9da56b155ee",
@@ -1602,8 +1602,8 @@
    "bytes": 6504
   },
   "official/london/cost_of_living.json": {
-   "sha256": "3d79f98ab4adefa3fbeaaf2ca23d49e954f0e9f3534942d7328a2c6998f21533",
-   "bytes": 77111
+   "sha256": "3b0329851a4f69e8c05c99e20877fee4f1b613e067cb29ddf50daf57eacfb283",
+   "bytes": 77097
   },
   "official/london/economy.json": {
    "sha256": "c923fa8ecaac458625eb4767962ed95350aded8fc63658f104f81e7b7ff6f5d0",

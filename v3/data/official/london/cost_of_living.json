@@ -36,7 +36,7 @@
   "scope": "wider"
  },
  "source": {
-  "publisher": "Office for National Statistics, consumer price inflation (series D7G7)",
+  "publisher": "Office for National Statistics, consumer price inflation",
   "links": ["https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23", "https://www.ons.gov.uk/generator?format=csv&uri=/economy/inflationandpriceindices/timeseries/d7g7/mm23"],
   "license": {
    "name": "Open Government Licence v3.0",

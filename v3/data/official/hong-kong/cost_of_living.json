@@ -36,7 +36,7 @@
   "scope": "city"
  },
  "source": {
-  "publisher": "Census and Statistics Department, Hong Kong (table 510-60001A)",
+  "publisher": "Census and Statistics Department, Hong Kong",
   "links": ["https://www.censtatd.gov.hk/api/get.php?id=510-60001A&lang=en&full_series=1"],
   "license": {
    "name": "DATA.GOV.HK Terms and Conditions of Use",
@@ -641,7 +641,7 @@
    "scope": "city"
   },
   "source": {
-   "publisher": "Census and Statistics Department, Hong Kong (table 510-60002)",
+   "publisher": "Census and Statistics Department, Hong Kong",
    "links": ["https://www.censtatd.gov.hk/api/get.php?id=510-60002&lang=en&full_series=1"],
    "license": {
     "name": "DATA.GOV.HK Terms and Conditions of Use",
