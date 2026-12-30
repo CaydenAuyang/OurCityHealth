@@ -1,0 +1,317 @@
+"""Break pass on pull request 98 (2026-12-30), by a thread that built none of it: the source
+check (`official check`) when a publisher answers 200 with something other than its data.
+
+Pull request 98 made the check treat an answer the adapter cannot read as no answer, after the
+Census API answered with a page of HTML. It caught the one error that page raised. Here each
+adapter's own reader is handed the other things a publisher sends with a 200: an error page
+where a table or an archive should be, an error object, a table of another shape, and an
+answer that is in the source's format with the one cell blank. The first three are no answer
+(the value is drawn again); the last is the source answering without the value, which the
+check's own rule calls a mismatch.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import zipfile
+
+import pytest
+
+from och_pipeline.official import check
+from och_pipeline.official import http as ohttp
+from och_pipeline.refresh import runner
+
+HTML = b"""<!DOCTYPE html>
+<html>
+<head><title>Service temporarily unavailable</title></head>
+<body>
+<h1>Service temporarily unavailable</h1>
+<p>Please try again later, or see our status page.</p>
+</body>
+</html>
+"""
+ONE_LINE = b"<html><body><h1>Service temporarily unavailable</h1></body></html>"
+
+NOMIS = {
+    "extract": "nomis_single",
+    "gss": "E08000025",
+    "period_end": "2004-12-31",
+    "component": "value",
+}
+FINGERTIPS = {
+    "extract": "fingertips",
+    "gss": "E08000025",
+    "period_end": "2001-12-31",
+    "component": "female",
+}
+BLS = {"extract": "bls_single", "family": "bls", "series": "LAUCT350200000000003"}
+BLS = {**BLS, "period": "2005-01"}
+EPA = {"extract": "epa_aqi", "family": "epa", "series": "10740", "period": "2000"}
+RENT = {"extract": "acs_rent", "family": "acs", "series": "rent", "period": "2005"}
+COMMUTE = {"extract": "acs_commute", "family": "acs", "series": "commute", "period": "2006"}
+UNINSURED = {"extract": "acs_uninsured", "family": "acs", "series": "uninsured", "period": "2009"}
+FBI = {
+    "extract": "fbi_violent",
+    "family": "fbi",
+    "series": "NM0010100",
+    "agency": "Albuquerque Police Department",
+    "period": "2015-01",
+}
+EUROSTAT = {"extract": "eurostat_single"}
+WORLDBANK = {"extract": "worldbank_single"}
+
+
+def _zip(files: dict[str, str]) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for name, text in files.items():
+            z.writestr(name, text)
+    return buf.getvalue()
+
+
+def _check(monkeypatch, tmp_path, adapter: str, target: dict, body: bytes, values: int = 3):
+    """Run the real check for one adapter over `values` stored values, every request answered
+    200 with `body`."""
+    data = tmp_path / "data"
+    (data / "official").mkdir(parents=True, exist_ok=True)
+    (data / "official" / "x.json").write_text(json.dumps({"v": [1.0] * values}))
+    pool = [
+        {
+            **target,
+            "label": f"value {i}",
+            "file": "official/x.json",
+            "pointer": f"/v/{i}",
+            "url": f"https://example.test/{i}",
+        }
+        for i in range(values)
+    ]
+    monkeypatch.setattr(check, "DATA", data)
+    monkeypatch.setattr(check, "targets_for", lambda name: pool)
+    monkeypatch.setattr(
+        check.http,
+        "get",
+        lambda url, data=None, headers=None: ohttp.Response(url, 200, "text/html", body, 0.0),
+    )
+    return check.run_one(adapter, values, 1)
+
+
+# -- an answer that is not in the source's format is no answer ------------------------------------
+NOT_THE_FORMAT = [
+    ("uk", NOMIS, HTML, "a page where Nomis's table should be"),
+    ("uk", FINGERTIPS, HTML, "a page where Fingertips's table should be"),
+    ("uk", NOMIS, b"DATE,OBS_VALUE\n2004-12,8.6\n", "a Nomis table without its area column"),
+    ("uk", NOMIS, ONE_LINE, "a page of one line where Nomis's table should be"),
+    ("uk", FINGERTIPS, ONE_LINE, "a page of one line where Fingertips's table should be"),
+    ("uk", NOMIS, b"", "nothing where Nomis's table should be"),
+    ("us", EPA, _zip({"a.csv": "moved\n"}), "an EPA table that is one word"),
+    ("us", EPA, HTML, "a page where the EPA's archive should be"),
+    ("us", EPA, _zip({"readme.txt": "moved"}), "an EPA archive with no table in it"),
+    ("us", EPA, _zip({"a.csv": "CBSA,AQI\n10740,61\n"}), "an EPA table of another shape"),
+    ("us", EPA, _zip({"a.csv": "x"})[:40], "an EPA archive cut short"),
+    ("us", RENT, b'{"error": "unknown variable"}', "an error object from the Census"),
+    ("us", RENT, b"[]", "an empty list from the Census"),
+    ("us", RENT, b'[["B25064_001E", "state"]]', "a Census answer with its heading only"),
+    ("us", RENT, b'[["NAME", "state"], ["x", "35"]]', "a Census answer without the variable"),
+    ("us", FBI, b"[]", "a list where the FBI's object should be"),
+    ("us", FBI, b'{"offenses": {"actuals": "none"}}', "an FBI object of another shape"),
+    ("us", BLS, b"[]", "a list where the BLS's object should be"),
+    (
+        "us",
+        BLS,
+        b'{"status": "REQUEST_SUCCEEDED", "Results": {"series": [{"seriesID": "X"}]}}',
+        "a BLS series without its data",
+    ),
+    ("eurostat", EUROSTAT, b"[1, 2]", "a list where Eurostat's object should be"),
+    ("eurostat", EUROSTAT, b'{"value": [1, 2]}', "Eurostat values as a list"),
+    ("worldbank", WORLDBANK, b'[{"page": 1}, {"oops": 1}]', "a World Bank answer of another shape"),
+    ("worldbank", WORLDBANK, b'[{"page": 1}, [7]]', "World Bank rows that are not objects"),
+    ("us", RENT, b"[" * 100_000, "an answer nested too deep to read"),
+    ("uk", NOMIS, b"\xff\xfe\x00\x00not text", "bytes that are not text"),
+]
+
+
+@pytest.mark.parametrize(
+    ("adapter", "target", "body"),
+    [c[:3] for c in NOT_THE_FORMAT],
+    ids=[c[3] for c in NOT_THE_FORMAT],
+)
+def test_an_answer_that_is_not_the_sources_format_is_no_answer(
+    monkeypatch, tmp_path, adapter, target, body
+):
+    """Pull request 98: "a publisher's error page should never stop the check". As built that
+    held for a page that fails as JSON and for nothing else: a page where a table or an
+    archive should be, or an object of another shape, still ended the check with a
+    traceback."""
+    res = _check(monkeypatch, tmp_path, adapter, target, body)
+    assert res["drawn"] == 0 and res["values"] == []
+    assert len(res["unreachable"]) == 3
+    assert all(u["error"].startswith("unreadable answer") for u in res["unreachable"])
+    assert all(src["unreachable"] for src in res["by_source"].values())
+
+
+# -- an answer in the source's format, without the value, is a mismatch ---------------------------
+def _nomis(value: str) -> bytes:
+    return f"DATE,GEOGRAPHY_CODE,OBS_VALUE\n2004-12,E08000025,{value}\n".encode()
+
+
+def _fingertips(value: str) -> bytes:
+    head = "Area Code,Category,Time period range,Time period,Sex,Value"
+    return f"{head}\nE08000025,,1y,2001,Female,{value}\n".encode()
+
+
+def _bls(value: str) -> bytes:
+    row = {"year": "2005", "period": "M01", "value": value}
+    doc = {"status": "REQUEST_SUCCEEDED", "Results": {"series": [{"data": [row]}]}}
+    return json.dumps(doc).encode()
+
+
+def _fbi(value) -> bytes:
+    actuals = {"Albuquerque Police Department Offenses": {"01-2015": value}}
+    return json.dumps({"offenses": {"actuals": actuals}}).encode()
+
+
+WITHOUT_THE_VALUE = [
+    ("uk", NOMIS, _nomis(""), "Nomis, the cell blank"),
+    ("uk", NOMIS, _nomis("-"), "Nomis, a dash"),
+    ("uk", FINGERTIPS, _fingertips(""), "Fingertips, the cell blank"),
+    ("us", BLS, _bls("-"), "BLS, a dash (a month it did not publish)"),
+    ("us", BLS, _bls(""), "BLS, the value blank"),
+    ("us", RENT, b'[["B25064_001E", "state"], [null, "35"]]', "Census, a null"),
+    (
+        "us",
+        COMMUTE,
+        b'[["B08013_001E", "B08303_001E", "state"], ["100", "0", "35"]]',
+        "Census, nobody commuting to divide by",
+    ),
+    (
+        "us",
+        COMMUTE,
+        b'[["B08013_001E", "B08303_001E", "state"], ["100", null, "35"]]',
+        "Census, one of two cells null",
+    ),
+    (
+        "us",
+        UNINSURED,
+        b'[["B27001_001E", "B27001_005E", "state"], ["0", "0", "35"]]',
+        "Census, a total of nobody",
+    ),
+    ("us", FBI, _fbi("n/a"), "FBI, words where the count should be"),
+    ("us", EPA, _zip({"a.csv": "CBSA Code,Median AQI\n10740,\n"}), "EPA, the cell blank"),
+    ("eurostat", EUROSTAT, b'{"value": {"0": null}}', "Eurostat, a null"),
+    ("eurostat", EUROSTAT, b'{"value": {"0": ":"}}', "Eurostat, its mark for not available"),
+    ("worldbank", WORLDBANK, b'[{"page": 1}, [{"value": ""}]]', "World Bank, the value blank"),
+    ("worldbank", WORLDBANK, b'[{"page": 1}, [{"value": "NaN"}]]', "World Bank, not a number"),
+]
+
+
+@pytest.mark.parametrize(
+    ("adapter", "target", "body"),
+    [c[:3] for c in WITHOUT_THE_VALUE],
+    ids=[c[3] for c in WITHOUT_THE_VALUE],
+)
+def test_a_source_that_answers_without_the_value_is_a_mismatch_not_a_redraw(
+    monkeypatch, tmp_path, adapter, target, body
+):
+    """The check's rule: "A mismatch is only a value the source answered differently, or a
+    value the source answered without." An answer in the source's own format whose one cell
+    is blank, a dash or a null is the source answering without the value: the site shows a
+    figure the publisher no longer gives. Before pull request 98 that ended the check with a
+    traceback, which at least failed the step. As built it was "unreadable", drawn again and
+    passed in silence."""
+    res = _check(monkeypatch, tmp_path, adapter, target, body)
+    assert res["unreachable"] == []
+    assert res["drawn"] == 3 and res["matched"] == 0
+    assert all(v["source"] is None and v["matches"] is False for v in res["values"])
+
+
+def test_a_value_the_source_still_gives_matches_as_before(monkeypatch, tmp_path):
+    """The other side of the two tests above: each reader still reads its own format."""
+    cases = [
+        ("uk", NOMIS, _nomis("1.0")),
+        ("uk", FINGERTIPS, _fingertips("1.0")),
+        ("us", BLS, _bls("1.0")),
+        ("us", RENT, b'[["B25064_001E", "state"], ["1", "35"]]'),
+        ("us", COMMUTE, b'[["B08013_001E", "B08303_001E", "state"], ["50", "50", "35"]]'),
+        ("us", UNINSURED, b'[["B27001_001E", "B27001_005E", "state"], ["100", "1", "35"]]'),
+        ("us", FBI, _fbi(1)),
+        ("us", EPA, _zip({"a.csv": "CBSA Code,Median AQI\n10740,1\n"})),
+        ("eurostat", EUROSTAT, b'{"value": {"0": 1.0}}'),
+        ("worldbank", WORLDBANK, b'[{"page": 1}, [{"value": 1.0}]]'),
+    ]
+    for adapter, target, body in cases:
+        res = _check(monkeypatch, tmp_path, adapter, target, body)
+        assert (res["drawn"], res["matched"], res["unreachable"]) == (3, 3, []), (adapter, target)
+
+
+def test_one_unreadable_answer_does_not_hide_a_mismatch_in_the_next(monkeypatch, tmp_path):
+    """Unreadable answers are drawn again, and the values after them are still checked: a
+    source that sends a page for some requests and a different number for the rest fails."""
+    data = tmp_path / "data"
+    (data / "official").mkdir(parents=True)
+    (data / "official" / "x.json").write_text(json.dumps({"v": [1.0] * 12}))
+    pool = [
+        {
+            **NOMIS,
+            "label": f"value {i}",
+            "file": "official/x.json",
+            "pointer": f"/v/{i}",
+            "url": f"https://example.test/{i}",
+        }
+        for i in range(12)
+    ]
+
+    def get(url, data=None, headers=None):
+        i = int(url.rsplit("/", 1)[1])
+        return ohttp.Response(url, 200, "text/html", HTML if i % 2 else _nomis("2.0"), 0.0)
+
+    monkeypatch.setattr(check, "DATA", data)
+    monkeypatch.setattr(check, "targets_for", lambda name: pool)
+    monkeypatch.setattr(check.http, "get", get)
+    res = check.run_one("uk", 4, 1)
+    assert res["drawn"] == 4 and res["matched"] == 0
+    assert res["unreachable"] and all("unreadable" in u["error"] for u in res["unreachable"])
+
+
+def test_what_an_unreadable_answer_leaves_in_the_record_is_short(monkeypatch, tmp_path):
+    """The record of a check is committed to a public repository. An answer that cannot be
+    read leaves the kind of error and a few words in it, not the answer."""
+    page = b"<html>\n" + b"key=SECRET-KEY-0123456789,\n" * 4000 + b"</html>\n"
+    for adapter, target, body in [
+        ("uk", NOMIS, page),
+        ("us", RENT, page),
+        ("us", BLS, b'{"Results": {"series": [{"data": [{"key=SECRET-KEY-0123456789": 1}]}]}}'),
+        ("us", EPA, _zip({"a.csv": "key=SECRET-KEY-0123456789,Median AQI\n1,2\n"})),
+    ]:
+        res = _check(monkeypatch, tmp_path, adapter, target, body)
+        assert len(res["unreachable"]) == 3, (adapter, target)
+        assert "SECRET-KEY" not in json.dumps(res), (adapter, target)
+        assert all(len(u["error"]) < 200 for u in res["unreachable"])
+
+
+# -- what the run says about a source it could not read -------------------------------------------
+def test_the_run_does_not_say_ten_values_match_for_a_source_it_could_not_read(monkeypatch):
+    """The refresh's record and its pull request say, for a check that passed, "ten random
+    values per source match". With answers that cannot be read counted as no answer, a source
+    can pass without one value read. The summary then has to say so."""
+    log = (
+        "us: 30 of 30 match (pool 20450, seed 20270103)\n"
+        "  acs: 0 of 0 (pool 9000)\n"
+        "  bls: 10 of 10 (pool 9000)\n"
+        "  acs: source did not answer; checked 0 values, not failed\n"
+        "  30 request(s) unanswered, replaced by the next draw\n"
+        "uk: 10 of 10 match (pool 1630, seed 20270103)\n"
+    )
+    monkeypatch.setattr(runner, "sh", lambda *a: (0, log))
+    s = runner.run_check()
+    assert s["outcome"] != "failed"
+    assert "ten random values per source match" not in s["summary"]
+    assert "acs" in s["summary"]
+
+
+def test_the_run_still_says_so_when_every_source_was_read(monkeypatch):
+    log = "us: 40 of 40 match (pool 20450, seed 1)\nuk: 10 of 10 match (pool 1630, seed 1)\n"
+    monkeypatch.setattr(runner, "sh", lambda *a: (0, log))
+    s = runner.run_check()
+    assert s["outcome"] == "unchanged"
+    assert s["summary"] == "ten random values per source match"
