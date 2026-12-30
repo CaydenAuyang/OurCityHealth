@@ -19,9 +19,11 @@ without: an answer in the source's own format whose cell for the value is blank,
 null, or which has no row for it, and a 204, 400 or 404 (no content, no such variable, no such
 file).
 
-What is written down about an unanswered request is the kind of error and a few words of this
-pipeline's own. Nothing of the answer is copied, and a key that was sent is taken out of any
-error text first: the record is committed to a public repository.
+What is written down about an unanswered request is short: for an answer that could not be
+read, the kind of error and a few words of this pipeline's own, and nothing of the answer's
+body; for a request that failed on the way, the HTTP library's error, cut at 200 characters.
+A key that was sent is taken out of any error text first. The record is committed to a public
+repository.
 """
 
 from __future__ import annotations
@@ -136,7 +138,7 @@ NOT_AN_ANSWER = (
     TypeError,
     AttributeError,
     ArithmeticError,
-    RecursionError,  # JSON nested too deep
+    RuntimeError,  # JSON nested too deep, an archive that needs a password
     EOFError,
     csv.Error,
     zipfile.BadZipFile,
@@ -144,19 +146,6 @@ NOT_AN_ANSWER = (
     NotImplementedError,  # an archive packed in a way this Python cannot read
 )
 REFUSED = (401, 403)  # a key missing or lapsed, or a wall in front of the source
-
-
-def without_keys(text: str, keys: list[str]) -> str:
-    """`text` with every key that was sent taken out, however the error wrote it: as stored,
-    without the white space around it, as Python shows a string, or as it stands in an
-    address."""
-    for key in keys:
-        forms = {key, key.strip(), repr(key)[1:-1], repr(key.strip())[1:-1]}
-        forms |= {urllib.parse.quote(f, safe="") for f in list(forms)}
-        forms |= {urllib.parse.quote_plus(f) for f in list(forms)}
-        for form in sorted((f for f in forms if f), key=len, reverse=True):
-            text = text.replace(form, "(key)")
-    return text[:200]
 
 
 def _key(t: dict) -> tuple:
@@ -169,20 +158,23 @@ def _check_one(name, mod, t, cache, down) -> dict | None:
     key = _key(t)
     if key not in cache:
         post = t.get("post")
-        sent = [os.environ.get(t.get(env) or "", "") for env in ("json_key_env", "key_env")]
-        if post and t.get("json_key_env") and os.environ.get(t["json_key_env"]):
-            post = json.dumps(json.loads(post) | {"registrationkey": os.environ[t["json_key_env"]]})
+        # Sent without the white space a key may have been stored with, and never logged.
+        body_key = os.environ.get(t.get("json_key_env") or "", "").strip()
+        url_key = os.environ.get(t.get("key_env") or "", "").strip()
+        if post and body_key:
+            post = json.dumps(json.loads(post) | {"registrationkey": body_key})
         data = post.encode() if post else None
         hdrs = {"Content-Type": "application/json"} if data else None
         url = t["url"]
-        if t.get("key_env") and os.environ.get(t["key_env"]):  # sent, never logged
+        if url_key:
             param = t.get("key_param", "key")
-            url += ("&" if "?" in url else "?") + f"{param}=" + os.environ[t["key_env"]]
+            url += ("&" if "?" in url else "?") + f"{param}=" + urllib.parse.quote(url_key, safe="")
         r = http.get(url, data=data, headers=hdrs)
         cache[key] = r.body if r.status == 200 else None
         if r.status == 0 or r.status == 429 or r.status >= 500 or r.status in REFUSED:
             # The library's error can quote the address it was given, key and all.
-            down[key] = without_keys(r.error or f"HTTP {r.status}", [k for k in sent if k])
+            sent = [k for k in (body_key, url_key) if k]
+            down[key] = http.without_keys(r.error or f"HTTP {r.status}", sent)[:200]
         elif r.status == 200 and not r.body:
             down[key] = "unreadable answer: empty"
     if key in down:
