@@ -135,6 +135,13 @@ not_data() { # not_data <git diff range>: what it changes that is not the job's 
   # --no-renames: git pairs a deleted file with a new one that reads the same and names only
   # the new one, so a file of code moved into a data folder would show as a data path alone.
   printf '%s\n' "$names" | grep -v -E "$DATA_RE" | grep . || true
+  # The official figures are built data, and they say what is asked of Google as well: a
+  # set's own request is asked for where its city and issue have a published one
+  # (search/plan.py). The job's build writes them as the data branch has them, from the same
+  # inputs, so a change to them is not this job's. They reach the Mac through the data
+  # branch, like the settings.
+  printf '%s\n' "$names" | grep -E '^v3/data/official/' \
+    | sed 's/$/ (an official figure; the job does not change these, and they say which requests are asked for)/' || true
   # A link (or a submodule) has a data path and points anywhere on the machine that checks
   # it out.
   git diff --raw --no-renames "$1" | awk -F'\t' '{ split($1, m, " "); if (m[2] == "120000" || m[2] == "160000") print $2 " (a link, not a file)" }'

@@ -11,6 +11,7 @@ and `search compare --lost` handed a folder it cannot read.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -70,9 +71,9 @@ def _plan_folder(tmp_path: Path, jobs: list[dict]) -> Path:
 
 
 def _due(root: Path) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, "-I", str(DUE_JOBS), str(root), "0"], capture_output=True, text=True
-    )
+    # macOS's own python3 is 3.9, and the dry run counts with it: where one is named, use it.
+    py = os.environ.get("OCH_TEST_PY39") or sys.executable
+    return subprocess.run([py, "-I", str(DUE_JOBS), str(root), "0"], capture_output=True, text=True)
 
 
 @pytest.mark.parametrize("mark", ["false", "no", 0, None, [], "true", 1])
