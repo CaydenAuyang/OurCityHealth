@@ -15,6 +15,13 @@ export const RATE = 360 / 300;
     wastes that many milliseconds on each frame it draws would: GitHub's draws the globe that slowly, and
     two faults showed only there. */
 export const DRAG = Number(process.env.OCH_SLOW) || 0;
+/** `OCH_GAP=600 npx playwright test tests/turn.spec.ts` runs every test here as a machine whose frames come
+    about that many milliseconds apart while its page thread stays free would (each frame is put off by
+    0.6 to 1.4 times that, so no two runs fall the same way). That is GitHub's kind of slow: it is slow to
+    draw, and quick to answer a test's look between two draws. `OCH_SLOW` and a graphics process held back
+    both keep the page thread busy for as long as a draw takes, so a look there always comes after a draw,
+    and a test that passes by that passes under both. */
+export const GAP = Number(process.env.OCH_GAP) || 0;
 /** A view of the South Pacific: no city with a page is in sight, so a press on the Earth opens nothing. */
 export const PACIFIC = { lat: -58, lon: -130 };
 
@@ -33,10 +40,11 @@ export type Sample = { t: number; f: number; m: number[] };
     last given it, as the sine of its angle. `dial`: each step of the dial as it was chosen, with the page's time.
     `reads`: how many times a drawn-out light's path is read and how wide the picture is in its own pixels,
     each time either changes. `lift`: how far open the drop under the mouse was each time the graphics card was
-    told (0 is closed, 1 open), with its time. */
-export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number; key: number };
+    told (0 is closed, 1 open), with its time. `asked`: frames the page has asked the browser for. `due`: how many
+    of them are still to come (`frames` counts them as they run). */
+export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; asked: number; due: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number; key: number };
 /** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
-export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number };
+export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number; gap?: number };
 
 /** Before any of the page's script runs: count frames asked for and draws, and keep every rotation drawn. */
 export const watch = (page: Page, opts: Opts = {}) =>
@@ -45,7 +53,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
     if (o.turn !== undefined) w.ochTurn = o.turn;
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0, key: 0 };
+    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, asked: 0, due: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0, key: 0 };
     // Heard before the page's own listeners, so a wait is timed from where it starts.
     addEventListener(
       'pointermove',
@@ -65,13 +73,35 @@ export const watch = (page: Page, opts: Opts = {}) =>
     let frameAt = 0;
     w.ochWatch = rec;
     const raf = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = (cb) =>
-      raf((t) => {
-        rec.frames++;
-        fresh = true;
-        frameAt = t;
-        cb(t);
-      });
+    const drop = window.cancelAnimationFrame.bind(window);
+    // Every frame asked for and still to come: the browser's own number for it once it has been
+    // asked of the browser, and the timer putting it off before that (`gap`).
+    const coming = new Map<number, { frame?: number; timer?: number }>();
+    let ids = 0;
+    window.requestAnimationFrame = (cb) => {
+      const id = ++ids;
+      const go = (): number =>
+        raf((t) => {
+          coming.delete(id);
+          rec.due = coming.size;
+          rec.frames++;
+          fresh = true;
+          frameAt = t;
+          cb(t);
+        });
+      coming.set(id, o.gap ? { timer: window.setTimeout(() => coming.set(id, { frame: go() }), o.gap * (0.6 + 0.8 * Math.random())) } : { frame: go() });
+      rec.asked++;
+      rec.due = coming.size;
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => {
+      const was = coming.get(id);
+      if (!was) return;
+      window.clearTimeout(was.timer);
+      if (was.frame !== undefined) drop(was.frame);
+      coming.delete(id);
+      rec.due = coming.size;
+    };
     const names = new WeakMap<WebGLUniformLocation, string>();
     for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
       if (!C) continue;
@@ -149,7 +179,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
     // A tab that says it is hidden, for the test of that.
     Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (rec.hidden ? 'hidden' : 'visible') });
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => rec.hidden });
-  }, { ...opts, drag: DRAG });
+  }, { ...opts, drag: DRAG, gap: opts.gap ?? GAP });
 
 /** Degrees between two rotations: the turn that takes one to the other, read from its sine so a small turn is not lost in rounding. */
 export const angle = (a: number[], b: number[]): number => {
@@ -192,23 +222,15 @@ export const movedAfter = async (page: Page, t: number): Promise<number | null> 
   return null;
 };
 
-/** Degrees a second over a run of draws, from the first to the last by their own times. */
-/** Where the lines end once they have stopped moving (two looks half a second apart agree). */
+/** Where the lines end once they have stopped moving, by the page's own account: it goes to rest only
+    with the Earth still and the lines at their city (`asleep`). It used to be two looks half a second
+    apart that agreed, and on a machine that draws no frame in that half second they agree in the middle
+    of a step: on GitHub one took the lines' end 5.6 px short of where an arrow key was bringing it. */
 export const settledEnd = async (page: Page, timeout = 30000): Promise<number[]> => {
-  let a = await end(page);
-  await expect
-    .poll(
-      async () => {
-        const was = a;
-        await page.waitForTimeout(500);
-        a = await end(page);
-        return Math.hypot(a[0] - was[0], a[1] - was[1]);
-      },
-      { message: 'pixels the lines’ end moved in half a second', timeout },
-    )
-    .toBeLessThan(0.2);
-  return a;
+  await asleep(page, timeout);
+  return end(page);
 };
+/** Degrees a second over a run of draws, from the first to the last by their own times. */
 export const speed = (steps: Sample[]): number => {
   const [a, b] = [steps[0], steps[steps.length - 1]];
   return a && b && b.t > a.t ? angle(a.m, b.m) / ((b.t - a.t) / 1000) : 0;
@@ -281,7 +303,9 @@ export const startsAgain = async (page: Page, t: number, why: string, wait = 600
   expect(after, `${why}: milliseconds before it moved again`).toBeGreaterThanOrEqual(wait - 700);
   expect(after, `${why}: milliseconds before it moved again`).toBeLessThanOrEqual(wait === 6000 ? 9500 : wait + 2800);
 };
-/** Waits until the page has asked for no frame for 0.7 s: whatever was settling has settled, on a machine of any speed. */
+/** Waits until the page has asked for no frame for 0.7 s and none it asked for is still to come: whatever
+    was settling has settled, on a machine of any speed. Counted as the page asks, not as the frames run:
+    a machine can go longer than that between two frames with the page nowhere near rest. */
 export const asleep = (page: Page, timeout = 40000): Promise<void> =>
   expect
     .poll(
@@ -290,11 +314,11 @@ export const asleep = (page: Page, timeout = 40000): Promise<void> =>
           () =>
             new Promise<number>((done) => {
               const w = (window as unknown as { ochWatch: Watch }).ochWatch;
-              const was = w.frames;
-              setTimeout(() => done(w.frames - was), 700);
+              const was = w.asked;
+              setTimeout(() => done(w.asked - was + w.due), 700);
             }),
         ),
-      { message: 'frames asked for in 0.7 s', timeout },
+      { message: 'frames asked for in 0.7 s, and frames still to come', timeout },
     )
     .toBe(0);
 /** Brings the mouse to rest on the city's label and says where. The Earth may still be turning

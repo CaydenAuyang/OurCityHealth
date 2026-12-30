@@ -236,10 +236,14 @@ test.describe('/ the Earth turns by itself', () => {
     for (const key of ['ArrowLeft', 'ArrowLeft']) {
       await page.keyboard.press(key);
       await expect.poll(async () => ((await tag.getAttribute('class')) ?? '').includes('is-on') && (await tag.getAttribute('href')) !== last, { timeout: 15000 }).toBe(true);
-      // The Earth turns to the city and comes to rest (slowly, on a slow machine).
+      // The Earth turns to the city and comes to rest, and the lines swing to it (slowly, on a slow
+      // machine: their swing is counted in frames). Rest is the page's own word for it, not two looks
+      // that agree: see `settledEnd`.
       const a = await settledEnd(page);
       expect(Math.hypot(a[0] - width * 0.6, a[1] - height * 0.42), `after ${key} the lines end at ${Math.round(a[0])}, ${Math.round(a[1])}`).toBeLessThan(60);
-      await page.waitForTimeout(7000);
+      // Seven seconds, longer than the six a key holds it for: the Earth does not turn at all, and
+      // the lines stay on the city.
+      await still(page, 7000, `after ${key}, with the city stepped to in the lines`);
       const b = await end(page);
       expect(Math.hypot(b[0] - a[0], b[1] - a[1]), 'pixels the city stepped to moved in seven seconds').toBeLessThan(0.5);
       last = await tag.getAttribute('href');
