@@ -293,7 +293,8 @@ def cities() -> dict[str, dict]:
 class Monthly:
     """A study city's downloads of its three requests in the pipeline's raw folder.
 
-    every:   every such download, of any range and however few. Read for the start month.
+    per:     every such download, of any range and however few, by request.
+    every:   the same downloads in one list. Read for the start month.
     window:  the newest range in which all three requests have enough downloads, or None.
     pulls:   the downloads of that range, by request. The table is computed from these.
     rows:    the study's table computed from them, or None without a window.
@@ -301,6 +302,7 @@ class Monthly:
 
     city: str
     code: str
+    per: dict[str, list[search_build.Pull]]
     every: list[search_build.Pull]
     window: str | None
     pulls: dict[str, list[search_build.Pull]]
@@ -333,7 +335,7 @@ def read(city: str, raw_dir: Path | None = None, through: str | None = None) -> 
         )
     window = search_build.newest_window(per) if every else None
     if window is None:
-        return Monthly(city, spec["code"], every, None, {}, None)
+        return Monthly(city, spec["code"], per, every, None, {}, None)
     pulls = {req: search_build.in_window(v, window) for req, v in per.items()}
     covered = {tuple(sorted(x.download.values)) for v in pulls.values() for x in v}
     if len(covered) != 1:
@@ -345,4 +347,4 @@ def read(city: str, raw_dir: Path | None = None, through: str | None = None) -> 
         {req: [x.download.values for x in v] for req, v in pulls.items()},
         {req: cats for req, (cats, _items) in spec["requests"].items()},
     )
-    return Monthly(city, spec["code"], every, window, pulls, rows)
+    return Monthly(city, spec["code"], per, every, window, pulls, rows)

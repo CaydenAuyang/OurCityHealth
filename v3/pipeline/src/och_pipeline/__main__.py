@@ -23,7 +23,17 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("search", help="search areas, pull plan and search files (Thread 6)")
     s.add_argument(
         "action",
-        choices=["areas", "plan", "build", "stage", "status", "roll", "progress", "compare"],
+        choices=[
+            "areas",
+            "plan",
+            "build",
+            "stage",
+            "status",
+            "roll",
+            "progress",
+            "compare",
+            "study",
+        ],
     )
     s.add_argument("--through", help="roll: the last month the new range covers, YYYY-MM")
     s.add_argument("--against", help="compare: a folder holding another staged/search/")
@@ -32,6 +42,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="compare: print only the cities whose search is no longer shown, and nothing "
         "when there is none",
+    )
+    s.add_argument(
+        "--kept",
+        action="store_true",
+        help="study: print only the study cities pulled monthly that keep the study's table, "
+        "and nothing when none does",
     )
     o = sub.add_parser(
         "official",
@@ -61,7 +77,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "search":
         from .search import cli
 
-        return cli.run(args.action, through=args.through, against=args.against, lost=args.lost)
+        return cli.run(
+            args.action,
+            through=args.through,
+            against=args.against,
+            lost=args.lost,
+            kept=args.kept,
+        )
 
     if args.cmd == "official":
         from .official import cli

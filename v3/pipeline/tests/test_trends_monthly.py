@@ -265,6 +265,17 @@ elif argv[:2] == ["search", "compare"]:
     else:
         words = ctl / "compare"
         print(words.read_text().strip() if words.exists() else "no start month moved")
+elif argv[:2] == ["search", "study"]:
+    # a line for each study city pulled monthly; with --kept only those left on the study's
+    # table, and nothing when there is none
+    if (ctl / "study_fails").exists():
+        sys.exit("ValueError: a download of the study's requests names another area")
+    words = ctl / ("kept" if "--kept" in argv else "study")
+    if words.exists():
+        print(words.read_text().strip())
+    elif "--kept" not in argv:
+        print("hong-kong: built from the downloads of 2027-01-03 to 2027-01-04")
+        print("new-york: built from the downloads of 2027-01-03 to 2027-01-04")
 elif argv == ["validate"]:
     pass
 else:
@@ -1917,3 +1928,152 @@ def test_the_shell_scripts_pass_shellcheck():
         text=True,
     )
     assert done.returncode == 0, done.stdout
+
+
+# -- Hong Kong and New York, pulled with the study's requests (DECISIONS.md, 2026-12-30) --------
+KEEPS = "Monthly refresh: the search downloads for {} leave a city on the study's data"
+HK_DISAGREES = (
+    "hong-kong, downloads do not agree: keeps the study's data, which end in 2026-10 and "
+    "count as stale at a refresh after 2027-01-31. The downloads of 2027-01-03 to 2027-01-04, "
+    "which cover the months to 2026-12, do not agree with the study's shares: Housing (mean "
+    "share 1.3200 of the study's, line within 10%)"
+)
+NY_WAITS = (
+    "new-york, requests not complete: keeps the study's data, which end in 2026-10 and count "
+    "as stale at a refresh after 2027-01-31. The study's three requests do not each have 2 "
+    "staged downloads of one range at least 20 hours apart (staged downloads of the range to "
+    "2026-12: A 2, B 1, C 0)"
+)
+HK_WAITS = HK_DISAGREES.split(":")[0].replace("downloads do not agree", "requests not complete")
+
+
+def test_the_pull_request_says_which_downloads_hong_kong_and_new_york_are_built_from(job):
+    """Both cities on the month's downloads: the pull request says so and no issue opens."""
+    pr = job.open_pr()
+    assert "hong-kong: built from the downloads of 2027-01-03 to 2027-01-04" in pr["body"]
+    assert "new-york: built from the downloads of 2027-01-03 to 2027-01-04" in pr["body"]
+    assert "stay the study's table until then" in pr["body"]
+    job.run()
+    assert job.issue_titles() == []
+    assert not (job.state / f"kept-{job.month}").exists()
+
+
+def test_a_study_city_left_on_the_studys_data_is_said_in_an_issue_and_the_merge_goes_ahead(job):
+    """A city whose month's downloads do not agree with the study's keeps the study's table,
+    which goes stale. The pull request names it and merges by itself; the issue is how a
+    person hears of it before the site hides the city's search."""
+    (job.ctl / "kept").write_text(HK_DISAGREES + "\n")
+    (job.ctl / "study").write_text(HK_DISAGREES + "\nnew-york: built from the downloads\n")
+    pr = job.open_pr()
+    assert HK_DISAGREES in pr["body"]
+    (issue,) = job.gh()["issues"]
+    assert issue["title"] == KEEPS.format(job.month)
+    assert HK_DISAGREES in issue["body"] and f"#{pr['number']}" in issue["body"]
+    assert "new-york" not in issue["body"]
+    assert "The lines are not moved to make a city's search appear" in issue["body"]
+    assert "merges itself" in issue["body"] and "method.study_agreement" in issue["body"]
+    issued = [c for c in job.gh_calls("issue", "create")]
+    assert issued[0][issued[0].index("--label") + 1] == "refresh"
+    # every hourly run finds it again until the pull request merges: said once
+    job.run()
+    job.run()
+    assert len(job.gh()["issues"]) == 1 and not job.gh()["comments"]
+    assert (job.state / f"kept-{job.month}").read_text().splitlines() == [
+        "hong-kong, downloads do not agree"
+    ]
+    head = job.at_origin(job.branch)
+    job.checks(head, "pass")
+    job.run()
+    assert [m["sha"] for m in job.gh()["merged"]] == [head]
+    assert len(job.gh()["issues"]) == 1 and not job.gh()["comments"]
+
+
+def test_a_study_city_is_said_once_for_each_reason_and_each_city(job):
+    """Requests that are not complete by the build, and later downloads that do not agree,
+    are different news. Each is said once, when it happens, and names only what is new."""
+    (job.ctl / "kept").write_text(NY_WAITS + "\n")
+    job.open_pr()
+    assert job.issue_titles() == [KEEPS.format(job.month)]
+    # a later round: New York still waits (with other counts), Hong Kong's downloads disagree
+    (job.ctl / "kept").write_text(HK_DISAGREES + "\n" + NY_WAITS.replace("C 0", "C 1") + "\n")
+    job.due(1)
+    job.round(1, 0)
+    job.data("newer")
+    job.run()
+    (comment,) = job.gh()["comments"]
+    assert HK_DISAGREES in comment["body"] and "new-york" not in comment["body"]
+    # Hong Kong's requests had been complete: the same city for another reason is news too
+    (job.ctl / "kept").write_text(HK_WAITS + ": keeps the study's data\n")
+    job.run()
+    assert len(job.gh()["comments"]) == 2
+    job.run()
+    assert len(job.gh()["comments"]) == 2
+    assert (job.state / f"kept-{job.month}").read_text().splitlines() == [
+        "new-york, requests not complete",
+        "hong-kong, downloads do not agree",
+        "hong-kong, requests not complete",
+    ]
+
+
+def test_a_study_city_github_did_not_take_is_said_by_the_next_run_that_can(job):
+    job.open_pr()
+    (job.ctl / "kept").write_text(HK_DISAGREES + "\n")
+    (job.ctl / "issues_fail").touch()
+    job.run()
+    assert job.issue_titles() == [] and not (job.state / f"kept-{job.month}").exists()
+    (job.ctl / "issues_fail").unlink()
+    job.run()
+    assert job.issue_titles() == [KEEPS.format(job.month)]
+
+
+def test_a_study_city_and_a_hidden_city_in_one_month_are_two_issues(job):
+    (job.ctl / "lost").write_text(MERSIN + "\n")
+    (job.ctl / "kept").write_text(HK_DISAGREES + "\n")
+    job.open_pr()
+    assert job.issue_titles() == [HIDES.format(job.month), KEEPS.format(job.month)]
+    job.run()
+    assert len(job.gh()["issues"]) == 2 and not job.gh()["comments"]
+    assert (job.state / f"hidden-{job.month}").read_text().split() == ["mersin"]
+
+
+def test_with_no_record_a_study_city_is_said_once_a_day(job):
+    """The record of what was said about the study's cities is kept as the hidden cities'
+    is: beside the old one first, and without one the job says a thing at most daily."""
+    (job.ctl / "kept").write_text(HK_DISAGREES + "\n")
+    job.state.mkdir(parents=True, exist_ok=True)
+    blocked = job.state / f"kept-{job.month}.new"
+    blocked.mkdir()
+    (blocked / "x").touch()
+    job.open_pr()
+    assert job.issue_titles() == [KEEPS.format(job.month)]
+    assert "the record of cities left on the study's data cannot be written" in job.log()
+    job.run()
+    job.run()
+    assert len(job.gh()["issues"]) == 1 and not job.gh()["comments"]
+
+
+def test_a_study_report_that_cannot_be_made_is_said_and_is_not_both_cities_fine(job):
+    """`search study` failing is no answer, not "both cities are on the month's downloads"."""
+    (job.ctl / "kept").write_text(HK_DISAGREES + "\n")
+    (job.ctl / "study_fails").touch()
+    pr = job.open_pr()
+    assert "could not be read" in pr["body"]
+    title = (
+        "Monthly refresh: the search job cannot tell which data Hong Kong and New York "
+        "are built from"
+    )
+    assert job.issue_titles() == [title]
+    (issue,) = job.gh()["issues"]
+    assert "names another area" in issue["body"] and f"#{pr['number']}" in issue["body"]
+    assert not (job.state / f"kept-{job.month}").exists()
+    (job.ctl / "study_fails").unlink()
+    job.run()
+    assert job.issue_titles() == [title, KEEPS.format(job.month)]
+
+
+def test_a_plan_with_no_study_city_adds_nothing_to_the_pull_request(job):
+    """`study_monthly.cities` emptied on the data branch: no line, no heading, no issue."""
+    (job.ctl / "study").write_text("")
+    pr = job.open_pr()
+    assert "study" not in pr["body"]
+    assert job.issue_titles() == []

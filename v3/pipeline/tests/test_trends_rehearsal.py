@@ -39,6 +39,9 @@ ROOT = Path(__file__).resolve().parents[3]  # the repository
 TOOLS = "v3/pipeline/tools/trends"
 MONTH = "2026-12"
 BRANCH = f"search/pulls-{MONTH}"
+# Shared requests in the plan: two for each of 119 areas, and the study's three in Hong Kong
+# and in New York.
+SHARED = 238 + 6
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("OCH_REHEARSAL") != "1"
@@ -53,6 +56,13 @@ pytestmark = pytest.mark.skipif(
 # first new download copies its first real one and its second the second: Trends samples, two
 # real downloads differ, and two copies of the same one would read zero in fewer months than
 # two downloads do.
+#
+# The study's three requests in Hong Kong and New York have no download in the raw folder: the
+# only real ones are the study's own, two of each, in its long table. For those the stand-in
+# writes the study's download as the CSV it was, with every cell moved up, down or not at all
+# by about a tenth (decided by a hash of the cell), because a new download of a request never
+# repeats an old one cell for cell. The build then has to find that these agree with the
+# study's published shares, as it will have to with real ones.
 EGO = r"""
 import csv, hashlib, json, os, re, sys
 from datetime import datetime, timezone
@@ -80,13 +90,50 @@ def row(*fields):
         csv.writer(fh, lineterminator="\n").writerow(fields)
 
 
-if not mine:  # Trends never had enough data for this request
+def study_request():
+    # (lines, area, where from) when the job is one of the study's requests, else None
+    jobs = json.loads((root / "inputs/search/plan.json").read_text())["jobs"]
+    spec = next(j for j in jobs if j["id"] == job)
+    terms = json.loads((root / "inputs/study/search_term_sets.json").read_text())
+    code = [c for c, geo in terms["geos"].items() if geo == spec["geo"]]
+    if spec["phase"] != "share" or not code:
+        return None
+    table = {}
+    long_table = root / "inputs/study_trends/trends_raw_long.csv"
+    with long_table.open(encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            if (r["city"], r["request"]) == (code[0], spec["request"]):
+                at = table.setdefault(r["download_id"], {}).setdefault(r["month"], {})
+                at[r["category"]] = float(r["raw_value"])
+    which = sorted(table)[len(mine) % len(table)]
+
+    def cell(cat, month):
+        v = table[which][month][cat]
+        if v >= 1:
+            turn = int(hashlib.sha256(f"{cat}|{month}|{which}".encode()).hexdigest()[:8], 16) % 3
+            step = max(1 if v >= 3 else 0, round(v * 0.10))
+            v = max(1, min(100, v + (turn - 1) * step))
+        return "<1" if v == 0.5 else str(int(v))
+
+    head = ",".join(f"{item}: ({spec['area']})" for item in spec["items"])
+    out = ["Category: All categories", "", "Month," + head]
+    for month in sorted(table[which]):
+        out.append(",".join([month, *(cell(c, month) for c in spec["categories"])]))
+    return out, spec["area"], f"the study's download {which} of this request, resampled"
+
+
+made = study_request()
+if made:
+    lines, area, where = made
+elif not mine:  # Trends never had enough data for this request
     row(job, "", when, "", "", "no_data", "stand-in: not enough data to show here")
     print("OCH_STATUS=no_data")
     sys.exit(0)
-real = [r for r in mine if not r["note"].startswith("stand-in")]
-source = real[(len(mine) - len(real)) % len(real)]
-lines = (raw / source["path"]).read_text(encoding="utf-8").rstrip("\n").split("\n")
+else:
+    real = [r for r in mine if not r["note"].startswith("stand-in")]
+    source = real[(len(mine) - len(real)) % len(real)]
+    lines = (raw / source["path"]).read_text(encoding="utf-8").rstrip("\n").split("\n")
+    area, where = source["area_shown"], source["path"]
 month, cells = lines[-1].split(",")[0], lines[-1].split(",")[1:]
 while month < last:
     y, m = int(month[:4]), int(month[5:7]) + 1
@@ -104,8 +151,8 @@ body = ("\n".join(lines) + "\n").encode("utf-8")
 rel = f"{job}/{now.strftime('%Y%m%dT%H%M%SZ')}.csv"
 (raw / job).mkdir(parents=True, exist_ok=True)
 (raw / rel).write_bytes(body)
-row(job, rel, when, hashlib.sha256(body).hexdigest(), source["area_shown"], "ok",
-    f"stand-in download: {source['path']} with the months to {last} added")
+row(job, rel, when, hashlib.sha256(body).hexdigest(), area, "ok",
+    f"stand-in download: {where} with the months to {last} added")
 print("OCH_STATUS=ok")
 """
 
@@ -359,7 +406,7 @@ def _january(mac: Mac) -> None:
     assert mac.downloads(BRANCH) == 300 and mac.round_calls() == 300
     progress = json.loads(mac.och("search", "progress"))
     assert progress["window"] == MONTH and progress["share"] == {
-        "jobs": 238,
+        "jobs": SHARED,
         "enough": 0,
         "settled": 0,
         "not_asked": 0,
@@ -385,7 +432,7 @@ def _january(mac: Mac) -> None:
     # reading that moves Macau's start month back to January 2004, which hides Macau
     plan = json.loads(mac.show(BRANCH, "v3/pipeline/inputs/search/plan.json"))
     asked = {j["id"] for j in plan["jobs"] if j["asked"]}
-    assert len(asked) == 238 + n_index
+    assert len(asked) == SHARED + n_index
     (macau,) = [j["id"] for j in plan["jobs"] if j["request"] == "A" and "macau" in j["cities"]]
     (mac.ctl / "planted.json").write_text(
         json.dumps({macau: {"2004-01": ["1", "0", "0", "0", "0"]}})
@@ -423,6 +470,28 @@ def _january(mac: Mac) -> None:
     own = [c for c in berlin["categories"].values() if c.get("index_request", "").startswith("S-")]
     assert own and all(c["index"][-1] is None and c["index"][-2] is not None for c in own)
     assert all(c["share"][-1] is not None for c in berlin["categories"].values())
+    # Hong Kong and New York: the study's three requests had their two downloads with the
+    # shared ones, the shares computed from them agree with the study's published shares, and
+    # the search files are built from them, to December. The pull request says so, and no
+    # issue is opened for a city that is not left on the study's table.
+    for city, sets in (("hong-kong", 6), ("new-york", 8)):
+        doc = json.loads(mac.show(head, f"v3/data/search/{city}.json"))
+        was = json.loads(mac.show("main", f"v3/data/search/{city}.json"))
+        assert was["months"][-1] == "2026-10" and was["provenance"]["basis"] == "study"
+        assert doc["months"][-1] == MONTH and doc["provenance"]["basis"] == "pipeline"
+        assert doc["method"]["date_range"] == "2004-01-01 2026-12-31"
+        assert doc["method"]["retrieved_between"] == ["2027-01-03", "2027-01-04"]
+        agree = doc["method"]["study_agreement"]
+        assert agree["passes"] and len(agree["sets"]) == sets, agree
+        # a resample, not a copy: no set agrees exactly, every set is inside the lines
+        assert all(s["correlation"] < 1 and s["passes"] for s in agree["sets"].values()), agree
+        assert sorted(k for k, c in doc["categories"].items() if c["published"]) == sorted(
+            k for k, c in was["categories"].items() if c["published"]
+        )
+        assert f"{city}: built from the downloads of 2027-01-03 to 2027-01-04" in pr["body"]
+    assert "leave a city on the study's data" not in " ".join(
+        i["title"] for i in mac.gh()["issues"]
+    )
     out = mac.dry_run("2027-01-04 10:00:00")
     assert f"Pull request: #{pr['number']}" in out and "A run would wait for the checks" in out
 
@@ -455,10 +524,11 @@ def _january(mac: Mac) -> None:
     )
     subject = merged["args"][merged["args"].index("--subject") + 1]
     assert subject == f"Search: Google Trends data through {MONTH} (#{pr['number']})"
-    # the same run went on with the month: a round of what is due (the first 62 own requests
-    # had their first download on the 3rd, the next 62 on the 4th, under 20 hours ago; the
-    # rest have none yet), and no second pull request within a day
-    assert mac.round_calls() == min(300, n_index - 62) and len(mac.gh()["prs"]) == 1
+    # the same run went on with the month: a round of what is due (a round is 300 requests
+    # and the shared ones come first, so the first 56 own requests had their first download
+    # on the 3rd, the next 56 on the 4th, under 20 hours ago; the rest have none yet), and
+    # no second pull request within a day
+    assert mac.round_calls() == min(300, n_index - (300 - SHARED)) and len(mac.gh()["prs"]) == 1
 
     # -- the rest of the month: every request asked for gets its two downloads, and a second
     # pull request
@@ -466,7 +536,7 @@ def _january(mac: Mac) -> None:
     mac.run("2027-01-06 19:00:00", round_size=1400)
     added = mac.run("2027-01-07 20:00:00", round_size=1400)
     progress = json.loads(mac.och("search", "progress"))
-    assert progress["share"]["enough"] == 238
+    assert progress["share"]["enough"] == SHARED
     assert progress["index"]["settled"] == progress["index"]["jobs"] == n_index, progress
     second = [p for p in mac.gh()["prs"] if p["state"] == "open"]
     assert len(second) == 1, added[-2000:]

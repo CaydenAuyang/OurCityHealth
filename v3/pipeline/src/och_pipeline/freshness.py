@@ -20,15 +20,24 @@ from .periods import add_months
 RULE = "Updated within its expected lag."
 
 
+def expected_by(last_month: str, lag_months: int) -> str:
+    """The day by which the month after ``last_month`` ("YYYY-MM") is expected."""
+    return add_months(last_month + "-01", 1 + int(lag_months))
+
+
+def deadline(last_month: str, lag_months: int, grace_months: int) -> str:
+    """The last day on which a monthly voice whose latest month is ``last_month`` is still
+    fresh: it is stale once ``as_of`` is past this day."""
+    return add_months(expected_by(last_month, lag_months), int(grace_months))
+
+
 def monthly(as_of: str, last_month: str, lag_months: int, grace_months: int) -> dict:
     """Freshness of a monthly voice whose latest month is ``last_month`` ("YYYY-MM")."""
-    expected = add_months(last_month + "-01", 1 + int(lag_months))
-    deadline = add_months(expected, int(grace_months))
     return {
         "last_month": last_month,
-        "expected_next_by": expected,
+        "expected_next_by": expected_by(last_month, lag_months),
         "as_of": as_of,
-        "stale": as_of > deadline,
+        "stale": as_of > deadline(last_month, lag_months, grace_months),
     }
 
 

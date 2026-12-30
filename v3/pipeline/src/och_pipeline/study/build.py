@@ -636,6 +636,89 @@ def _search_provenance(
     return out
 
 
+def _monthly_downloads(
+    ctx: Context, city: str, rows: list[dict], issues: list[str], area_check: dict
+) -> tuple[trends_monthly.Monthly | None, dict | None]:
+    """A study city's staged downloads of the study's three requests, and how the table
+    computed from them compares with the study's (``rows``). The first is None for a city
+    that is not pulled monthly; the second until all three requests have enough downloads of
+    one range."""
+    monthly = trends_monthly.read(city)
+    if monthly is None or monthly.rows is None:
+        return monthly, None
+    agreement = trends_monthly.agreement(
+        rows, monthly.rows, _sets_passing(ctx, rows, issues, area_check), trends_monthly.lines()
+    )
+    return monthly, agreement
+
+
+def monthly_report(kept: bool = False, ctx: Context | None = None) -> list[str]:
+    """One line for each study city that is pulled monthly, its id first: whether its search
+    file is built from v3's downloads of the study's three requests or keeps the study's
+    table, and why. With ``kept``, only the cities that keep the study's table. The Mac job
+    puts the lines in its pull request and opens an issue for a city that is kept
+    (DECISIONS.md, 2026-12-30)."""
+    ctx = ctx or Context()
+    cfg = ctx.attention_cfg["search"]
+    issues = ctx.issue_ids("search")
+    grace = int(ctx.gates["official"]["stale_grace_months"])
+    lag = int(ctx.gates["search"]["release_lag_months"])
+    need = int(search_config.pulls()["pulls_min"])
+    apart = search_config.pulls()["min_hours_between_pulls"]
+    out = []
+    for city, spec in sorted(trends_monthly.cities().items()):
+        code = spec["code"]
+        rows = [r for r in load.search_rows() if r["city"] == code]
+        area_check = gates.search_area_check(cfg["area"][code]["scope"], ctx.gates)
+        monthly, agreement = _monthly_downloads(ctx, city, rows, issues, area_check)
+        if agreement is not None and agreement["passes"]:
+            if not kept:
+                first, last = _days([x for v in monthly.pulls.values() for x in v])
+                sets = agreement["sets"].values()
+                out.append(
+                    f"{city}: built from the downloads of {first} to {last}, which cover "
+                    f"{agreement['months'][0]} to {monthly.window}. They agree with the "
+                    f"study's shares in the {len(agreement['sets'])} term sets compared "
+                    f"(lowest correlation {min(s['correlation'] for s in sets):.4f}, mean "
+                    f"shares {min(s['mean_ratio'] for s in sets):.4f} to "
+                    f"{max(s['mean_ratio'] for s in sets):.4f} of the study's)"
+                )
+            continue
+        ends = max(r["month"] for r in rows)
+        stale = freshness.deadline(ends, lag, grace)
+        tail = (
+            f": keeps the study's data, which end in {ends} and count as stale at a "
+            f"refresh after {stale}. "
+        )
+        # The words before the colon name the city and the reason: the job says each once.
+        if agreement is not None:
+            first, last = _days([x for v in monthly.pulls.values() for x in v])
+            names = {k: ctx.issue_name(k) for k in agreement["sets"]}
+            out.append(
+                f"{city}, downloads do not agree{tail}"
+                f"The downloads of {first} to {last}, which cover the months to "
+                f"{monthly.window}, do not agree with the study's shares: "
+                + "; ".join(trends_monthly.missed(agreement, names))
+            )
+        elif not monthly.every:
+            out.append(
+                f"{city}, nothing staged{tail}No download of the study's three requests is staged"
+            )
+        else:
+            window = search_build.plan_window()
+            have = ", ".join(
+                f"{req} {len(search_build.in_window(v, window))}"
+                for req, v in sorted(monthly.per.items())
+            )
+            out.append(
+                f"{city}, requests not complete{tail}"
+                f"The study's three requests do not each have {need} staged downloads of one "
+                f"range at least {apart} hours apart (staged downloads of the range to "
+                f"{window}: {have})"
+            )
+    return out
+
+
 def _sets_passing(ctx: Context, rows: list[dict], issues: list[str], area_check: dict) -> list:
     """The term sets v3 shows that pass the search gates on a table: the area, the months of
     history and the share of zero months. These are the sets a new table is compared on."""
@@ -664,15 +747,7 @@ def build_search(ctx: Context, code: str) -> dict:
     # pass lines are in pulls.yml and were written before any such download existed
     # (DECISIONS.md, 2026-12-30). Until then, and whenever a line is missed, the file is the
     # study's table.
-    monthly = trends_monthly.read(city["id"])
-    agreement = None
-    if monthly is not None and monthly.rows is not None:
-        agreement = trends_monthly.agreement(
-            rows,
-            monthly.rows,
-            _sets_passing(ctx, rows, issues, area_check),
-            trends_monthly.lines(),
-        )
+    monthly, agreement = _monthly_downloads(ctx, city["id"], rows, issues, area_check)
     from_monthly = bool(agreement and agreement["passes"])
     if from_monthly:
         rows = monthly.rows
