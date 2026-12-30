@@ -1745,6 +1745,8 @@ Known and left:
 
 Not checked: the check with real keys (the cloud session has none, so the Census, the FBI and the BLS were not read there; the BLS was also past its daily limit for the cloud's address), the workflow itself, and anything on a Mac.
 
+- **The same rule for Hong Kong and New York search and New York unemployment (3 February).** A build dated 2027-02-03 failed the same test twice more: Hong Kong's and New York's search files (the study's table, stale after 31 January unless the Mac's downloads replace them) and the pin that New York unemployment is published (stale if a month's BLS download fails). Their pins now accept a hide by the stale rule alone: search hides as a whole file, so its issues are either as pinned or none with `fresh` the only failing check; New York unemployment is published or fails `fresh` alone. Its license and source pins are unchanged.
+
 ## Exploring angles in the three voices (2026-12-09)
 
 Exploratory only (Cayden, 2026-12-09: keep exploring angles, settle on one only if it is

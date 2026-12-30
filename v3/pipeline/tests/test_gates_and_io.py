@@ -102,24 +102,32 @@ def test_what_the_three_cities_measure(built):
     assert cities["london"]["voices"]["news"]["issues_published"] == []
     # search: Hong Kong's area is the city, New York's is a named metro area, and London's
     # is England, a region, which does not match
-    assert cities["hong-kong"]["voices"]["search"]["issues_published"] == [
-        "economy",
-        "housing",
-        "environment",
-        "health",
-        "cost_of_living",
-        "governance",
-    ]
-    assert cities["new-york"]["voices"]["search"]["issues_published"] == [
-        "safety",
-        "economy",
-        "housing",
-        "transport",
-        "environment",
-        "health",
-        "cost_of_living",
-        "governance",
-    ]
+    _search_unless_stale(
+        built,
+        cities["hong-kong"],
+        [
+            "economy",
+            "housing",
+            "environment",
+            "health",
+            "cost_of_living",
+            "governance",
+        ],
+    )
+    _search_unless_stale(
+        built,
+        cities["new-york"],
+        [
+            "safety",
+            "economy",
+            "housing",
+            "transport",
+            "environment",
+            "health",
+            "cost_of_living",
+            "governance",
+        ],
+    )
     assert not cities["london"]["voices"]["search"]["published"]
     assert cities["london"]["voices"]["search"]["issues_published"] == []
     # official: licenses are read from each publisher's terms (config/official/). A series
@@ -152,9 +160,12 @@ def test_what_the_three_cities_measure(built):
     d = json.loads(built["official/hong-kong/safety.json"])
     assert [c["id"] for c in d["gate"]["checks"] if not c["passes"]] == ["fresh"]
     assert d["source"]["license"]["reuse"] == "open"
-    # New York unemployment: refetched from BLS, public domain
+    # New York unemployment: refetched from BLS, public domain (shown unless the stale rule
+    # alone hides it, as it does when a month's BLS download fails)
     d = json.loads(built["official/new-york/economy.json"])
-    assert d["published"] and d["source"]["license"]["reuse"] == "open"
+    failing = [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
+    assert d["published"] or failing == ["fresh"], failing
+    assert d["source"]["license"]["reuse"] == "open"
     assert d["source"]["links"][0] == "https://data.bls.gov/timeseries/LASCT365100000000003"
 
 
@@ -177,6 +188,18 @@ def _published_unless_stale(built, city, pinned):
         assert failing == ["fresh"] and d["freshness"]["stale"], (city["id"], issue, failing)
         f = d["freshness"]
         assert f["as_of"] > add_months(f["expected_next_by"], grace), (city["id"], issue, f)
+
+
+def _search_unless_stale(built, city, pinned):
+    """A city's search issues as pinned, or none at all when the search file was hidden by the
+    stale rule alone (a search file whose newest month is past its expected update plus the
+    grace hides as a whole). Any other change still fails."""
+    published = city["voices"]["search"]["issues_published"]
+    if published == pinned:
+        return
+    d = json.loads(built[f"search/{city['id']}.json"])
+    failing = [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
+    assert published == [] and failing == ["fresh"], (city["id"], published, failing)
 
 
 def test_canonical_json():
