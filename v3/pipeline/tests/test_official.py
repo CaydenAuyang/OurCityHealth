@@ -648,3 +648,41 @@ def test_a_source_that_does_not_answer_is_redrawn_not_a_mismatch(monkeypatch, tm
     )
     res = check.run_one("us", 10, 1)
     assert res["drawn"] == 0 and res["by_source"]["fbi"]["unreachable"]
+
+
+def test_an_unreadable_answer_is_redrawn_not_a_crash(monkeypatch, tmp_path):
+    """The Census API can answer 200 with an error page; that is no answer, not a mismatch."""
+    from och_pipeline.official import http as ohttp
+
+    data = tmp_path / "data"
+    (data / "official").mkdir(parents=True)
+    (data / "official" / "x.json").write_text(json.dumps({"v": list(range(30))}))
+    pool = [
+        {
+            "label": f"v{i}",
+            "family": "acs",
+            "file": "official/x.json",
+            "pointer": f"/v/{i}",
+            "url": f"https://example.test/{i}",
+            "extract": i,
+        }
+        for i in range(30)
+    ]
+
+    class Mod:
+        @staticmethod
+        def extract(spec, body, t):
+            return float(json.loads(body))
+
+    def fake_get(url, data=None, headers=None):
+        i = int(url.rsplit("/", 1)[1])
+        body = b"<html>error</html>" if i % 4 == 0 else str(i).encode()
+        return ohttp.Response(url, 200, "text/plain", body, 0.0)
+
+    monkeypatch.setattr(check, "DATA", data)
+    monkeypatch.setattr(check, "load", lambda name: Mod)
+    monkeypatch.setattr(check, "targets_for", lambda name: pool)
+    monkeypatch.setattr(check.http, "get", fake_get)
+    res = check.run_one("us", 10, 1)
+    assert res["drawn"] == 10 and res["matched"] == 10
+    assert res["unreachable"] and all("unreadable" in u["error"] for u in res["unreachable"])

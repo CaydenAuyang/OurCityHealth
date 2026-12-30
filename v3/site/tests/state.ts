@@ -30,6 +30,12 @@ export const listed = (c: StateCity): boolean => !FROZEN || (['official', 'news'
 /** The issues whose official figure is on the city's pages: all with data in preview, the published ones once frozen. */
 export const officialShown = (c: StateCity): string[] => (FROZEN ? c.voices.official.issues_published : c.voices.official.issues_with_data) ?? [];
 
+/** The issues with a line on a city's page once the checks are frozen: every issue one of its voices publishes. */
+export const withALine = (id: string): string[] => {
+  const c = (cities.cities as StateCity[]).find((x) => x.id === id);
+  return c ? [...new Set((['official', 'news', 'search'] as const).flatMap((v) => c.voices[v].issues_published ?? []))] : [];
+};
+
 /** One official file, as stored. */
 export const official = (city: string, issue: string): { published: boolean; area: { scope?: string }; indicator: { frequency: string }; release_lag_months?: number | null; components: { values: { period: string }[] }[] } | undefined => {
   try {

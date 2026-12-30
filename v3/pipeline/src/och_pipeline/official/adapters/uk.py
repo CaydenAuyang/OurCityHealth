@@ -18,6 +18,7 @@ from ...periods import month_end_date, month_index
 from .. import indicator as I
 from .. import snapshot
 from ..context import Ctx
+from . import columns, number
 
 ID = "uk"
 NAME = "United Kingdom: ONS via Nomis, OHID Fingertips"
@@ -367,14 +368,17 @@ def check_targets(docs: dict[str, dict]) -> list[dict]:
 
 
 def extract(kind: str, body: bytes, target: dict) -> float | None:
-    rows = list(csv.DictReader(io.StringIO(body.decode("utf-8-sig"))))
+    reader = csv.DictReader(io.StringIO(body.decode("utf-8-sig")))
     if kind == "nomis_single":
-        for r in rows:
+        columns(reader, ("GEOGRAPHY_CODE", "DATE", "OBS_VALUE"), "a Nomis table")
+        for r in reader:
             if r["GEOGRAPHY_CODE"] == target["gss"] and r["DATE"] == target["period_end"][:7]:
-                return float(r["OBS_VALUE"])
+                return number(r["OBS_VALUE"])
         return None
     year = target["period_end"][:4]
-    for r in rows:
+    needed = ("Area Code", "Category", "Time period range", "Time period", "Sex", "Value")
+    columns(reader, needed, "a Fingertips table")
+    for r in reader:
         if (
             r["Area Code"] == target["gss"]
             and not r["Category"]
@@ -382,5 +386,5 @@ def extract(kind: str, body: bytes, target: dict) -> float | None:
             and r["Time period"].strip() == year
             and r["Sex"].lower() == target["component"]
         ):
-            return float(r["Value"])
+            return number(r["Value"])
     return None

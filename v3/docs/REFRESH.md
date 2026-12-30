@@ -15,6 +15,8 @@ On the 3rd at 06:17 UTC, `.github/workflows/v3-refresh.yml` runs `python -m och_
 
 Then the workflow runs every check CI runs (lint, format, pytest, site type check and build, contract validation, trace test, share pictures, link check, keyboard, reduced-motion and no-WebGL tests, Lighthouse budgets), pushes everything to a branch `refresh/data-<version>-run<run id>-<attempt>` (so a second run that day, or Re-run all jobs, gets a branch of its own), and opens a pull request into the branch it ran on.
 
+What the check in step 6 counts as no answer, since the pass on the January fixes (2026-12-30): a network error, a 429 or 5xx after retries, a 401 or 403 (a key missing or lapsed), the BLS saying its daily limit is reached, and an answer that is not in the source's format, such as an error page. The run's summary then names every source the check could not read, in place of "ten random values per source match". A value the source answers without (a blank cell, no row, a 404) is a mismatch. A check that stops with an error is reported as that, not as values that changed. Nothing of an unreadable answer's body is written to the check's record, and a key that was sent is taken out of any error text first.
+
 ## Stale data hides itself
 
 A series past its expected update is hidden by rule, on every page, and listed on the Status page. Official series always worked this way; since contract 1.4 news and search do too. The grace is the official block's `stale_grace_months` (1, frozen). Because the date moves every month even when a source is down, a voice whose figures stop arriving disappears by itself on the first refresh past its deadline. It comes back when new figures arrive.
