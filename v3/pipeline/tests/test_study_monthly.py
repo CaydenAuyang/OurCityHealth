@@ -23,7 +23,6 @@ from och_pipeline.study import build as study_build
 from och_pipeline.study import load
 from och_pipeline.study import trends_monthly as TM
 
-DATA = Path(__file__).resolve().parents[2] / "data"
 STUDY_LAST = "2026-10"
 DAYS = ("2027-01-03T10:00:00Z", "2027-01-04T11:00:00Z")
 STAGED = "2027-01-05T00:00:00Z"
@@ -109,8 +108,12 @@ def ctx():
     return study_build.Context()
 
 
-def _committed(city: str) -> dict:
-    return json.loads((DATA / "search" / f"{city}.json").read_text(encoding="utf-8"))
+def _study(ctx, code: str) -> dict:
+    """The city's search file with no download of its three requests: the study's table. The
+    committed file is this until a month's downloads take its place, so the tests build it
+    and do not read the committed one."""
+    assert not TM.read(ctx.by_code[code]["id"]).every
+    return study_build.build_search(ctx, code)
 
 
 # -- check 1: the code reproduces the study ----------------------------------------------------
@@ -297,17 +300,30 @@ def test_a_city_taken_out_of_study_monthly_is_not_pulled(monkeypatch):
 
 
 # -- the build ----------------------------------------------------------------------------------
-def test_with_no_download_of_the_requests_the_file_is_the_one_committed(raw, ctx):
-    """An empty raw folder: the study's table, and no word of monthly downloads. (The index
-    fields then come from the study's raw downloads, as they did before any v3 pull.)"""
-    doc = study_build.build_search(ctx, "hk")
-    was = _committed("hong-kong")
-    assert doc["months"] == was["months"] and doc["months"][-1] == STUDY_LAST
+def test_with_no_download_of_the_requests_the_file_is_the_studys_table(raw, ctx):
+    """An empty raw folder: the study's published shares, and no word of monthly downloads."""
+    doc = _study(ctx, "hk")
+    assert doc["months"][0] == "2004-01" and doc["months"][-1] == STUDY_LAST
     assert "study_agreement" not in doc["method"]
+    assert doc["method"]["retrieved_between"] == ["2026-11-17", "2026-11-18"]
     assert doc["provenance"]["basis"] == "study"
+    assert "No new data were pulled" in doc["provenance"]["note"]
+    published = {
+        (r["category"], r["month"]): r["share"] for r in load.search_rows() if r["city"] == "hk"
+    }
     for k, c in doc["categories"].items():
-        assert c["share"] == was["categories"][k]["share"], k
-        assert c["published"] == was["categories"][k]["published"], k
+        for month, share in zip(doc["months"], c["share"], strict=True):
+            want = published[(k, month)]
+            assert (share is None) == math.isnan(want), (k, month)
+            assert share is None or abs(share - want) <= 1e-9, (k, month)
+    assert sorted(k for k, c in doc["categories"].items() if c["published"]) == [
+        "cost_of_living",
+        "economy",
+        "environment",
+        "governance",
+        "health",
+        "housing",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -319,9 +335,9 @@ def test_with_no_download_of_the_requests_the_file_is_the_one_committed(raw, ctx
     ],
 )
 def test_until_all_three_requests_are_complete_the_file_is_the_studys(raw, ctx, requests, days):
+    was = _study(ctx, "hk")
     write_downloads(raw, "hk", requests=requests, days=days)
     doc = study_build.build_search(ctx, "hk")
-    was = _committed("hong-kong")
     assert doc["months"][-1] == STUDY_LAST and "study_agreement" not in doc["method"]
     assert doc["method"]["retrieved_between"] == was["method"]["retrieved_between"]
     assert all(c["share"] == was["categories"][k]["share"] for k, c in doc["categories"].items())
@@ -336,9 +352,9 @@ def test_until_all_three_requests_are_complete_the_file_is_the_studys(raw, ctx, 
 def test_complete_downloads_that_agree_take_the_place_of_the_studys_table(raw, ctx):
     """The same cells as the study's downloads with November and December added: every line
     is met exactly, the file runs to December, and the months the study has are unchanged."""
+    was = _study(ctx, "hk")
     write_downloads(raw, "hk")
     doc = study_build.build_search(ctx, "hk")
-    was = _committed("hong-kong")
     n = len(was["months"])
     assert doc["months"][:n] == was["months"] and doc["months"][n:] == ["2026-11", "2026-12"]
     assert doc["method"]["date_range"] == "2004-01-01 2026-12-31"
@@ -378,9 +394,9 @@ def test_downloads_that_miss_a_line_keep_the_studys_table_whole(raw, ctx):
     def more_housing(cat, _month, value):
         return min(100.0, round(value * 1.5)) if cat == "housing" and value >= 1 else value
 
+    was = _study(ctx, "hk")
     write_downloads(raw, "hk", change=more_housing)
     doc = study_build.build_search(ctx, "hk")
-    was = _committed("hong-kong")
     assert doc["months"] == was["months"]
     assert all(c["share"] == was["categories"][k]["share"] for k, c in doc["categories"].items())
     assert doc["method"]["retrieved_between"] == was["method"]["retrieved_between"]
@@ -430,12 +446,58 @@ def test_a_download_that_names_another_area_stops_the_build(raw, ctx):
 
 
 def test_new_york_goes_the_same_way_and_london_is_left_alone(raw, ctx):
+    was = _study(ctx, "nyc")
+    assert sum(c["published"] for c in was["categories"].values()) == 8
     write_downloads(raw, "nyc")
     doc = study_build.build_search(ctx, "nyc")
     assert doc["months"][-1] == "2026-12" and doc["method"]["study_agreement"]["passes"]
     assert len(doc["method"]["study_agreement"]["sets"]) == 8
     london = study_build.build_search(ctx, "london")
     assert london["months"][-1] == STUDY_LAST and "study_agreement" not in london["method"]
-    was = _committed("london")
-    assert all(c["share"] == was["categories"][k]["share"] for k, c in london["categories"].items())
-    assert london["provenance"] == was["provenance"]
+    assert london["provenance"]["basis"] == "study"
+    assert "No new data were pulled" in london["provenance"]["note"]
+    assert TM.read("london") is None
+
+
+# -- what the job is told ----------------------------------------------------------------------
+def test_the_report_names_each_city_and_why_it_keeps_the_studys_table(raw, ctx, monkeypatch):
+    """`search study`: a line for each city, the words before the colon naming the city and,
+    where it keeps the study's table, the reason. The job says each such name once a month."""
+    lines = study_build.monthly_report(ctx=ctx)
+    assert [x.split(":")[0] for x in lines] == [
+        "hong-kong, nothing staged",
+        "new-york, nothing staged",
+    ]
+    assert lines == study_build.monthly_report(kept=True, ctx=ctx)
+    # the stale rule's own day: October's data, one month's lag, one month's grace
+    assert all(
+        "end in 2026-10 and count as stale at a refresh after 2027-01-31" in x for x in lines
+    )
+
+    def more_housing(cat, _month, value):
+        return min(100.0, round(value * 1.5)) if cat == "housing" and value >= 1 else value
+
+    monkeypatch.setitem(C.pulls(), "date_range", "2004-01-01 2026-12-31")
+    write_downloads(raw, "hk", change=more_housing)
+    write_downloads(raw, "nyc", requests=("A",))
+    write_downloads(raw, "nyc", requests=("B",), days=DAYS[:1])
+    hk, ny = study_build.monthly_report(kept=True, ctx=ctx)
+    assert hk.startswith("hong-kong, downloads do not agree: keeps the study's data")
+    assert "The downloads of 2027-01-03 to 2027-01-04, which cover the months to 2026-12" in hk
+    assert "Housing (mean share " in hk and "line within 10%" in hk
+    assert ny.startswith("new-york, requests not complete: keeps the study's data")
+    assert "(staged downloads of the range to 2026-12: A 2, B 1, C 0)" in ny
+
+
+def test_the_report_says_a_city_is_on_the_months_downloads_and_kept_says_nothing(raw, ctx):
+    write_downloads(raw, "hk")
+    write_downloads(raw, "nyc")
+    hk, ny = study_build.monthly_report(ctx=ctx)
+    assert hk.startswith(
+        "hong-kong: built from the downloads of 2027-01-03 to 2027-01-04, which cover "
+        "2004-01 to 2026-12. They agree with the study's shares in the 6 term sets compared "
+        "(lowest correlation 1.0000, mean shares 1.0000 to 1.0000 of the study's)"
+    )
+    assert ny.startswith("new-york: built from the downloads of 2027-01-03 to 2027-01-04")
+    assert "the 8 term sets compared" in ny
+    assert study_build.monthly_report(kept=True, ctx=ctx) == []
