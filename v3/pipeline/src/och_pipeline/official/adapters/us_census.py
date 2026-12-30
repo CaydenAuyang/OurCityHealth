@@ -12,7 +12,9 @@ import json
 import os
 from collections import defaultdict
 
+from ...periods import month_index
 from .. import http, snapshot
+from .. import indicator as I
 
 ID = "us"
 
@@ -35,7 +37,32 @@ def geographies(matches: list[dict]) -> dict[str, dict]:
     return {k: {**v, "codes": sorted(v["codes"])} for k, v in sorted(out.items())}
 
 
-def fetch(cfg: dict, matches: list[dict], last_year: int) -> int:
+def not_out_yet(cfg: dict, year: int, as_of: str) -> bool:
+    """Is ``year`` one the Census has not published yet?
+
+    A year's 1-year estimates come out in September of the year after. Until then the API
+    answers 404 for every address under the year, and that is not a failed download. So that
+    a real failure is not taken for it, three things have to hold:
+
+    - No download of the year is held. A year that was downloaded and now answers 404 has
+      been moved or withdrawn.
+    - The run is not past the day the year is due: ``acs_release_lag_months`` after the year
+      ends, which is the day the stale rule expects it by. After that day the source is late
+      or has moved, the figures that wait on it hide a month later, and the run says so.
+    - The year's own address answers 404, asked once and without a key. Not a table's
+      address: the Census answers 404 for a table missing from a published year in the same
+      way (asked of it on 2026-12-30), and a year whose insurance table had gone would be
+      skipped whole, rent and travel time with it.
+    """
+    if any(k.startswith(f"acs_{year}_") and snapshot.has(ID, k) for k in snapshot.index(ID)):
+        return False
+    lag = cfg["acs_release_lag_months"]
+    if as_of > I.expected_next_by(month_index(f"{year - 1}-12"), "A", lag):
+        return False
+    return http.get(cfg["acs_api"].format(year=year), tries=2).status == 404
+
+
+def fetch(cfg: dict, matches: list[dict], last_year: int, as_of: str) -> int:
     if not os.environ.get("CENSUS_API_KEY"):
         print("  CENSUS_API_KEY not set: American Community Survey skipped")
         return 0
@@ -44,9 +71,7 @@ def fetch(cfg: dict, matches: list[dict], last_year: int) -> int:
     for y in _years(cfg["acs_first_year"], last_year):
         base = cfg["acs_api"].format(year=y)
         group = cfg["acs"]["uninsured"]["group"]
-        # The newest year comes out in September of the year after: until then the Census API
-        # answers 404 for the whole year, which is not a failed download. Asked once, keyless.
-        if y == last_year and http.get(f"{base}/groups/{group}.json", tries=2).status == 404:
+        if y == last_year and not_out_yet(cfg, y, as_of):
             print(f"  ACS {y}: not published yet, skipped")
             continue
         if y >= cfg["acs"]["uninsured"]["first_year"]:

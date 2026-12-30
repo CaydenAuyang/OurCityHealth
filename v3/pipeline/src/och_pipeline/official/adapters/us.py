@@ -193,7 +193,7 @@ def fetch() -> int:
         fails += not snapshot.fetch(ID, f"epa_aqi_{y}.zip", c["epa_aqi"].format(year=y))
     places.cache_clear()
     aqi_rows.cache_clear()
-    fails += us_census.fetch(c, matched(ctx), last_year)
+    fails += us_census.fetch(c, matched(ctx), last_year, ctx.as_of)
     fails += us_fbi.fetch(c, matched(ctx), ctx.as_of)
     sids = bls_series_for(ctx)
     print(f"  {len(sids)} BLS series")

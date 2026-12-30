@@ -607,12 +607,12 @@ def test_a_refused_key_is_named_with_the_answer_the_check_got(monkeypatch):
     from och_pipeline.refresh import runner
 
     logs = {
-        "keys": (1, "BLS_API_KEY: works (HTTP 200)\nDATA_GOV_API_KEY: REFUSED (HTTP 429)\n"),
+        "keys": (1, "BLS_API_KEY: works (HTTP 200)\nDATA_GOV_API_KEY: REFUSED (HTTP 403)\n"),
         "fetch": (0, "us: 0 failed download(s)\n"),
     }
     monkeypatch.setattr(runner, "sh", lambda *a: logs[a[-1]])
     monkeypatch.setattr(runner, "snapshot_hashes", lambda: {})
     res = runner.run_official()
     assert res["outcome"] == "failed"
-    assert "refused keys: DATA_GOV_API_KEY (HTTP 429)" in res["summary"]
+    assert "refused keys: DATA_GOV_API_KEY (HTTP 403)" in res["summary"]
     assert "BLS_API_KEY" not in res["summary"]

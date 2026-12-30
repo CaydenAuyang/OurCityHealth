@@ -156,12 +156,28 @@ def load_state() -> dict:
 
 # ------------------------------------------------------------------ steps
 def step(name: str, outcome: str, summary: str, log: str = "") -> dict:
-    return {"step": name, "outcome": outcome, "summary": summary, "log": tail(log)}
+    # The summary is masked as the log is. It can carry words that came back from a site a
+    # key was sent to (a refused key's answer, an error's text), and it goes into the run's
+    # record, its issue and the data pull request.
+    return {"step": name, "outcome": outcome, "summary": redact(summary), "log": tail(log)}
 
 
 def missing_secrets(voice: str) -> list[str]:
     need = config.load("refresh")["voices"][voice].get("secrets", [])
     return [s for s in need if not os.environ.get(s)]
+
+
+def _keys_said(word: str, log: str) -> list[str]:
+    """Each key the key check printed `word` for, with what the site answered in brackets
+    where the line gives it. The answer is a site's words, so it is cut down to a short plain
+    line before it goes into a summary (see ``official/http.py``)."""
+    from ..official.http import plain  # noqa: PLC0415
+
+    out = []
+    for key, rest in re.findall(rf"^(\w+_KEY): {word}\b(.*)$", log, re.M):
+        how = plain(redact(rest))
+        out.append(f"{key} ({how})" if how else key)
+    return out
 
 
 def run_official() -> dict:
@@ -172,17 +188,27 @@ def run_official() -> dict:
     fails = [int(x) for x in re.findall(r"(\d+) failed download", log)]
     changed = snapshot_hashes() != before
     # With the answer the check got, so the issue says it even when the log's last lines do not.
-    refused = [
-        f"{k} ({how})" for k, how in re.findall(r"^(\w+_KEY): REFUSED \((.*)\)$", log_k, re.M)
-    ]
-    if code != 0 or sum(fails) or refused:
+    # A key is named whatever follows the word on its line: this is the only place the step
+    # learns of a refused key (the key check's exit code is not read).
+    refused = _keys_said("REFUSED", log_k)
+    # A site that did not answer the key check (busy, down) has not refused the key. If the
+    # downloads that need the key then fail, they are counted below as any other.
+    silent = _keys_said("NO ANSWER", log_k)
+    # One program checks the three keys: if it stops at one, the others were never tried.
+    stopped = code_k != 0 and "Traceback (most recent call last)" in log_k
+    untried = f"the key check got no answer, so did not try: {', '.join(silent)}"
+    if code != 0 or sum(fails) or refused or stopped:
         why = []
         if refused:
             why.append("refused keys: " + ", ".join(refused))
+        if stopped:
+            why.append("the key check stopped with an error before it finished")
         if sum(fails):
             why.append(f"{sum(fails)} failed download(s)")
         if code != 0:
             why.append(f"fetch exited {code}")
+        if silent:
+            why.append(untried)
         return step(
             "official",
             "failed",
@@ -191,6 +217,7 @@ def run_official() -> dict:
         )
     unset = re.findall(r"^(\w+_KEY): not set", log_k, re.M)
     note = f" (not set, sources left as they were: {', '.join(unset)})" if unset else ""
+    note += f" ({untried})" if silent else ""
     return step(
         "official", "updated" if changed else "unchanged", "fetched every source" + note, log
     )

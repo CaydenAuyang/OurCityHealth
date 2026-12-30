@@ -28,7 +28,10 @@ class Fix:
 def _key(name: str, signup: str) -> Fix:
     return Fix(
         "official",
-        rf"{name}: REFUSED",
+        # The key check's own line, or the step's summary, which names every refused key:
+        # a refused key fails each download that needs it, and those lines push the key
+        # check's line out of the part of the log that an issue keeps.
+        rf"{name}: REFUSED|refused keys: [^;\n]*\b{name}\b",
         f"The data key `{name}` was refused or is missing.",
         "The sources that need it keep last month's figures. Each one hides itself once it is "
         "past its expected update.",
