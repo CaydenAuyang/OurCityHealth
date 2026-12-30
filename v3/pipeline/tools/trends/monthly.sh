@@ -140,8 +140,15 @@ not_data() { # not_data <git diff range>: what it changes that is not the job's 
   # (search/plan.py). The job's build writes them as the data branch has them, from the same
   # inputs, so a change to them is not this job's. They reach the Mac through the data
   # branch, like the settings.
-  printf '%s\n' "$names" | grep -E '^v3/data/official/' \
+  # The rule goes by the name and the plan reads the folder as the disk has it. The Mac's
+  # disk takes `Official` for `official`, so the name is matched whatever its case. A name
+  # with a letter outside ASCII can read as another name on that disk too, and the pipeline
+  # writes none: under v3/data/ a name is ASCII letters, digits, dot, dash, underscore and
+  # slash, or it is not the job's.
+  printf '%s\n' "$names" | LC_ALL=C grep -i -E '^v3/data/official/' \
     | sed 's/$/ (an official figure; the job does not change these, and they say which requests are asked for)/' || true
+  printf '%s\n' "$names" | LC_ALL=C grep -E '^v3/data/' | LC_ALL=C grep -v -E '^[A-Za-z0-9_./-]+$' \
+    | sed 's/$/ (a name the pipeline does not write)/' || true
   # A link (or a submodule) has a data path and points anywhere on the machine that checks
   # it out.
   git diff --raw --no-renames "$1" | awk -F'\t' '{ split($1, m, " "); if (m[2] == "120000" || m[2] == "160000") print $2 " (a link, not a file)" }'
