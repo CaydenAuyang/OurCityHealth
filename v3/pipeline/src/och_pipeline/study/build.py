@@ -675,13 +675,25 @@ def monthly_report(kept: bool = False, ctx: Context | None = None) -> list[str]:
             if not kept:
                 first, last = _days([x for v in monthly.pulls.values() for x in v])
                 sets = agreement["sets"].values()
+                # Only the months both tables have shares for are compared (the rule of
+                # 2026-12-30). Where the downloads give no shares for some of the study's
+                # months, the lines were met on the rest, and the report says how many.
+                in_study = len({r["month"] for r in rows if not math.isnan(r["share"])})
+                compared = min(s["months_compared"] for s in sets)
+                few = (
+                    f"Only {compared} of the study's {in_study} months could be compared: the "
+                    f"downloads give no shares for the other {in_study - compared}. "
+                    if compared < in_study
+                    else ""
+                )
                 out.append(
                     f"{city}: built from the downloads of {first} to {last}, which cover "
-                    f"{agreement['months'][0]} to {monthly.window}. They agree with the "
-                    f"study's shares in the {len(agreement['sets'])} term sets compared "
+                    f"{min(r['month'] for r in monthly.rows)} to {monthly.window}. They agree "
+                    f"with the study's shares in the {len(agreement['sets'])} term sets compared "
                     f"(lowest correlation {min(s['correlation'] for s in sets):.4f}, mean "
                     f"shares {min(s['mean_ratio'] for s in sets):.4f} to "
                     f"{max(s['mean_ratio'] for s in sets):.4f} of the study's). "
+                    + few
                     + _sets_shown(ctx, rows, monthly.rows, issues, area_check)
                 )
             continue
