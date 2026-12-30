@@ -65,6 +65,7 @@ def store(tmp_path, monkeypatch):
     class Store:
         sent = None  # url -> bytes | None (None: the stored answer, where it is stored whole)
         asked: list[str]
+        headers: list[dict]  # the headers each request added to the project's own
 
         def hold(self, *series_ids, empty=False):
             folder = tmp_path / ID
@@ -113,10 +114,12 @@ def store(tmp_path, monkeypatch):
 
     s = Store()
     s.asked = []
+    s.headers = []
     by_url = {}
 
     def get(url, **kw):
         s.asked.append(url)
+        s.headers.append(kw.get("headers") or {})
         if not by_url:
             by_url.update({e["url"]: k for k, e in s.real.items() if "url" in e})
         body = s.sent(url) if callable(s.sent) else s.sent
@@ -452,3 +455,58 @@ def test_a_reader_error_that_repeats_a_sent_key_is_recorded_without_it(store):
     assert "unreadable: no table" in recorded
     for form in (sent, "k3y%2F", "odd+chars", "odd%20chars"):
         assert form not in recorded
+
+
+# ---------------------------------------------------------------- security pass
+ELSEWHERE = (
+    "https://files.example.org/MPS%20Borough%20Level%20Crime%20(most%20recent%2024%20months).csv"
+)
+
+
+def test_a_file_the_datastore_lists_on_another_host_is_not_asked_for(store):
+    """The London Datastore's record names the file to download. Whoever can edit that record
+    could name any address; only the Datastore's own downloads are followed."""
+    sid = "london_safety_main"
+    store.hold(sid)
+    before, read_before = store.state(), store.read(sid)
+    record = json.loads(store.stored(f"{sid}.dataset.json"))
+    record["resources"]["zz"] = {"url": ELSEWHERE, "origin": "london/dataset/exy3m/2099-01-01"}
+    for r in record["resources"].values():
+        if SERIES[sid]["match"] in r["url"] and r["url"] != ELSEWHERE:
+            r["url"] = r["url"].replace("https://data.london.gov.uk/", "http://data.london.gov.uk/")
+    store.sent = lambda url: json.dumps(record).encode() if "/api/" in url else None
+    assert store.fetch() >= 1
+    assert all(u.startswith("https://data.london.gov.uk/") for u in store.asked), store.asked
+    assert store.state() == before and store.read(sid) == read_before
+
+
+@pytest.mark.parametrize(
+    "uri", ["@files.example.org/rents", "//files.example.org/rents", ".example.org/x"]
+)
+def test_an_edition_address_that_leaves_the_statistics_office_is_not_asked_for(store, uri):
+    """The ONS's list of editions names the path of the newest one, and the path is added to
+    the ONS's address. A path that does not start with one slash would change the host."""
+    sid = "london_housing_main"
+    store.hold(sid)
+    before, read_before = store.state(), store.read(sid)
+    editions = json.loads(store.stored(f"{sid}.editions.json"))
+    editions["datasets"][0]["uri"] = uri
+    store.sent = lambda url: (
+        json.dumps(editions).encode() if url.endswith("statistics/data") else None
+    )
+    assert store.fetch() >= 1
+    assert all(u.startswith("https://www.ons.gov.uk/") for u in store.asked), store.asked
+    assert store.state() == before and store.read(sid) == read_before
+
+
+@pytest.mark.parametrize(
+    "sid", ["hk_health_backup", "hk_environment_backup", "hk_transport_main", "hk_housing_main"]
+)
+def test_every_request_says_who_is_asking(store, sid):
+    """Four Hong Kong fetchers sent a browser's name in place of the project's. All four sites
+    answer the project's own name with the same bytes (asked 2026-12-30)."""
+    store.hold(sid)
+    store.fetch()
+    assert store.asked
+    assert not [h for h in store.headers if "user-agent" in {k.lower() for k in h}]
+    assert "OurCityHealth" in http.USER_AGENT

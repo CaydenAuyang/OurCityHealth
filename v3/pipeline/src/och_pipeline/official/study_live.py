@@ -363,7 +363,10 @@ def _ons_newest(series_id: str, spec: dict) -> str | None:
     if not snapshot.has(ID, key):
         return None
     eds = json.loads(snapshot.read(ID, key)).get("datasets") or []
-    return eds[0]["uri"] if eds else None
+    uri = str(eds[0]["uri"]) if eds else ""
+    # The path is added to the ONS's address: one that does not start with a slash would
+    # change the host that is asked ("@other.example/...").
+    return uri if uri.startswith("/") else None
 
 
 def ons_dataset_fetch(series_id: str, spec: dict) -> int:
@@ -680,7 +683,6 @@ def html_rows(body: bytes) -> list[list[str]]:
 # ------------------------------------------------------------------ Hong Kong CHP
 CHP = "https://www.chp.gov.hk"
 CHP_INDEX = CHP + "/en/static/24012.html"
-UA = {"User-Agent": "Mozilla/5.0 (research data fetch)"}
 
 
 def _chp_years(series_id: str) -> dict[int, str]:
@@ -697,13 +699,10 @@ def _chp_years(series_id: str) -> dict[int, str]:
 
 
 def chp_fetch(series_id: str, spec: dict) -> int:
-    if not snapshot.fetch(ID, f"{series_id}.index.html", CHP_INDEX, headers=UA):
+    if not snapshot.fetch(ID, f"{series_id}.index.html", CHP_INDEX):
         return 1
     years = {y: u for y, u in _chp_years(series_id).items() if y >= int(spec["from"][:4])}
-    return sum(
-        not snapshot.fetch(ID, f"{series_id}.{y}.html", CHP + u, headers=UA)
-        for y, u in years.items()
-    )
+    return sum(not snapshot.fetch(ID, f"{series_id}.{y}.html", CHP + u) for y, u in years.items())
 
 
 def chp_keys(series_id: str, spec: dict) -> list[str]:
@@ -740,7 +739,7 @@ HKO_VHOT = "https://www.hko.gov.hk/cis/statistic/vhotday_statistic_e_html.json"
 
 
 def hko_fetch(series_id: str, spec: dict) -> int:
-    return int(not snapshot.fetch(ID, f"{series_id}.json", HKO_VHOT, headers=UA))
+    return int(not snapshot.fetch(ID, f"{series_id}.json", HKO_VHOT))
 
 
 def hko_keys(series_id: str, spec: dict) -> list[str]:
@@ -776,7 +775,7 @@ def hko_values(series_id: str, spec: dict) -> dict[str, dict]:
 
 # ------------------------------------------------------------------ Hong Kong TD
 def td_fetch(series_id: str, spec: dict) -> int:
-    return int(not snapshot.fetch(ID, f"{series_id}.csv", spec["url"], headers=UA))
+    return int(not snapshot.fetch(ID, f"{series_id}.csv", spec["url"]))
 
 
 def td_keys(series_id: str, spec: dict) -> list[str]:
@@ -1130,6 +1129,7 @@ def fred_values(series_id: str, spec: dict) -> dict[str, dict]:
 
 # ------------------------------------------------------------------ London Datastore
 LDS_API = "https://data.london.gov.uk/api/v2/dataset/"
+LDS_FILES = "https://data.london.gov.uk/download/"  # the only place a listed file is read from
 
 
 def _lds_latest_url(series_id: str, spec: dict) -> str | None:
@@ -1137,7 +1137,7 @@ def _lds_latest_url(series_id: str, spec: dict) -> str | None:
     if not snapshot.has(ID, key):
         return None
     res = json.loads(snapshot.read(ID, key))["resources"].values()
-    hits = [r for r in res if spec["match"] in r["url"]]
+    hits = [r for r in res if spec["match"] in r["url"] and r["url"].startswith(LDS_FILES)]
     if not hits:
         return None
     return max(hits, key=lambda r: r.get("origin") or "")["url"]
