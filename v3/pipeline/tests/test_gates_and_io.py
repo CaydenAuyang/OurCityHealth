@@ -163,8 +163,7 @@ def test_what_the_three_cities_measure(built):
     # New York unemployment: refetched from BLS, public domain (shown unless the stale rule
     # alone hides it, as it does when a month's BLS download fails)
     d = json.loads(built["official/new-york/economy.json"])
-    failing = [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
-    assert d["published"] or failing == ["fresh"], failing
+    assert d["published"] or _stale_alone(d), d["gate"]["checks"]
     assert d["source"]["license"]["reuse"] == "open"
     assert d["source"]["links"][0] == "https://data.bls.gov/timeseries/LASCT365100000000003"
 
@@ -179,15 +178,23 @@ def _published_unless_stale(built, city, pinned):
     series stale while it is on time fails here too (tests/test_three_city_pins_break.py)."""
     published = city["voices"]["official"]["issues_published"]
     assert set(published) <= set(pinned), (city["id"], set(published) - set(pinned))
-    grace = int(config.load("gates")["official"]["stale_grace_months"])
     for issue in pinned:
         if issue in published:
             continue
         d = json.loads(built[f"official/{city['id']}/{issue}.json"])
-        failing = [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
-        assert failing == ["fresh"] and d["freshness"]["stale"], (city["id"], issue, failing)
-        f = d["freshness"]
-        assert f["as_of"] > add_months(f["expected_next_by"], grace), (city["id"], issue, f)
+        assert _stale_alone(d), (city["id"], issue, d["gate"]["checks"], d["freshness"])
+
+
+def _stale_alone(d) -> bool:
+    """An official file hidden by the stale rule and nothing else: `fresh` is its only failing
+    check, its flag says stale, and its own dates agree (the build date is past the expected
+    update plus the grace in gates.yml)."""
+    failing = [c["id"] for c in d["gate"]["checks"] if not c["passes"]]
+    f = d.get("freshness") or {}
+    if failing != ["fresh"] or not f.get("stale"):
+        return False
+    grace = int(config.load("gates")["official"]["stale_grace_months"])
+    return f["as_of"] > add_months(f["expected_next_by"], grace)
 
 
 def _search_unless_stale(built, city, pinned):
