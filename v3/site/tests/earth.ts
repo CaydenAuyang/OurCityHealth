@@ -378,12 +378,27 @@ export const smooth = (steps: Sample[], rate: number): void => {
     seconds: 3.6 s after the start by the clock it may still be easing, with one draw to show for it.
     On a machine that keeps up these are the draws of the two seconds from `after` ms after the start.
     Undefined until the record holds them all. */
-export const atSpeed = (s: Sample[], start: number, after = 3600): Sample[] | undefined => {
+export const atSpeed = <T extends Pick<Sample, 't' | 'f'>>(s: T[], start: number, after = 3600): T[] | undefined => {
   let k = s.findIndex((x) => x.t >= start);
   if (k < 0) return undefined;
   for (let counted = 0; counted < after; counted += Math.min(500, s[k].f - s[k - 1].f)) if (++k >= s.length) return undefined;
   const steps = s.slice(k).filter((x, i) => i < 3 || x.t <= s[k].t + 2000);
   return steps.length >= 3 && s[s.length - 1].t > s[k].t + 2000 ? steps : undefined;
+};
+/** When each draw was made and when its frame began: all that a wait for draws needs to ask of the page. */
+export const drawTimes = (page: Page): Promise<Pick<Sample, 't' | 'f'>[]> =>
+  page.evaluate(() => (window as unknown as { ochWatch: Watch }).ochWatch.s.map((x) => ({ t: x.t, f: x.f })));
+/** Lets a turn that first showed at `start` run for six seconds, and until it has been two seconds at
+    speed (a machine that stalls is longer coming up to it: `atSpeed`). It asks the page its time, and
+    then only when each draw was made: `read` fetches the whole record, the rotation of every draw with
+    it, and the page's thread is held while that is put together. (As first built, on 31 December 2026,
+    this wait read the whole record at every look, while the draws it waited for were being made. In a
+    quick window with six browsers at work on four processors that put a draw late in its frame often
+    enough for `smooth` to fail the page as it is in 8 runs of 48. The test as it stood before, which
+    asked the time alone until the six seconds were up, passed 60 of 60.) */
+export const ranAtSpeed = async (page: Page, start: number): Promise<void> => {
+  await expect.poll(async () => (await now(page)) - start, { message: 'milliseconds since the turn first showed', timeout: 30000 }).toBeGreaterThan(6000);
+  await expect.poll(async () => atSpeed(await drawTimes(page), start) !== undefined, { message: 'two seconds of draws at speed are in the record', timeout: 60000 }).toBe(true);
 };
 
 /** The frames the browser made, one for each: a page can be given several callbacks in one. */
@@ -402,9 +417,12 @@ export const framesOf = (ran: Ran[]): Ran[] => {
     more by the clock; a timer then wakes the page if it has gone to sleep, and every frame from the first
     to run steps the turn, which eases in over three seconds. A machine that draws a few frames a second
     is seconds longer over this by the clock (a first frame of the lights has taken five) and keeps every
-    part of it. Each of the four is a count, and the page's rule is none, none, some, none:
+    part of it. Each of the seven is a count, and the page's rule is some for `waiting` and none for the rest:
 
     `dark`: frames that began once the lights were due all on, before the frame that showed them so.
+    `soon`: frames that began 50 ms or more before the lights were due all on, from the frame that showed
+    them so. (The watch notes the lights' beginning a moment after the page does, in the same task: 50 ms
+    is far more than that moment has been seen to take.)
     `early`: draws before the hold was up in which the Earth had stirred from the view it opened on, by
     0.00005 degrees: half the turn's first step where frames come 64 ms or more apart, and 0.07 s of the
     turn where they come quicker.
@@ -412,8 +430,23 @@ export const framesOf = (ran: Ran[]): Ran[] => {
     the first of the watch's own timers due then: none is a page asleep with its hold over.
     `still`: frames that began 0.35 s or more after the first to run with the hold over, before the frame
     that showed the Earth moved. The ease has turned the Earth 0.005 degrees by 0.35 s in, however the
-    frames fall, and the tests see 0.002. */
-export const opening = (w: Watch, lights = 1500, hold = 1200): { dark: number; early: number; waiting: number; still: number } => {
+    frames fall, and the tests see 0.002.
+    `ahead` and `behind`: draws that show the Earth turned further than its ease allows by that frame, or
+    less than it gives, with a twentieth to spare either way and 0.00005 degrees. The ease is run here
+    as the page runs it, over the same frames: each frame counts its time since the one before, half a
+    second at the most, at the speed the ease has reached by the frame's end, and the turn's first frame
+    counts what the page's loop gives it, 64 ms at the most. Which frame was the first is known to within
+    one where a frame fell as the hold ended, so it is run twice. The most: from the first frame that can
+    have had the hold over (it ended after the hold counted from `lit`), with 64 ms for that frame. The
+    least: from the first frame that must have (it began 50 ms after the hold counted from the end of
+    the lights' last frame), with 64 ms taken off: a page woken by its timer counts its first frame from
+    when it woke, and the browser's time for that frame can be earlier (2 to 16 ms were seen). Between
+    them lie a tenth of a second of the ease and at most one frame. Every draw whose frame is in the
+    record is held to both, through the ease and on at speed: a jump as the turn sets off is ahead, an
+    ease too quick is ahead, one too slow is behind, and so is a turn that stands still on its way up.
+    (Until the break pass of 31 December 2026 the ease was held from above only, and from the turn's
+    first showing, so a jump before that and an ease of six seconds passed.) */
+export const opening = (w: Watch, lights = 1500, hold = 1200, rate = RATE): { dark: number; soon: number; early: number; waiting: number; still: number; ahead: number; behind: number } => {
   const frames = framesOf(w.ran);
   // By the end of this frame the lights are on and the hold has begun, on any machine. `lit` can be a
   // frame sooner: `--lit` reads 1 from half a millisecond before the lights' time is up. So the hold is
@@ -427,11 +460,30 @@ export const opening = (w: Watch, lights = 1500, hold = 1200): { dark: number; e
   const beat = w.pulse.find((x) => x.due >= over + 300);
   const off = frames.find((x) => x.r >= over + 50);
   if (!beat || !off) throw new Error(`the record stops before the hold was over: ${frames.length} frames, ${w.pulse.length} of the watch's timers`);
+  // Degrees the page's ease has turned the Earth by the end of each frame from the one at `i`, by the
+  // frame's own time, with `first` seconds counted for that one.
+  const run = (i: number, first: number): Map<number, number> => {
+    const out = new Map<number, number>();
+    let [spin, deg] = [0, 0];
+    for (let k = i; k >= 0 && k < frames.length; k++) {
+      const step = k === i ? first : Math.min(0.5, (frames[k].f - frames[k - 1].f) / 1000);
+      spin += step;
+      deg += rate * eased(spin) * step;
+      out.set(frames[k].f, deg);
+    }
+    return out;
+  };
+  const most = run(frames.findIndex((x) => x.e >= w.lit + hold), 0.064);
+  const least = run(frames.indexOf(off), -0.064);
+  const drawn = w.s.filter((x) => x.t > w.live).map((x) => ({ f: x.f, deg: angle(from, x.m) }));
   return {
     dark: frames.filter((x) => x.f >= w.live + lights && x.f < shown.f).length,
+    soon: frames.filter((x) => x.f >= shown.f && x.f < w.live + lights - 50).length,
     early: w.s.filter((x) => x.t > w.live && x.t < w.lit + hold && angle(from, x.m) > 0.00005).length,
     waiting: beat.n,
     still: frames.filter((x) => x.f >= off.f + 350 && x.f < moved.f).length,
+    ahead: drawn.filter((x) => most.has(x.f) && x.deg > most.get(x.f)! * 1.05 + 0.00005).length,
+    behind: drawn.filter((x) => least.has(x.f) && x.deg < least.get(x.f)! * 0.95 - 0.00005).length,
   };
 };
 

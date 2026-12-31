@@ -14,7 +14,7 @@ import { expect, test, type Page } from '@playwright/test';
 // every one with its time. The angle between two of them is how far the Earth turned between
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
-import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, movedAfterRelease, strayedAfterRelease, drawnSinceMove, settledEnd, speed, kept, smooth, atSpeed, eased, easedBy, opening, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
+import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, movedAfterRelease, strayedAfterRelease, drawnSinceMove, settledEnd, speed, kept, smooth, atSpeed, ranAtSpeed, eased, easedBy, opening, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
 
 test.describe('/ the Earth turns by itself', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -35,9 +35,10 @@ test.describe('/ the Earth turns by itself', () => {
     const live = (await read(page)).live;
     const start = live + (await movedAfter(page, live))!;
     // Let it run for six seconds from its start, and until it has been two seconds at speed (a
-    // machine that stalls is longer coming up to it: `atSpeed`), then read the whole record.
-    let w = await read(page);
-    await expect.poll(async () => (w = await read(page)).now - start > 6000 && atSpeed(w.s, start) !== undefined, { timeout: 60000 }).toBe(true);
+    // machine that stalls is longer coming up to it: `atSpeed`), then read the whole record, once:
+    // the wait itself fetches no record while the draws to be judged are being made (`ranAtSpeed`).
+    await ranAtSpeed(page, start);
+    const w = await read(page);
     // The view it opened on is held while the lights come on (a second and a half) and a moment more.
     expect(start - live, 'milliseconds from the lights beginning to the first of the turn').toBeGreaterThanOrEqual(2600);
     // Then it sets off, and not late. Until 31 December 2026 that was one limit by the clock: no more
@@ -47,14 +48,25 @@ test.describe('/ the Earth turns by itself', () => {
     // second, and one frame as the lights begin can take seconds). Each part of the opening is now
     // held to the page's own rule, by the frames the page was given, on a machine of any speed:
     const o = opening(w);
-    // the lights are all on in the first frame to begin a second and a half after they began;
+    // the lights are all on in the first frame to begin a second and a half after they began, and not before
+    // (a page whose lights came on in a fifth of their time passed this test three runs in four until the
+    // break pass of 31 December 2026: on a machine whose first frame of the lights is a long one the turn
+    // still first showed 2.6 seconds after they began);
     expect(o.dark, 'frames that began 1.5 s or more after the lights began, before the one that showed them all on').toBe(0);
+    expect(o.soon, 'frames that began 50 ms or more before the lights were due all on, from the one that showed them so').toBe(0);
     // the view is held for 1.2 seconds more, and has not stirred before (the turn's first step is seen);
     expect(o.early, 'draws within 1.2 s of the lights being all on in which the Earth had stirred').toBe(0);
     // the page is awake again as the hold ends (it may sleep through it, and a timer wakes it);
     expect(o.waiting, 'frames the page was waiting for 0.3 s after its hold was over').toBeGreaterThan(0);
     // and the turn begins in the first frame it is then given: 0.35 seconds of frames on, it shows.
     expect(o.still, 'frames that began 0.35 s or more after the first with the hold over, before the Earth was seen to move').toBe(0);
+    // From that first frame on it keeps to its ease, by the frames the page was given: no draw shows the
+    // Earth further round than the ease allows by its frame (a jump as the turn sets off, an ease too
+    // quick), and none shows it less far than the ease gives (an ease too slow, a turn that stands still
+    // on its way up). Until the break pass of 31 December 2026 the ease was held from above only, and
+    // from where the turn first showed: a jump before that and an ease of six seconds both passed.
+    expect(o.ahead, 'draws that show the Earth turned further than its ease allows by that frame').toBe(0);
+    expect(o.behind, 'draws that show the Earth turned less than its ease gives by that frame').toBe(0);
     // It eases in, over three seconds: the first second after the turn first shows covers no
     // more than that ease gives the draws the machine made in it. Each draw has the time its
     // frame counted, half a second at the most, at the speed the ease has reached by that frame:
