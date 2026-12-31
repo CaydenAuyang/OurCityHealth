@@ -47,9 +47,18 @@ export type Sample = { t: number; f: number; m: number[] };
     of them are still to come (`frames` counts them as they run). `clock`: the time the page's loop has counted,
     in milliseconds: each frame's from the one before, 64 at the most for one (`onFrame` in scripts/core.ts). The
     springs go by that count, so a machine that draws four frames a second takes four times as long over a swing. */
-export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; asked: number; due: number; clock: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number; held: number; mx: number; key: number };
-/** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second. */
-export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number; gap?: number };
+export type Watch = { live: number; lit: number; s: Sample[]; dial: { t: number; to: string }[]; trail: { t: number; f: number; v: number }[]; reads: { t: number; n: number; w: number }[]; lift: { t: number; v: number }[]; sky: { dawn: number; stars: number; x: number; y: number }; arc: number; frames: number; asked: number; due: number; clock: number; draws: number; shift: number; hidden: boolean; move: number; first: number; scrolled: number; down: number; up: number; held: number; mx: number; key: number; ran: Ran[]; pulse: { due: number; t: number; n: number }[] };
+/** A callback the browser gave the page for a frame: `f` the time the browser gave the frame, `r` and `e`
+    the page's own time as the callback began and ended. A slow machine can begin one long after `f`. */
+export type Ran = { f: number; r: number; e: number };
+/** `slow`: milliseconds this machine wastes on every frame it draws, to stand in for one that draws a few frames a second.
+    `pulse`: with it the watch also keeps, from when the lights begin, every callback the page was given
+    for a frame (`Watch.ran`, 1,000 at the most), and `Watch.pulse`: a timer of the watch's own every so
+    many milliseconds, with when it was due, when it went off (`t`) and how many frames the page had asked
+    for and was still waiting for (`n`). Each is set as the one before goes off, so one due after a timer
+    of the page's goes off after it, also on a machine too busy to run either on time: what it finds is
+    what the page's timer left. */
+export type Opts = { turn?: number; view?: { lat: number; lon: number }; still?: boolean; noWebGL?: boolean; slow?: number; drag?: number; gap?: number; pulse?: number };
 
 /** Before any of the page's script runs: count frames asked for and draws, and keep every rotation drawn. */
 export const watch = (page: Page, opts: Opts = {}) =>
@@ -58,7 +67,7 @@ export const watch = (page: Page, opts: Opts = {}) =>
     if (o.turn !== undefined) w.ochTurn = o.turn;
     if (o.view) w.ochView = o.view;
     if (o.still) w.ochStill = true;
-    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, asked: 0, due: 0, clock: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0, held: 0, mx: NaN, key: 0 };
+    const rec: Watch = { live: 0, lit: 0, s: [], dial: [], trail: [], reads: [], lift: [], sky: { dawn: -1, stars: -1, x: 0, y: 0 }, arc: -1, frames: 0, asked: 0, due: 0, clock: 0, draws: 0, shift: 0, hidden: false, move: 0, first: 0, scrolled: 0, down: 0, up: 0, held: 0, mx: NaN, key: 0, ran: [], pulse: [] };
     // Heard before the page's own listeners, so a wait is timed from where it starts.
     addEventListener(
       'pointermove',
@@ -104,7 +113,10 @@ export const watch = (page: Page, opts: Opts = {}) =>
           fresh = true;
           drew = false;
           frameAt = t;
+          const ran = o.pulse && rec.live && rec.ran.length < 1000 ? { f: t, r: performance.now(), e: 0 } : undefined;
+          if (ran) rec.ran.push(ran);
           cb(t);
+          if (ran) ran.e = performance.now();
         });
       coming.set(id, o.gap && drew ? { timer: window.setTimeout(() => coming.set(id, { frame: go() }), o.gap * (0.6 + 0.8 * Math.random())) } : { frame: go() });
       rec.asked++;
@@ -119,6 +131,19 @@ export const watch = (page: Page, opts: Opts = {}) =>
       coming.delete(id);
       rec.due = coming.size;
     };
+    if (o.pulse) {
+      const every = o.pulse;
+      // A chain and not an interval: the next is set only as this one goes off, for the first time
+      // still to come, so no two are ever waiting and a late one has not jumped a timer due before it.
+      const beat = (due: number): void => {
+        window.setTimeout(() => {
+          const t = performance.now();
+          if (rec.live) rec.pulse.push({ due, t, n: coming.size });
+          if (rec.pulse.length < 2000) beat(due + every * Math.max(1, Math.ceil((t - due) / every)));
+        }, due - performance.now());
+      };
+      beat(performance.now() + every);
+    }
     const names = new WeakMap<WebGLUniformLocation, string>();
     for (const C of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
       if (!C) continue;
@@ -344,6 +369,70 @@ export const smooth = (steps: Sample[], rate: number): void => {
     expect(step, 'degrees between two draws').toBeGreaterThan(0);
     expect(step, `degrees between two draws ${(steps[i].t - steps[i - 1].t).toFixed(0)} ms apart`).toBeLessThanOrEqual(((rate * ms) / 1000) * 1.1);
   }
+};
+
+/** The draws of a turn at speed, for `kept` and `smooth`: from the first by which the page has counted
+    `after` ms of turning since the draw at `start`, through two seconds by the clock, and on to the third
+    draw where the two seconds held fewer. The page counts half a second at the most for one frame, so a
+    machine that stalls is longer over its ease than the clock says, and can draw less than twice in two
+    seconds: 3.6 s after the start by the clock it may still be easing, with one draw to show for it.
+    On a machine that keeps up these are the draws of the two seconds from `after` ms after the start.
+    Undefined until the record holds them all. */
+export const atSpeed = (s: Sample[], start: number, after = 3600): Sample[] | undefined => {
+  let k = s.findIndex((x) => x.t >= start);
+  if (k < 0) return undefined;
+  for (let counted = 0; counted < after; counted += Math.min(500, s[k].f - s[k - 1].f)) if (++k >= s.length) return undefined;
+  const steps = s.slice(k).filter((x, i) => i < 3 || x.t <= s[k].t + 2000);
+  return steps.length >= 3 && s[s.length - 1].t > s[k].t + 2000 ? steps : undefined;
+};
+
+/** The frames the browser made, one for each: a page can be given several callbacks in one. */
+export const framesOf = (ran: Ran[]): Ran[] => {
+  const out: Ran[] = [];
+  for (const x of ran) {
+    const last = out[out.length - 1];
+    if (last?.f === x.f) last.e = Math.max(last.e, x.e);
+    else out.push({ ...x });
+  }
+  return out;
+};
+/** How the front door kept its own times as it opened, read off the frames the page was given (`open`
+    with `pulse`), so that the page is timed and not the machine. The page's rule (scripts/front.ts): the
+    lights are all on in the first frame to begin `lights` ms after they began; the view is held `hold` ms
+    more by the clock; a timer then wakes the page if it has gone to sleep, and every frame from the first
+    to run steps the turn, which eases in over three seconds. A machine that draws a few frames a second
+    is seconds longer over this by the clock (a first frame of the lights has taken five) and keeps every
+    part of it. Each of the four is a count, and the page's rule is none, none, some, none:
+
+    `dark`: frames that began once the lights were due all on, before the frame that showed them so.
+    `early`: draws before the hold was up in which the Earth had stirred from the view it opened on, by
+    0.00005 degrees: half the turn's first step where frames come 64 ms or more apart, and 0.07 s of the
+    turn where they come quicker.
+    `waiting`: frames the page had asked for and was still waiting for 0.3 s after its hold was over, at
+    the first of the watch's own timers due then: none is a page asleep with its hold over.
+    `still`: frames that began 0.35 s or more after the first to run with the hold over, before the frame
+    that showed the Earth moved. The ease has turned the Earth 0.005 degrees by 0.35 s in, however the
+    frames fall, and the tests see 0.002. */
+export const opening = (w: Watch, lights = 1500, hold = 1200): { dark: number; early: number; waiting: number; still: number } => {
+  const frames = framesOf(w.ran);
+  // By the end of this frame the lights are on and the hold has begun, on any machine. `lit` can be a
+  // frame sooner: `--lit` reads 1 from half a millisecond before the lights' time is up. So the hold is
+  // timed from `lit` where it must last, and from this frame's end where it must be over.
+  const full = frames.find((x) => x.f >= w.live + lights);
+  const shown = [...frames].reverse().find((x) => x.r <= w.lit);
+  const from = at(w.s, w.live);
+  const moved = from && w.s.find((x) => x.t > w.live && angle(from, x.m) > 0.002);
+  if (!from || !full || !shown || !moved) throw new Error(`the opening is not all in the record: ${frames.length} frames, lights on at ${w.lit.toFixed(0)}, ${moved ? 'a' : 'no'} turn seen`);
+  const over = full.e + hold;
+  const beat = w.pulse.find((x) => x.due >= over + 300);
+  const off = frames.find((x) => x.r >= over + 50);
+  if (!beat || !off) throw new Error(`the record stops before the hold was over: ${frames.length} frames, ${w.pulse.length} of the watch's timers`);
+  return {
+    dark: frames.filter((x) => x.f >= w.live + lights && x.f < shown.f).length,
+    early: w.s.filter((x) => x.t > w.live && x.t < w.lit + hold && angle(from, x.m) > 0.00005).length,
+    waiting: beat.n,
+    still: frames.filter((x) => x.f >= off.f + 350 && x.f < moved.f).length,
+  };
 };
 
 export const open = async (page: Page, opts: Opts = {}): Promise<void> => {

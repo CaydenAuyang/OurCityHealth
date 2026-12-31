@@ -4,9 +4,10 @@ import { expect, test, type Page } from '@playwright/test';
 // come to rest, and a reading of what the Earth did after a hand let it go. A tool that says "at
 // rest" or "it did not stray" of a page that is neither lets every test that leans on it pass with
 // the page wrong, so the two that were found able to (break pass, 30 December 2026) are held here
-// to the cases that showed it. Run `npm run build` first.
+// to the cases that showed it. The reading of the opening by the page's own frames (31 December
+// 2026) is held to its cases the same way. Run `npm run build` first.
 
-import { asleep, leftAt, movedFrom, open, settledEnd, strayedFrom, type Sample } from './earth';
+import { RATE, asleep, atSpeed, framesOf, leftAt, movedFrom, open, opening, read, settledEnd, strayedFrom, type Sample, type Watch } from './earth';
 
 /** A rotation about the screen's own axis, stored by columns as the watch keeps them. */
 const rot = (deg: number): number[] => {
@@ -42,6 +43,41 @@ const shake = (page: Page, how: 'written' | 'shifted'): Promise<void> =>
     };
   }, how);
 const calm = (page: Page): Promise<void> => page.evaluate(() => (window as unknown as { ochShake: () => void }).ochShake());
+
+/** An opening as the watch keeps it, made by hand. The lights begin a second into the page's time, and
+    every time given here is counted from then. A frame is [when it began, degrees the Earth had turned
+    when it drew]: it runs at once, draws a millisecond in and ends at two. `lit` is the frame the lights
+    showed all on in, and a timer of the watch's own is [when it was due, frames the page was waiting for]. */
+const opened = (frames: [number, number][], lit: number, timers: [number, number][]): Watch =>
+  ({
+    live: 1000,
+    lit: 1000 + frames[lit][0] + 2.1,
+    ran: frames.map(([f]) => ({ f: 1000 + f, r: 1000 + f, e: 1002 + f })),
+    s: frames.map(([f, deg]) => ({ t: 1001 + f, f: 1000 + f, m: rot(deg) })),
+    pulse: timers.map(([due, n]) => ({ due: 1000 + due, t: 1000 + due, n })),
+  }) as unknown as Watch;
+/** Degrees the page's three-second ease has turned the Earth so many milliseconds in, drawn without a break. */
+const turned = (ms: number): number => RATE * 3 * ((ms / 3000) ** 3 - (ms / 3000) ** 4 / 2);
+/** What a machine that draws sixty frames a second keeps of a page that takes `lights` ms over its
+    lights, holds the view `hold` ms more and wakes itself `wake` ms after that. Such a page is asleep
+    from three quarters of a second after the lights, and steps the turn in every frame once the hold is up. */
+const quick = ({ lights = 1500, hold = 1200, wake = 30 } = {}): Watch => {
+  const lit = Math.ceil(lights / 16) * 16;
+  const [up, sleeps] = [lit + 2 + hold, lit + 750];
+  const wakes = Math.max(up + wake, sleeps);
+  const frames: [number, number][] = [];
+  let first = -1;
+  // Kept until well after the hold should have been over and the turn has shown.
+  const end = Math.max(wakes, lit + 1500) + 640;
+  for (let f = 0; f <= end; f += 16) {
+    if (f > sleeps && f < wakes) continue;
+    if (f >= up && first < 0) first = f;
+    frames.push([f, first < 0 ? 0 : turned(f - first)]);
+  }
+  const timers: [number, number][] = [];
+  for (let due = 50; due <= end; due += 50) timers.push([due, due > sleeps + 16 && due < wakes ? 0 : 1]);
+  return opened(frames, lit / 16, timers);
+};
 
 test.describe('the tests’ own tools', () => {
   test.use({ timezoneId: 'America/New_York' });
@@ -95,5 +131,88 @@ test.describe('the tests’ own tools', () => {
     expect(leftAt([], 700, 350)).toBe(undefined);
     expect(strayedFrom([], 700, 350, 4500)).toBe(0);
     expect(movedFrom([], 700, 350)).toBe(null);
+  });
+
+  test('the opening is read off the frames the page was given: a slow machine that keeps the page’s times passes, and each way of being late or early is counted', () => {
+    const right = { dark: 0, early: 0, waiting: 1, still: 0 };
+    // Sixty frames a second, and the page as it is: asleep through the end of its hold, woken by its timer.
+    expect(opening(quick())).toEqual(right);
+    // A machine like GitHub's slowest with the page as it is: a first frame of the lights five seconds
+    // long, then a frame every 1.4 s. The turn shows 7.9 s after the lights began (seven was the limit
+    // by the clock), and the page kept every time: lights on in the first frame it was given after 1.5 s,
+    // the first step in the first frame after the hold, the turn seen in the next.
+    expect(opening(opened([[100, 0], [5100, 0], [6500, 0.0001], [7900, 0.045]], 1, [[6650, 1]]))).toEqual(right);
+    // The lights take twice their time: frames went by with them due on and not on.
+    expect(opening(quick({ lights: 3000 })).dark).toBeGreaterThan(0);
+    expect(opening(opened([[100, 0], [2000, 0], [3400, 0], [4800, 0.0001], [6200, 0.045]], 2, [[4950, 1]])).dark).toBe(1);
+    // The hold is 0.8 s too long, or the timer that ends it 2 s late: a quick machine's page sleeps on.
+    // No frame runs for the turn to be missing from, so only the page's not waiting for one shows it.
+    expect(opening(quick({ hold: 2000 }))).toEqual({ ...right, waiting: 0 });
+    expect(opening(quick({ wake: 2000 }))).toEqual({ ...right, waiting: 0 });
+    // The same hold on the slow machine, which is awake all through: a frame runs with the hold over
+    // (at 6.5 s), and the one after still does not show the turn.
+    expect(opening(opened([[100, 0], [5100, 0], [6500, 0], [7900, 0.0001], [9300, 0.045]], 1, [[6650, 1]]))).toEqual({ ...right, still: 1 });
+    // The hold is half its time. Quick: the turn is under way 0.6 s after the lights. Slow: its first
+    // step, a ten-thousandth of a degree, is drawn 0.8 s after them.
+    expect(opening(quick({ hold: 600 })).early).toBeGreaterThan(20);
+    expect(opening(opened([[100, 0], [5100, 0], [5900, 0.0001], [7300, 0.045]], 1, [[6650, 1]]))).toEqual({ ...right, early: 1 });
+    // Two callbacks in one frame are one frame, over when the later is.
+    expect(framesOf([{ f: 10, r: 11, e: 12 }, { f: 10, r: 13, e: 20 }, { f: 26, r: 27, e: 28 }])).toEqual([{ f: 10, r: 11, e: 20 }, { f: 26, r: 27, e: 28 }]);
+    // A record that stops short says so, and is not read as a page on time.
+    expect(() => opening(opened([[100, 0], [5100, 0]], 1, []))).toThrow(/not all in the record/);
+    expect(() => opening(opened([[100, 0], [5100, 0], [6500, 0.0001], [7900, 0.045]], 1, [[6000, 1]]))).toThrow(/stops before the hold was over/);
+  });
+
+  test('the draws of a turn at speed are taken from where the page’s own count ends its ease, and waited for', () => {
+    const run = (...at: number[]): Sample[] => at.map((t) => ({ t, f: t, m: rot(0) }));
+    const times = (s: Sample[] | undefined): number[] | undefined => s?.map((x) => x.t);
+    // A machine that keeps up, a draw every 0.4 s from a start at 1 s: the two seconds from 3.6 s after it.
+    const even = run(...Array.from({ length: 21 }, (_, i) => 1000 + 400 * i));
+    expect(times(atSpeed(even, 1000))).toEqual([4600, 5000, 5400, 5800, 6200, 6600]);
+    // They are not read before the two seconds are over in the record.
+    expect(atSpeed(even.slice(0, 15), 1000)).toBe(undefined);
+    expect(times(atSpeed(even.slice(0, 16), 1000))).toEqual([4600, 5000, 5400, 5800, 6200, 6600]);
+    // A machine that draws every 1.4 s. The page counts half a second for each draw, so its ease is over
+    // eight draws after the start (11.2 s by the clock, where 3.6 s after the start it has counted one),
+    // and two seconds hold fewer than three draws: the third is waited for.
+    const slow = run(...Array.from({ length: 14 }, (_, i) => 1000 + 1400 * i));
+    expect(times(atSpeed(slow, 1000))).toEqual([12200, 13600, 15000]);
+    expect(atSpeed(slow.slice(0, 10), 1000)).toBe(undefined);
+    // Nothing drawn since the start.
+    expect(atSpeed(run(100, 200), 1000)).toBe(undefined);
+  });
+
+  test('a timer of the watch’s own due after one of the page’s finds what the page’s timer left, on a thread too busy to run either on time', async ({ page }) => {
+    test.setTimeout(120000);
+    await open(page, { turn: 0, pulse: 50 });
+    await asleep(page);
+    // The page's timer is due in 100 ms and asks for frames from then on. The thread is busy from 40 ms
+    // to 540: neither that timer nor the watch's own can go off when due.
+    const { due, went } = await page.evaluate(
+      () =>
+        new Promise<{ due: number; went: number }>((done) => {
+          const due = performance.now() + 100;
+          window.setTimeout(() => {
+            const went = performance.now();
+            const more = (): void => void requestAnimationFrame(more);
+            more();
+            window.setTimeout(() => done({ due, went }), 600);
+          }, 100);
+          window.setTimeout(() => {
+            const until = performance.now() + 500;
+            while (performance.now() < until);
+          }, 40);
+        }),
+    );
+    expect(went - due, 'milliseconds late the page’s timer went off').toBeGreaterThan(300);
+    const { pulse } = await read(page);
+    const before = pulse.filter((x) => x.t < due - 100);
+    const after = pulse.filter((x) => x.due >= due + 50);
+    expect(before.slice(-5).map((x) => x.n), 'frames the sleeping page was waiting for').toEqual([0, 0, 0, 0, 0]);
+    expect(after.length, 'timers of the watch’s own due after the page’s').toBeGreaterThan(3);
+    for (const x of after) {
+      expect(x.t, 'it went off after the page’s timer').toBeGreaterThanOrEqual(went);
+      expect(x.n, 'frames the page was waiting for by then').toBeGreaterThan(0);
+    }
   });
 });

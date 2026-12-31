@@ -14,14 +14,14 @@ import { expect, test, type Page } from '@playwright/test';
 // every one with its time. The angle between two of them is how far the Earth turned between
 // two draws, whatever the window or the machine's speed. Run `npm run build` first.
 
-import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, movedAfterRelease, strayedAfterRelease, drawnSinceMove, settledEnd, speed, kept, smooth, eased, easedBy, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
+import { RATE, DRAG, PACIFIC, watch, angle, read, now, at, turnedSince, turnedThrough, movedAfter, movedAfterRelease, strayedAfterRelease, drawnSinceMove, settledEnd, speed, kept, smooth, atSpeed, eased, easedBy, opening, open, turning, still, startsAgain, asleep, ontoLabel, ontoNearest, end, scout, openParked, gear, beside, labelComes, type Watch } from './earth';
 
 test.describe('/ the Earth turns by itself', () => {
   test.use({ timezoneId: 'America/New_York' });
 
   test('it opens on the visitor’s part of the world, holds while the lights come on, then turns east to west and eases up to one turn in five minutes', async ({ page }) => {
     test.slow();
-    await open(page);
+    await open(page, { pulse: 50 });
     const tag = page.locator('[data-earth-tag]');
     await expect(tag).toHaveClass(/is-on/, { timeout: 15000 });
     expect(await tag.getAttribute('href')).toBe('/new-york/');
@@ -34,12 +34,27 @@ test.describe('/ the Earth turns by itself', () => {
     if ((await tag.getAttribute('href')) === href0) expect(x1 - x0, 'pixels the labelled city moved to the right in 0.7 s').toBeGreaterThan(1);
     const live = (await read(page)).live;
     const start = live + (await movedAfter(page, live))!;
-    // Let it run for six seconds from its start, then read the whole record.
-    await expect.poll(async () => (await now(page)) - start, { timeout: 30000 }).toBeGreaterThan(6000);
-    const w = await read(page);
+    // Let it run for six seconds from its start, and until it has been two seconds at speed (a
+    // machine that stalls is longer coming up to it: `atSpeed`), then read the whole record.
+    let w = await read(page);
+    await expect.poll(async () => (w = await read(page)).now - start > 6000 && atSpeed(w.s, start) !== undefined, { timeout: 60000 }).toBe(true);
     // The view it opened on is held while the lights come on (a second and a half) and a moment more.
     expect(start - live, 'milliseconds from the lights beginning to the first of the turn').toBeGreaterThanOrEqual(2600);
-    expect(start - live).toBeLessThanOrEqual(7000);
+    // Then it sets off, and not late. Until 31 December 2026 that was one limit by the clock: no more
+    // than seven seconds from the lights beginning to the first of the turn. On a quick machine the
+    // opening takes about 3.2 of them, so the limit passed a turn up to 3.8 seconds late; and GitHub's
+    // slowest machine took 7.46 with the page keeping every one of its times (it draws a few frames a
+    // second, and one frame as the lights begin can take seconds). Each part of the opening is now
+    // held to the page's own rule, by the frames the page was given, on a machine of any speed:
+    const o = opening(w);
+    // the lights are all on in the first frame to begin a second and a half after they began;
+    expect(o.dark, 'frames that began 1.5 s or more after the lights began, before the one that showed them all on').toBe(0);
+    // the view is held for 1.2 seconds more, and has not stirred before (the turn's first step is seen);
+    expect(o.early, 'draws within 1.2 s of the lights being all on in which the Earth had stirred').toBe(0);
+    // the page is awake again as the hold ends (it may sleep through it, and a timer wakes it);
+    expect(o.waiting, 'frames the page was waiting for 0.3 s after its hold was over').toBeGreaterThan(0);
+    // and the turn begins in the first frame it is then given: 0.35 seconds of frames on, it shows.
+    expect(o.still, 'frames that began 0.35 s or more after the first with the hold over, before the Earth was seen to move').toBe(0);
     // It eases in, over three seconds: the first second after the turn first shows covers no
     // more than that ease gives the draws the machine made in it. Each draw has the time its
     // frame counted, half a second at the most, at the speed the ease has reached by that frame:
@@ -59,8 +74,10 @@ test.describe('/ the Earth turns by itself', () => {
     expect(angle(first[0].m, first[first.length - 1].m), `degrees in its first second, in ${first.length - 1} draws`).toBeLessThanOrEqual(allowed * 1.05);
     // At speed: one turn in five minutes by the clock, on a machine of any speed (GitHub's draws
     // the globe a few times a second). Read from the draws' own times, so a slow machine's long
-    // gaps between draws do not blur it.
-    const steps = w.s.filter((x) => x.t > start + 3600 && x.t <= start + 5600);
+    // gaps between draws do not blur it. The two seconds from 3.6 s after its start, as the page
+    // counts them. (Until 31 December 2026 they were counted by the clock. With the graphics
+    // process held back one run in ten drew less than twice in them, and read a speed of nothing.)
+    const steps = atSpeed(w.s, start)!;
     const gaps = steps.slice(1).map((x, i) => x.t - steps[i].t).sort((a, b) => a - b);
     const gap = gaps[Math.floor(gaps.length / 2)] ?? 0;
     // (A frame that takes longer than half a second counts for half a second: `kept` allows for it.)
