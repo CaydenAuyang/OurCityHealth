@@ -2,13 +2,30 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { formatNumber, roundHalfAway } from '../src/lib/format';
 import { officialNotesById } from '../src/config/voice-notes';
+import { partOf } from '../src/config/places';
 import { FROZEN, listed, official as officialFile, officialShown, tooOld, withALine } from './state';
 
 // Checks on the built site (BRIEF.md section 6 and the art direction's limits): script budgets,
 // keyboard paths, reduced motion, no script, and the things a reviewer found by running it.
 const DOORS = ['/'];
+// Every city in the data, read from it so the check follows the place list.
+const CITIES: { id: string; name: string; voices: Record<'official' | 'news' | 'search', { published: boolean; issues_published: string[]; issues_with_data: string[]; gate?: { checks: { id: string; passes: boolean; measured?: unknown }[] } }> }[] = JSON.parse(
+  readFileSync(new URL('../../data/cities.json', import.meta.url), 'utf8'),
+).cities;
 const CITY_PAGES = ['/london/', '/new-york/', '/hong-kong/'];
-const OFFICIAL_ONLY = ['/paris/'];
+const cityOf = (path: string) => CITIES.find((c) => c.id === path.split('/')[1])!;
+// A city with official figures only, every one of them yearly, whose economy is an unemployment
+// rate and which has no housing figure: Paris while its figures are current. Read from the data,
+// because a monthly refresh can hide them all (Paris's economy, the one it publishes, is past its
+// expected update on 3 February 2027, and a city with nothing published has no page). Then the
+// first city in the data that fits is used. The tests of this city skip only if none fits.
+const officialOnly = (c: (typeof CITIES)[number]): boolean => {
+  const shown = officialShown(c);
+  return listed(c) && shown.length > 0 && !c.voices.news.issues_with_data?.length && !c.voices.search.issues_with_data?.length && shown.every((i) => officialFile(c.id, i)?.indicator.frequency === 'A') && shown.includes('economy') && officialFile(c.id, 'economy')?.indicator.short_title === 'Unemployment rate' && !officialFile(c.id, 'housing');
+};
+const OFFICIAL_CITY = CITIES.find((c) => c.id === 'paris' && officialOnly(c)) ?? CITIES.find(officialOnly);
+const OFFICIAL_ONLY: string[] = OFFICIAL_CITY ? [`/${OFFICIAL_CITY.id}/`] : [];
+const OFFICIAL_WHY = 'no city has yearly official figures alone this month';
 // Staves with a line on each city page. London draws official figures only: its search area is
 // England, and its news fails the share-about-the-city rule (83.3% against 85%), both checks
 // Cayden has ruled on, so neither voice is drawn even in preview. Once the gates are frozen an
@@ -21,10 +38,30 @@ const OFFICIAL_ONLY = ['/paris/'];
 // York 8, Hong Kong 7 and Paris 1. Which issues the three cities publish, and that an issue may
 // only go by the stale rule, is pinned in the pipeline (tests/test_gates_and_io.py).
 const STAVES: Record<string, number> = FROZEN
-  ? Object.fromEntries(['london', 'new-york', 'hong-kong', 'paris'].map((id) => [`/${id}/`, withALine(id).length]))
+  ? Object.fromEntries([...CITY_PAGES, ...OFFICIAL_ONLY].map((p) => [p, withALine(p.split('/')[1]).length]))
   : { '/london/': 7, '/new-york/': 9, '/hong-kong/': 9, '/paris/': 3 };
-// City pages where news or search is drawn, so the playhead has their figures to read.
-const WITH_ATTENTION = ['/new-york/', '/hong-kong/'];
+// City pages where news or search is drawn, so the playhead has their figures to read. Read from
+// the data: Hong Kong's search comes from the study's pulls, which end in October 2026, so it is
+// past its expected update on 3 February 2027 and Hong Kong is left with no attention line.
+const attentionShown = (c: (typeof CITIES)[number]): boolean => (['news', 'search'] as const).some((v) => ((FROZEN ? c.voices[v].issues_published : c.voices[v].issues_with_data) ?? []).length > 0);
+const WITH_ATTENTION = CITY_PAGES.filter((p) => attentionShown(cityOf(p)));
+// Which pairs pass their checks, read from the data: a voice past its expected update takes its
+// pairs with it (New York's and Hong Kong's search on 3 February 2027, if no new pulls have come in).
+const ALIGN: { cities: Record<string, Record<string, Record<string, { published?: boolean; band?: string | null; gap_test?: { tested?: boolean; flagged?: boolean } | null } | null>>>; city_level: Record<string, Record<string, { published: boolean; band?: string | null; n_pairs?: number }>> } = JSON.parse(readFileSync(new URL('../../data/alignment.json', import.meta.url), 'utf8'));
+// The pairs in the order the pages give them, and the words each pair and each reading is given
+// there (src/lib/alignment.ts). Written again here, so that a test says which words belong to
+// which reading in the data and does not name one reading of one month: the reading of a pair
+// moves when a month's search downloads come in.
+const PAIRINGS = ['news', 'search', 'news_search'] as const;
+const PAIR_WORDS: Record<string, string> = { news: 'News and the official figure', search: 'Searches and the official figure', news_search: 'News and searches' };
+const BAND_WORDS: Record<string, string> = { high: 'Closely together', middle: 'Together', low: 'No strong link', opposite: 'Opposite ways', unclear: 'Too uncertain' };
+// What a city page says of a voice across the city's issues, by the reading in the data.
+const CITY_WIDE_WORDS: Record<string, string> = { high: 'rose and fell closely with the official figures', middle: 'tended to rise when the official figures got worse', low: 'showed no strong link either way with the official figures', opposite: 'tended to fall when the official figures got worse', unclear: 'moved too uncertainly to say how they follow the official figures' };
+const pairsShown = (city: string, issue: string): string[] => PAIRINGS.filter((v) => ALIGN.cities[city]?.[issue]?.[v]?.published);
+const voiceShown = (city: string, voice: 'official' | 'news' | 'search'): string[] => { const v = cityOf(`/${city}/`).voices[voice]; return (voice === 'official' ? officialShown(cityOf(`/${city}/`)) : FROZEN ? v.issues_published : v.issues_with_data) ?? []; };
+// The issues in the site's own order (the order of a city's staves and of a table's rows).
+const ISSUE_IDS: string[] = JSON.parse(readFileSync(new URL('../../data/methods.json', import.meta.url), 'utf8')).issues.map((i: { id: string }) => i.id);
+const VOICES = ['official', 'news', 'search'] as const;
 const ISSUE_PAGES = ['/london/safety/', '/new-york/economy/', '/hong-kong/housing/'];
 // Pages at scale (Thread 8): a short answer, a ranking, and the pages about the site.
 const QUESTION_PAGES = ['/new-york/are-prices-going-up/', '/london/is-unemployment-going-up/'];
@@ -35,10 +72,6 @@ const PAGES = [...DOORS, ...CITY_PAGES, ...OFFICIAL_ONLY, ...ISSUE_PAGES, ...QUE
 // Uncompressed bytes, which is stricter than the transfer size the budgets are written for.
 const PAGE_BUDGET = 150 * 1024;
 const DOOR_BUDGET = 300 * 1024;
-// Every city in the data, read from it so the check follows the place list.
-const CITIES: { id: string; voices: Record<'official' | 'news' | 'search', { published: boolean; issues_published: string[]; issues_with_data: string[]; gate?: { checks: { id: string; passes: boolean; measured?: unknown }[] } }> }[] = JSON.parse(
-  readFileSync(new URL('../../data/cities.json', import.meta.url), 'utf8'),
-).cities;
 // The cities with a page: every one in preview, and once the gates are frozen only those with a
 // voice published.
 const CITY_COUNT: number = CITIES.filter(listed).length;
@@ -61,9 +94,9 @@ const TOO_OLD_PAGES: string[] = CITIES.filter(listed).flatMap((c) =>
     .map((i) => `/${c.id}/${i}/`),
 );
 const TOO_OLD_WHY = 'no issue page is left with only figures too old to draw once the gates are frozen: they fail the freshness check';
-// A yearly official line drawn alone on Paris's pages: safety in preview; once the gates are
-// frozen Paris's safety and transport fail their checks and economy is the one shown.
-const PARIS_YEARLY: string = `/paris/${['safety', 'transport', 'economy'].find((i) => officialShown(CITIES.find((c) => c.id === 'paris')!).includes(i) && officialFile('paris', i)?.indicator.frequency === 'A')}/`;
+// A yearly official line drawn alone on the official-only city's pages: Paris's safety in
+// preview; once the gates are frozen the first of safety, transport and economy it shows.
+const OFFICIAL_YEARLY: string | undefined = OFFICIAL_CITY && `/${OFFICIAL_CITY.id}/${['safety', 'transport', 'economy', ...officialShown(OFFICIAL_CITY)].find((i) => officialShown(OFFICIAL_CITY).includes(i))}/`;
 // A city shown for its news alone, read from the data (the gate results decide which there are):
 // its page, an issue page it draws and one it does not. Their first screens are counted below.
 const NEWS_ONLY_CITY = CITIES.find((c) => c.voices.news.published && !c.voices.official.issues_with_data.length && !c.voices.search.issues_with_data.length);
@@ -485,8 +518,12 @@ test('/new-york/ on a phone: a swipe that scrolls picks no month; a sideways dra
 // A city with official figures only (107 of the 110). Yearly figures are points, the first
 // screen says which years, and a city with nothing to draw says so and lists what there is.
 test.describe('official figures only', () => {
+  // The three tests of the official-only city skip when no city fits this month, each by itself:
+  // the others here are of other pages (a city with no line, a page of old figures, a long table)
+  // and have their own conditions.
   test('a yearly line behind the name is drawn as points, and the sentence under it says which years', async ({ page }) => {
-    await page.goto('/paris/', { waitUntil: 'networkidle' });
+    test.skip(!OFFICIAL_CITY, OFFICIAL_WHY);
+    await page.goto(OFFICIAL_ONLY[0], { waitUntil: 'networkidle' });
     const head = page.locator('.cityhead');
     const notes = head.locator('.strip .note');
     expect(await notes.count()).toBeGreaterThanOrEqual(2);
@@ -499,8 +536,10 @@ test.describe('official figures only', () => {
     // Each year in the sentence is a stored period, traced like every other number.
     expect(await head.locator('.cityhead__what [data-trace]').count()).toBe(2);
     // In the score the same figures are points on their rows and on the open stave.
-    expect(await page.locator('.score--open .stave__plot .note').count()).toBeGreaterThanOrEqual(6);
-    expect(await page.locator('.score--open .stave__open .note').count()).toBeGreaterThanOrEqual(6);
+    // The score holds the line behind the name and any others, so at least as many points.
+    const behind = await notes.count();
+    expect(await page.locator('.score--open .stave__plot .note').count()).toBeGreaterThanOrEqual(behind);
+    expect(await page.locator('.score--open .stave__open .note').count()).toBeGreaterThanOrEqual(behind);
   });
 
   test('a city with no line to draw says so, shows no empty chart, and lists the figures collected', async ({ page }) => {
@@ -526,7 +565,8 @@ test.describe('official figures only', () => {
   });
 
   test('an issue page with a yearly line alone: its own years, a year under every point, no talk of other voices', async ({ page }) => {
-    await page.goto(PARIS_YEARLY, { waitUntil: 'networkidle' });
+    test.skip(!OFFICIAL_CITY, OFFICIAL_WHY);
+    await page.goto(OFFICIAL_YEARLY!, { waitUntil: 'networkidle' });
     // The line across the head runs over its own years, with a point for each figure.
     const xs = await page.locator('.ihead__notes .note').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth; }));
     expect(xs.length).toBeGreaterThanOrEqual(2);
@@ -544,21 +584,22 @@ test.describe('official figures only', () => {
     expect(words).not.toMatch(/move together|twelve months|voices over time/i);
     // What the page says of news follows the data: where the city's news was collected and too
     // little of it was about the city, it says that once; otherwise that there is none yet.
-    const about = CITIES.find((c) => c.id === 'paris')?.voices.news.gate?.checks.find((k) => k.id === 'about_city');
+    const about = OFFICIAL_CITY!.voices.news.gate?.checks.find((k) => k.id === 'about_city');
     const failed = !!about && !about.passes && typeof about.measured === 'number';
-    expect(words).toContain(failed ? 'News is not shown. Paris’s news coverage did not pass the about-the-city check. Why that happens.' : 'No news or search figures for this city yet.');
+    expect(words).toContain(failed ? `News is not shown. ${OFFICIAL_CITY!.name}’s news coverage did not pass the about-the-city check. Why that happens.` : 'No news or search figures for this city yet.');
     // What it says of search is a paragraph of its own, not the tail of the one about news.
     if (failed) expect((await page.locator('main p').allTextContents()).map((t) => t.trim())).toContain('No search figures for this city yet.');
   });
 
   test('an issue page with no figures says so in one sentence and draws nothing', async ({ page }) => {
-    await page.goto('/paris/housing/', { waitUntil: 'networkidle' });
-    expect(await text(page, '.ihead__says')).toMatch(/^No official figures for housing in Paris yet\. Back to Paris$/);
+    test.skip(!OFFICIAL_CITY, OFFICIAL_WHY);
+    await page.goto(`${OFFICIAL_ONLY[0]}housing/`, { waitUntil: 'networkidle' });
+    expect(await text(page, '.ihead__says')).toBe(`No official figures for housing in ${OFFICIAL_CITY!.name} yet. Back to ${OFFICIAL_CITY!.name}`);
     await expect(page.locator('.chart')).toHaveCount(0);
     await expect(page.locator('main table')).toHaveCount(0);
     await expect(page.locator('main h2')).toHaveCount(0);
     await page.locator('.ihead__says a').click();
-    await expect(page).toHaveURL(/\/paris\/$/);
+    await expect(page).toHaveURL(new RegExp(`${OFFICIAL_ONLY[0]}$`));
   });
 
   test('an issue page with figures too old to draw lists every one, with the table open', async ({ page }) => {
@@ -1335,7 +1376,7 @@ const WINDOWS: ([number, number] | null)[] = [null, [1920, 1080], [1280, 720], [
 
 // The reviewer's sizes for the pages at scale add a short phone and the preview frame's shapes.
 const MORE_WINDOWS: [number, number][] = [[390, 660], [1100, 600], [1440, 700]];
-for (const path of ['/', '/new-york/', '/paris/', ...(NO_LINE ? [NO_LINE] : []), '/new-york/housing/', ...NEWS_ONLY_PAGES, ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES]) {
+for (const path of ['/', '/new-york/', ...OFFICIAL_ONLY, ...(NO_LINE ? [NO_LINE] : []), '/new-york/housing/', ...NEWS_ONLY_PAGES, ...QUESTION_PAGES, ...RANKING_PAGES, ...SITE_PAGES]) {
   const extra = PAGES.slice(0, DOORS.length + CITY_PAGES.length + OFFICIAL_ONLY.length).includes(path) || path === NO_LINE || path === '/new-york/housing/' ? [] : MORE_WINDOWS;
   for (const size of [...WINDOWS, ...extra]) {
     const at = size ? ` at ${size[0]} by ${size[1]}` : '';
@@ -1614,7 +1655,7 @@ test.describe('shell', () => {
     ['/new-york/', 'a[href="/new-york/safety/"]', '/new-york/safety/'],
     ['/new-york/housing/', 'nav.crumbs a', '/new-york/'],
     ['/new-york/', 'a.mast__home', '/'],
-    ['/paris/', '.key__rest a', /^\/paris\/[a-z_]+\/$/],
+    ...OFFICIAL_ONLY.map((p) => [p, '.key__rest a', new RegExp(`^${p}[a-z_]+/$`)] as const),
     ['/gaziantep/', '.sofar__title a', /^\/gaziantep\/[a-z_]+\/$/],
   ] as const) {
     test(`a plain link from ${from} (${link}) turns the page with no error`, async ({ page }) => {
@@ -1952,7 +1993,7 @@ test.describe('shell', () => {
 
   test('on a phone a city page\'s short answers read as one line of words each, and the held name fades what passes under it', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone', 'a phone width');
-    for (const path of ['/paris/', '/new-york/']) {
+    for (const path of [...OFFICIAL_ONLY, '/new-york/']) {
       await page.goto(path);
       // Every wrapped line of a link starts at the link's own left edge: the words are not split
       // into columns.
@@ -2060,8 +2101,10 @@ test.describe('short answers', () => {
   });
 
   test('each open stave with a short answer ends its reading with a link to it', async ({ page }) => {
-    await page.goto('/paris/');
-    await expect(page.locator('.reading__q[href$="/paris/is-unemployment-going-up/"]')).toHaveCount(1);
+    if (OFFICIAL_CITY) {
+      await page.goto(OFFICIAL_ONLY[0]);
+      await expect(page.locator(`.reading__q[href$="${OFFICIAL_ONLY[0]}is-unemployment-going-up/"]`)).toHaveCount(1);
+    }
     await page.goto('/new-york/');
     const links = await page.locator('.reading__q').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
     expect(links.length).toBeGreaterThanOrEqual(3);
@@ -2102,14 +2145,28 @@ test.describe('rankings', () => {
   });
 
   test('arriving from a city marks its row, and the whole row is one tap target', async ({ page }) => {
-    await page.goto('/rankings/rents/#c-chicago');
-    const row = page.locator('#c-chicago');
+    // Chicago while its rents are in the list; otherwise the first city in the list. Whether they
+    // should be is read from the data, not from the page: Chicago may be out of the rows only
+    // where the data hides its rent figure (past its expected update, on 3 February 2027 if the
+    // month's download fails), or where the page itself lists it among the cities with no figure
+    // for the period ranked. A list that drops it for no reason fails here.
+    await page.goto('/rankings/rents/');
+    const ranked = (await page.locator('li.rank__row#c-chicago').count()) > 0;
+    if (!ranked) {
+      const chicago = CITIES.find((c) => c.id === 'chicago');
+      const inData = !!chicago && listed(chicago) && officialShown(chicago).includes('housing');
+      const saidMissing = (await page.locator('.rank__miss#c-chicago').count()) > 0;
+      expect(inData && !saidMissing, 'Chicago’s rent figure is shown in the data, and the rents ranking leaves the city out without saying so').toBe(false);
+    }
+    const id = ranked ? 'chicago' : (await page.locator('li.rank__row[id^="c-"]').first().getAttribute('id'))!.slice(2);
+    await page.goto(`/rankings/rents/#c-${id}`);
+    const row = page.locator(`#c-${id}`);
     expect(await row.evaluate((el) => el.matches(':target'))).toBe(true);
     const box = await row.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
     // The row's link covers the row: a tap in its right half lands on the city.
     const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href'), [box!.x + box!.width * 0.75, box!.y + box!.height / 2]);
-    expect(hit).toMatch(/\/chicago\//);
+    expect(hit).toMatch(new RegExp(`/${id}/`));
   });
 });
 
@@ -2395,6 +2452,7 @@ test.describe('breaks in a series', () => {
 
   test('on the chart a break is ruled on the official panel only, a range at both ends, and no average spans a cut', async ({ page }) => {
     // New York's air: the source marks a change of method from January to December 2025 (rescore 4).
+    test.skip(!voiceShown('new-york', 'official').includes('environment'), 'New York’s air is not shown in this month’s data');
     await page.goto('/new-york/environment/');
     const plot = page.locator('.chart__plot').first();
     const marks = plot.locator('.brk');
@@ -2425,14 +2483,23 @@ test.describe('breaks in a series', () => {
 
 test.describe('do the voices move together', () => {
   test('the issue page gives each published pair its reading and figures', async ({ page }) => {
+    // The pairs that pass their checks in the month's data, in the page's order, each under the
+    // words of its own reading. Not skipped where none passes: then the page gives no reading
+    // at all, and that is checked too.
+    const shown = pairsShown('new-york', 'economy');
+    const stored = (v: string) => ALIGN.cities['new-york'].economy[v]!;
     await page.goto('/new-york/economy/');
     const pairs = page.locator('.pair');
-    expect(await pairs.count()).toBeGreaterThanOrEqual(2);
+    await expect(pairs).toHaveCount(shown.length);
+    const heads = (await page.locator('.pair .pair__h').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+    expect(heads).toEqual(shown.map((v) => `${PAIR_WORDS[v]}: ${BAND_WORDS[stored(v).band!]}`));
+    if (!shown.length) return;
     const all = (await pairs.allTextContents()).join(' ');
-    expect(all).toMatch(/Searches and the official figure: Closely together/);
     expect(all).toMatch(/Correlation \d\.\d\d, likely between -?\d\.\d\d and -?\d\.\d\d/);
-    // No gap was confirmed, and the page says that this is not agreement.
-    expect(all).toMatch(/None could be confirmed, which does not mean they agree/);
+    // Where a gap was looked for and none confirmed, the page says that this is not agreement.
+    const looked = shown.some((v) => stored(v).gap_test?.tested && !stored(v).gap_test?.flagged);
+    if (looked) expect(all).toMatch(/None could be confirmed, which does not mean they agree/);
+    else expect(all).not.toMatch(/None could be confirmed/);
   });
 
   test('on a desktop the readings sit below the chart on every issue page that has them', async ({ page }) => {
@@ -2513,20 +2580,44 @@ test.describe('do the voices move together', () => {
 
   test('the city page says how attention followed the official figures across its issues', async ({ page }) => {
     await page.goto('/new-york/');
-    expect(await text(page, 'main')).toMatch(/On average across \d+ issues, searches in New York tended to rise when the official figures got worse/);
-    // No gap confirmed: the shaded band is not explained, since none is drawn.
+    // No gap confirmed: the shaded band is not explained, since none is drawn. True whichever
+    // voices the month shows.
     expect(await text(page, 'main')).not.toMatch(/A shaded band marks/);
+    // Said only while the city-wide reading passes (it needs three published pairs of one voice).
+    const wide = ALIGN.city_level['new-york']?.search;
+    if (!wide?.published) {
+      expect(await text(page, 'main')).not.toMatch(/On average across \d+ issues, searches in New York/);
+      return;
+    }
+    // The number of issues and the reading are the data's ("tended to rise when the official
+    // figures got worse" across seven issues on 2026-12-30): a month's search downloads can move both.
+    expect(await text(page, 'main')).toContain(`On average across ${wide.n_pairs} issues, searches in New York ${CITY_WIDE_WORDS[wide.band!]}: average correlation`);
     // With no gap, the head leads with the issue the voices most clearly moved together on.
     expect(await text(page, '.cityhead')).toMatch(/These lines are economy/);
   });
 
   test('one page gives every reading, city by city, and nothing where a pair did not pass', async ({ page }) => {
     await page.goto('/alignment/');
-    await expect(page.locator('section#new-york .al-table tbody tr')).toHaveCount(8);
-    const ny = await text(page, 'section#new-york');
-    expect(ny).toMatch(/Closely together/);
-    expect(ny).toMatch(/Not shown/);
-    await expect(page.locator('section#new-york a[href$="/new-york/economy/#score-h"]')).toHaveCount(1);
+    // A row for each issue with a reading that passes (eight on 2026-12-30; two on 3 February 2027
+    // if New York's search is past its expected update and only news pairs are left).
+    const nyIssues = ISSUE_IDS.filter((i) => pairsShown('new-york', i).length);
+    await expect(page.locator('section#new-york .al-table tbody tr')).toHaveCount(nyIssues.length);
+    // Every cell, from the data: a column for each kind of pair that passes on some issue, and
+    // in it the words of that issue's reading, or "Not shown" where the pair did not pass there.
+    // (Before, the table had only to say "Closely together" and "Not shown" somewhere, so a cell
+    // that hid a reading, or gave one the data does not, passed.)
+    const cols = PAIRINGS.filter((v) => nyIssues.some((i) => pairsShown('new-york', i).includes(v)));
+    const heads = (await page.locator('section#new-york .al-table thead th').allTextContents()).map((t) => t.replace(/\s+/g, ' ').trim());
+    expect(heads).toEqual(nyIssues.length ? ['Issue', ...cols.map((v) => PAIR_WORDS[v])] : []);
+    const cells = await page.locator('section#new-york .al-table tbody tr').evaluateAll((rows) =>
+      rows.map((tr) => ({
+        issue: tr.querySelector('th a')!.getAttribute('href')!.split('/').slice(-3)[1],
+        // A place among cities may follow the reading (", 2 of 5"): the reading is what is checked.
+        says: [...tr.querySelectorAll('td')].map((td) => (td.textContent ?? '').replace(/\s+/g, ' ').trim().replace(/, \d+ of \d+$/, '')),
+      })),
+    );
+    expect(cells).toEqual(nyIssues.map((i) => ({ issue: i, says: cols.map((v) => (pairsShown('new-york', i).includes(v) ? BAND_WORDS[ALIGN.cities['new-york'][i][v]!.band!] : 'Not shown')) })));
+    await expect(page.locator('section#new-york a[href$="/new-york/economy/#score-h"]')).toHaveCount(nyIssues.includes('economy') ? 1 : 0);
     // The list of what was tested follows the data: a city whose news passes the gate and has official figures joins it.
     // So does a city's search: Hong Kong and New York have had it tested since their sets got requests of their own (staged 2026-12-15).
     expect(await text(page, 'main')).toMatch(/was looked for where both forms of the attention measure were there: news on six issues( and searches on [a-z -]+ issues)? in Hong Kong, news on six issues( and searches on [a-z -]+ issues)? in New York(,| and) news on four issues and searches on two issues in London((,| and) [^.]+)?\. None could be confirmed\. [A-Z][a-z -]+ of the [a-z -]+ readings on this page that set attention against an official figure were among those tested; for the rest no gap was looked for, which each one.s issue page says/);
@@ -2588,6 +2679,172 @@ test.describe('getting around', () => {
   });
 });
 
+// The tests above follow the month's data: which city stands for the official-only cities, which
+// pages have news or search, which pairs pass. A test that follows the data checks less when the
+// data shows less, and passes when there is nothing left for it to check. So these hold every
+// page to the data the other way round, with no city chosen: once the gates are frozen a page
+// draws a voice's line exactly where the data shows that voice on that issue, the page of
+// readings gives each city's pairs as the data has them, a city-wide reading is given exactly
+// where the data has one, and the rankings name every city measured their way whose figure the
+// data shows and no other. A line drawn for a voice the data hides (a search file past its
+// expected update, still drawn beside an official line) fails here, and so does a shown voice
+// with no line. Which cities have a page at all is held to the data by an older test ('a city
+// has a page exactly when it has something to show', under 'shell'). Read from the built files,
+// so they cost no browser. They hold no count of pages or cities: a month that hides series has
+// fewer.
+test.describe('what is drawn is what the data shows', () => {
+  const dist = new URL('../dist/', import.meta.url);
+  const WHY = 'in preview a voice still waiting on its checks is drawn too, so the lines are not the published ones';
+  // Written and tried on frozen data only: there is no preview data left to try them on.
+  const WHY_PREVIEW = 'written for the frozen gates; not tried on preview data';
+  const page_ = (path: string): string | undefined => {
+    try {
+      return readFileSync(new URL(`${path.slice(1)}index.html`, dist), 'utf8');
+    } catch {
+      return undefined;
+    }
+  };
+  /** The voices the data shows on one issue of a city, in the pages' order. */
+  const shown = (c: (typeof CITIES)[number], issue: string): string[] => VOICES.filter((v) => (c.voices[v].issues_published ?? []).includes(issue));
+
+  test('every city page draws, on each stave, the lines of the voices the data shows on that issue, and no other stave', () => {
+    test.skip(!FROZEN, WHY);
+    let pages = 0;
+    for (const c of CITIES.filter(listed)) {
+      // A page that is not there draws nothing, and fails below under its own name.
+      const html = page_(`/${c.id}/`) ?? '';
+      // Each stave of the open score, with the lines of its large drawing.
+      const parts = html.split(/<div class="stave"[^>]*\bdata-stave="([a-z_]+)"/);
+      const drawn: [string, string[]][] = [];
+      for (let k = 1; k < parts.length; k += 2) {
+        const open = /data-open-voices[^>]*>(.*?)<\/svg>/s.exec(parts[k + 1])?.[1] ?? '';
+        const lines = new Set([...open.matchAll(/data-voice="(\w+)"/g)].map((m) => m[1]));
+        drawn.push([parts[k], VOICES.filter((v) => lines.has(v))]);
+      }
+      const want = ISSUE_IDS.map((i): [string, string[]] => [i, shown(c, i)]).filter(([, v]) => v.length > 0);
+      expect(drawn, `/${c.id}/`).toEqual(want);
+      expect(drawn.length, `/${c.id}/ has a page, so it draws a stave`).toBeGreaterThan(0);
+      pages++;
+    }
+    expect(pages).toBeGreaterThan(0);
+    expect(pages).toBe(CITY_COUNT);
+  });
+
+  test('every issue page draws the lines of the voices the data shows on it, and no other', () => {
+    test.skip(!FROZEN, WHY);
+    let pages = 0;
+    for (const c of CITIES.filter(listed)) {
+      let withLines = 0;
+      for (const i of ISSUE_IDS) {
+        const html = page_(`/${c.id}/${i}/`);
+        expect(html !== undefined, `/${c.id}/${i}/ is built`).toBe(true);
+        const lines = new Set([...(html ?? '').matchAll(/class="voice voice--(official|news|search)\b/g)].map((m) => m[1]));
+        const want = shown(c, i);
+        expect(VOICES.filter((v) => lines.has(v)), `/${c.id}/${i}/`).toEqual(want);
+        pages++;
+        withLines += lines.size > 0 ? 1 : 0;
+      }
+      // Not an empty pass: a city has a page because one of its voices is shown, so one of its
+      // issue pages draws a line (694 of 1,251 issue pages do on 2026-12-30). No count is written
+      // here: a month that hides series lowers it, and this suite runs on that month's data.
+      expect(withLines, `/${c.id}/ has a page, so one of its issue pages draws a line`).toBeGreaterThan(0);
+    }
+    expect(pages).toBeGreaterThan(0);
+    expect(pages).toBe(CITY_COUNT * ISSUE_IDS.length);
+  });
+
+  test('the page of readings gives every city’s pairs as the data has them: its rows, its columns and each cell', () => {
+    // Not only New York's table (the test under "do the voices move together" reads its words):
+    // a cell filled or emptied in any city's table is a reading the data does not give.
+    test.skip(!FROZEN, WHY_PREVIEW);
+    const html = page_('/alignment/') ?? '';
+    const onPage: Record<string, { cols: string[]; rows: [string, ...string[]][] }> = {};
+    for (const m of html.matchAll(/<section class="pg-block"[^>]*\bid="([a-z][a-z0-9-]*)"[^>]*>(.*?)<\/section>/gs)) {
+      const [head, body] = (/<thead[^>]*>(.*?)<\/thead>\s*<tbody[^>]*>(.*?)<\/tbody>/s.exec(m[2]) ?? ['', '', '']).slice(1);
+      const cols = [...head.matchAll(/<th\b[^>]*>(.*?)<\/th>/gs)].map((th) => th[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+      const rows = [...body.matchAll(/<tr\b[^>]*>(.*?)<\/tr>/gs)].map((tr): [string, ...string[]] => [
+        new RegExp(`/${m[1]}/([a-z_]+)/#score-h"`).exec(tr[1])?.[1] ?? '',
+        ...[...tr[1].matchAll(/<td\b[^>]*>\s*<span class="al-(?:band al-band--([a-z]+)|none)"/g)].map((td) => td[1] ?? 'none'),
+      ]);
+      onPage[m[1]] = { cols, rows };
+    }
+    const inData: typeof onPage = {};
+    for (const c of CITIES.filter(listed)) {
+      const issues = ISSUE_IDS.filter((i) => pairsShown(c.id, i).length);
+      if (!issues.length) continue;
+      const kinds = PAIRINGS.filter((v) => issues.some((i) => pairsShown(c.id, i).includes(v)));
+      inData[c.id] = { cols: ['Issue', ...kinds.map((v) => PAIR_WORDS[v])], rows: issues.map((i) => [i, ...kinds.map((v) => (pairsShown(c.id, i).includes(v) ? ALIGN.cities[c.id][i][v]!.band! : 'none'))]) };
+    }
+    expect(onPage).toEqual(inData);
+  });
+
+  test('a city-wide reading is given exactly where the data has one, on the city’s page and on the page of readings, in the words of its reading', () => {
+    test.skip(!FROZEN, WHY_PREVIEW);
+    // Each one is found by the number of issues it counts, which is traced to its place in the
+    // data, and read as: city, voice, number of issues, reading.
+    const given = (html: string): string[] =>
+      [...html.matchAll(/data-trace="alignment\.json#\/city_level\/([a-z][a-z0-9-]*)\/(news|search)\/n_pairs"[^>]*>(\d+)<\/data> issues, (.*?): average correlation/gs)].map((m) => {
+        const words = m[4].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        const reading = Object.keys(CITY_WIDE_WORDS).find((b) => words.startsWith(m[2] === 'news' ? 'local news in ' : 'searches in ') && words.endsWith(` ${CITY_WIDE_WORDS[b]}`));
+        return `${m[1]} ${m[2]} ${m[3]} ${reading ?? words}`;
+      });
+    const inData = (c: (typeof CITIES)[number]): string[] =>
+      (['news', 'search'] as const).flatMap((v) => {
+        const x = ALIGN.city_level[c.id]?.[v];
+        return x?.published && x.band ? [`${c.id} ${v} ${x.n_pairs} ${x.band}`] : [];
+      });
+    for (const c of CITIES.filter(listed)) expect(given(page_(`/${c.id}/`) ?? ''), `/${c.id}/`).toEqual(inData(c));
+    expect(given(page_('/alignment/') ?? '').sort()).toEqual(CITIES.filter(listed).flatMap(inData).sort());
+  });
+
+  test('the rankings name every city measured their way whose figure the data shows, and no city whose figure it hides', () => {
+    test.skip(!FROZEN, WHY_PREVIEW);
+    type Stored = { source: { publisher: string }; indicator: { short_title: string; unit: string; frequency: string; worse_when?: string }; area: { scope?: string }; components: unknown[] };
+    const stored = (city: string, issue: string): Stored | undefined => {
+      try {
+        return JSON.parse(readFileSync(new URL(`../../data/official/${city}/${issue}.json`, import.meta.url), 'utf8'));
+      } catch {
+        return undefined;
+      }
+    };
+    // What makes two cities' figures one ranking (src/lib/rankings.ts): one publisher, one
+    // measure, one unit, how often it comes, a level or a change, and one kind of area.
+    const measured = (f: Stored): string => [f.source.publisher, f.indicator.short_title, f.indicator.unit, f.indicator.frequency, f.indicator.worse_when === 'faster' ? 'yoy' : 'level', f.area.scope ?? 'city'].join('|');
+    const shownOn = new Map(CITIES.filter(listed).map((c) => [c.id, officialShown(c)]));
+    // Each row of a ranking, and each city listed under it as measured the same way with no
+    // figure for the period, names its cities with a link to the issue page the figure is on.
+    const named = new Set<string>();
+    for (const d of readdirSync(new URL('rankings/', dist), { withFileTypes: true }).filter((x) => x.isDirectory())) {
+      const html = page_(`/rankings/${d.name}/`) ?? '';
+      let rows = 0;
+      for (const row of html.matchAll(/<li\b[^>]*\bclass="rank__(?:row|miss)\b[^>]*>(.*?)<\/li>/gs)) {
+        const who = [...row[1].matchAll(/href="[^"]*\/([a-z][a-z0-9-]*)\/([a-z_]+)\/"/g)];
+        expect(who.length, `/rankings/${d.name}/ names the cities of each row`).toBeGreaterThan(0);
+        for (const [, city, issue] of who) {
+          expect(shownOn.get(city) ?? [], `/rankings/${d.name}/ names ${city} for ${issue}`).toContain(issue);
+          named.add(`${city}/${issue}`);
+        }
+        rows++;
+      }
+      // A ranking is three areas or more, so its page has rows to read.
+      expect(rows, `/rankings/${d.name}/`).toBeGreaterThan(0);
+    }
+    // Every measure that is ranked somewhere, and every city the data shows a figure of that
+    // measure for: each is named in a ranking. A city dropped from the lists while its figure
+    // is shown fails here. (A place that is part of another city, a borough, is in no ranking.)
+    const ranked = new Set([...named].map((k) => stored(...(k.split('/') as [string, string]))).flatMap((f) => (f ? [measured(f)] : [])));
+    const due: string[] = [];
+    for (const c of CITIES.filter(listed)) {
+      if (partOf[c.id]) continue;
+      for (const i of officialShown(c)) {
+        const f = stored(c.id, i);
+        if (f && f.components.length === 1 && ranked.has(measured(f))) due.push(`${c.id}/${i}`);
+      }
+    }
+    expect([...named].sort()).toEqual(due.sort());
+  });
+});
+
 test.describe('what each voice can tell you, and where the lines parted', () => {
   // Cayden, 2026-12-09: the site informs and educates; it makes no claim. Every issue page says
   // what each voice it draws can and can't tell you, written for that issue and that measure.
@@ -2631,21 +2888,29 @@ test.describe('what each voice can tell you, and where the lines parted', () => 
 
   test('the notes are written for the issue and the measure, not the same lines everywhere', async ({ page }) => {
     const seen: Record<string, Set<string>> = { official: new Set(), news: new Set(), search: new Set() };
-    let withOfficial = 0;
+    const noted: Record<string, string[]> = { official: [], news: [], search: [] };
     for (const issue of issueIds.filter((i) => i !== 'governance')) {
       await page.goto(`/new-york/${issue}/`);
       for (const v of ['official', 'news', 'search']) {
         const note = page.locator(`[data-voice-note="${v}"] p`).first();
         if (!(await note.count())) continue;
-        withOfficial += v === 'official' ? 1 : 0;
+        noted[v].push(issue);
         seen[v].add(await note.innerText());
       }
     }
+    const withOfficial = noted.official.length;
+    // A voice's note is on the pages of the issues the month's data shows that voice on, and on
+    // no other: a note for a voice the data hides fails here, and so does a shown voice left
+    // without its note. (A floor alone passes at nought: "at least none" is always true.)
+    const shownOn = (v: 'official' | 'news' | 'search') => issueIds.filter((i) => i !== 'governance' && voiceShown('new-york', v).includes(i));
+    for (const v of VOICES) expect(noted[v], `New York’s ${v} notes`).toEqual(shownOn(v));
     // Each voice's first line differs from one issue to the next.
-    expect(withOfficial).toBeGreaterThanOrEqual(6);
+    // As many as the month's data draws, up to the counts on 2026-12-30.
+    const drawn = (v: 'official' | 'news' | 'search') => shownOn(v).length;
+    expect(withOfficial).toBeGreaterThanOrEqual(Math.min(6, drawn('official')));
     expect(seen.official.size).toBe(withOfficial);
-    expect(seen.search.size).toBeGreaterThanOrEqual(3);
-    expect(seen.news.size).toBeGreaterThanOrEqual(2);
+    expect(seen.search.size).toBeGreaterThanOrEqual(Math.min(3, drawn('search')));
+    expect(seen.news.size).toBeGreaterThanOrEqual(Math.min(2, drawn('news')));
     await page.goto('/new-york/safety/');
     const official = await page.locator('[data-voice-note="official"]').innerText();
     // What gets counted, that a city figure hides its neighbourhoods, and how late it comes.

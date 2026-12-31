@@ -410,6 +410,10 @@ def _a_month(built, doc, listed=None) -> dict:
     (hk,) = [c for c in cities["cities"] if c["id"] == "hong-kong"]
     shown = [k for k, c in doc["categories"].items() if c["published"]]
     hk["voices"]["search"]["issues_published"] = shown if listed is None else listed
+    # A month whose downloads came in: the voice is shown if any set is, whatever the stored
+    # data says (on 3 February 2027 the stored study pulls are past their expected update, and
+    # without new downloads Hong Kong's search is hidden).
+    hk["voices"]["search"]["published"] = bool(hk["voices"]["search"]["issues_published"])
     return {**built, "cities.json": json.dumps(cities), "search/hong-kong.json": json.dumps(doc)}
 
 

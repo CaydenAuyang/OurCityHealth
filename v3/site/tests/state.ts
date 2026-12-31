@@ -37,7 +37,7 @@ export const withALine = (id: string): string[] => {
 };
 
 /** One official file, as stored. */
-export const official = (city: string, issue: string): { published: boolean; area: { scope?: string }; indicator: { frequency: string }; release_lag_months?: number | null; components: { values: { period: string }[] }[] } | undefined => {
+export const official = (city: string, issue: string): { published: boolean; area: { scope?: string }; indicator: { frequency: string; short_title?: string }; release_lag_months?: number | null; components: { values: { period: string }[] }[] } | undefined => {
   try {
     return data(`official/${city}/${issue}.json`);
   } catch {
